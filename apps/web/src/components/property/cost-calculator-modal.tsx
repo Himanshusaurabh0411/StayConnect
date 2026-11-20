@@ -1,0 +1,132 @@
+"use client";
+
+import * as React from "react";
+import {
+  Calculator,
+  X,
+  ShieldCheck,
+  TrendingDown,
+  Sparkles,
+} from "lucide-react";
+import { TrueCostCalculator } from "./cost-calculator";
+import { formatINR } from "@/lib/utils";
+
+interface CostCalculatorModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  initialRent?: number;
+  initialDeposit?: number;
+}
+
+export function CostCalculatorModal({
+  isOpen,
+  onClose,
+  initialRent = 9500,
+  initialDeposit = 18000,
+}: CostCalculatorModalProps) {
+  const [rent, setRent] = React.useState<number>(initialRent);
+  const [deposit, setDeposit] = React.useState<number>(initialDeposit);
+
+  // Close on Escape key
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", handleKeyDown);
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-[#0F172A]/70 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        onClick={onClose}
+      />
+
+      {/* Modal Dialog Container */}
+      <div className="relative w-full max-w-xl rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
+        {/* Top Bar with Title and Close Button */}
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#FAF9F6]">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F172A] text-white shadow-2xs shrink-0">
+              <Calculator className="h-4 w-4 text-[#EA580C]" />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                True Cost Calculator™
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Forecast your all-in monthly rent &amp; day-1 move-in expenses
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-slate-200/60 transition-colors cursor-pointer"
+            aria-label="Close Calculator"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
+          {/* Base Rent Slider */}
+          <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold uppercase tracking-wider text-[#0F172A]">
+                Target Base Rent:
+              </span>
+              <span className="text-base font-black text-[#0F172A] tabular-nums font-mono-numbers">
+                {formatINR(rent)}
+                <span className="text-xs font-normal text-[#64748B]"> / mo</span>
+              </span>
+            </div>
+
+            <input
+              type="range"
+              min={5000}
+              max={35000}
+              step={500}
+              value={rent}
+              onChange={(e) => {
+                const newRent = Number(e.target.value);
+                setRent(newRent);
+                setDeposit(newRent * 2);
+              }}
+              className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#EA580C]"
+            />
+
+            <div className="flex justify-between text-[10px] text-[#64748B] font-mono-numbers font-medium">
+              <span>₹5,000</span>
+              <span>₹20,000</span>
+              <span>₹35,000</span>
+            </div>
+          </div>
+
+          {/* Full Interactive Calculator Component */}
+          <TrueCostCalculator
+            baseRent={rent}
+            securityDeposit={deposit}
+            foodOptionMonthly={2200}
+            hasFood={true}
+            className="border-0 shadow-none p-0"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -55,11 +55,24 @@ export interface PropertyCardData {
   averageRating: number | null;
   reviewCount: number;
   primaryImageUrl: string | null;
+  images?: string[];
   amenities: string[];
   hasFood: boolean;
   distance?: number;
   isFavourited?: boolean;
   createdAt: string;
+  latitude?: number;
+  longitude?: number;
+  electricityEstimate?: number;
+  foodCostEstimate?: number;
+  noticePeriodDays?: number;
+  lockInMonths?: number;
+  curfewTiming?: string;
+  hasAC?: boolean;
+  hasAttachedBath?: boolean;
+  landmarkDistance?: string;
+  roomSharingTypes?: string[];
+  tenantType?: "students" | "professionals" | "both";
 }
 
 export interface RoommateProfile {
@@ -85,6 +98,7 @@ export interface RoommateProfile {
   introduction: string | null;
   profileVisibility: ProfileVisibility;
   avatarUrl?: string | null;
+  matchScore?: number;
 }
 
 export interface City {

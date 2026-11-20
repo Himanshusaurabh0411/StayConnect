@@ -1,75 +1,188 @@
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
-  Building2,
-  Hotel,
-  Users,
-  DoorOpen,
+  GraduationCap,
+  Sparkles,
   Building,
-  Home,
-  Landmark,
-  Key,
+  Users,
   ArrowRight,
+  ShieldCheck,
+  CheckCircle2,
 } from "lucide-react";
-import { ACCOMMODATION_CATEGORIES } from "@/data/demo-data";
 
-const iconMap: Record<string, React.ElementType> = {
-  Building2,
-  Hotel,
-  Users,
-  DoorOpen,
-  Building,
-  Home,
-  Landmark,
-  Key,
-};
+interface BentoCategory {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  count: string;
+  badge: string;
+  highlights: string[];
+  imageUrl: string;
+  href: string;
+  icon: React.ElementType;
+}
+
+const BENTO_CATEGORIES: BentoCategory[] = [
+  {
+    id: "pg-hostels",
+    title: "Student PGs & Hostels",
+    tagline: "Meals + Wi-Fi Included",
+    description:
+      "Fully furnished rooms with 3 daily home-style meals, high-speed Wi-Fi, laundry, and daily housekeeping near major campuses.",
+    count: "450+ Stays",
+    badge: "Most Popular for Students",
+    highlights: ["3 Daily Meals", "Wi-Fi & Laundry", "Biometric Access"],
+    imageUrl:
+      "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80",
+    href: "/properties?type=pg",
+    icon: GraduationCap,
+  },
+  {
+    id: "coliving",
+    title: "Managed Co-Living",
+    tagline: "Modern Studios & Community",
+    description:
+      "Premium studio suites for tech and finance professionals featuring coworking spaces, gym access, and vibrant weekend events.",
+    count: "180+ Spaces",
+    badge: "Curated for Professionals",
+    highlights: ["Coworking Lounges", "Fitness Centers", "Flexible 3-Mo Leases"],
+    imageUrl:
+      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
+    href: "/properties?type=coliving",
+    icon: Sparkles,
+  },
+  {
+    id: "flats",
+    title: "Full Flats & Apartments",
+    tagline: "1BHK / 2BHK / 3BHK Zero Brokerage",
+    description:
+      "Direct owner gated society apartments. Rent independently or with friends without paying 1-month broker commissions.",
+    count: "320+ Direct Flats",
+    badge: "100% Zero Brokerage",
+    highlights: ["Direct Owner Lease", "Gated Security", "Parking Included"],
+    imageUrl:
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
+    href: "/properties?type=flat",
+    icon: Building,
+  },
+  {
+    id: "flatmates",
+    title: "Shared Rooms & Flatmates",
+    tagline: "Move-in Ready Beds",
+    description:
+      "Furnished master and twin bedrooms inside established apartments. Split security deposit and live with verified peers.",
+    count: "600+ Open Beds",
+    badge: "Instant Move-In",
+    highlights: ["Verified Profiles", "Split Deposit", "Move In Tomorrow"],
+    imageUrl:
+      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80",
+    href: "/roommates",
+    icon: Users,
+  },
+];
 
 export function CategoriesSection() {
   return (
-    <section className="section bg-[#FAF9F6] border-b border-[#E2E8F0]">
+    <section className="section bg-[#FAF9F6] border-b border-[#E2E8F0] py-14">
       <div className="container-app">
+        {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] uppercase tracking-wider mb-2">
-              <span>EXPLORE LIVING FORMATS</span>
+              <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
+              <span>CURATED LIVING FORMATS</span>
             </div>
-            <h2 className="section-heading text-[#0F172A] tracking-[-0.03em]">Browse accommodation categories</h2>
-            <p className="section-subheading text-[#475569]">
-              Tailored living options for college students, relocating bachelors, professionals and families.
+            <h2 className="section-heading text-[#0F172A] tracking-[-0.03em]">
+              Choose how you want to live
+            </h2>
+            <p className="section-subheading text-[#475569] max-w-2xl">
+              From full-service student hostels with daily meals to zero-brokerage apartments and roommate matching.
             </p>
           </div>
           <Link
             href="/properties"
             className="text-xs font-bold text-[#EA580C] hover:text-[#C2410C] flex items-center gap-1 transition-colors group"
           >
-            <span>Explore all categories</span>
+            <span>Explore all verified stays</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {ACCOMMODATION_CATEGORIES.map((cat) => {
-            const Icon = iconMap[cat.icon] || Building2;
+        {/* 4 Distinct Bento Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+          {BENTO_CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
             return (
-              <Link key={cat.key} href={`/properties?type=${cat.key}`} className="group">
-                <div className="p-5 h-full rounded-2xl border border-[#E2E8F0] bg-white transition-all duration-200 hover:border-slate-300 hover:shadow-md flex flex-col justify-between">
-                  <div className="space-y-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C] border border-orange-200/60 group-hover:bg-[#EA580C] group-hover:text-white transition-colors duration-200">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-[#0F172A] tracking-[-0.02em] group-hover:text-[#EA580C] transition-colors">
-                        {cat.label}
-                      </h3>
-                      <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
-                        {cat.description}
-                      </p>
-                    </div>
+              <Link
+                key={cat.id}
+                href={cat.href}
+                className="group relative rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden shadow-2xs hover:border-slate-300 hover:shadow-lg transition-all duration-300 flex flex-col justify-between min-h-[340px]"
+              >
+                {/* Background Image Container */}
+                <div className="absolute inset-0 z-0 overflow-hidden">
+                  <Image
+                    src={cat.imageUrl}
+                    alt={cat.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  {/* Subtle dark gradient overlay to ensure crystal clear contrast */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/75 to-[#0F172A]/30 z-10" />
+                </div>
+
+                {/* Top Badges & Listing Count */}
+                <div className="relative z-20 p-5 sm:p-6 flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-[#0F172A] shadow-xs">
+                      <Icon className="h-3.5 w-3.5 text-[#EA580C]" />
+                      <span>{cat.badge}</span>
+                    </span>
+                    <span className="inline-flex items-center rounded-lg bg-[#EA580C] px-2.5 py-1 text-xs font-bold text-white shadow-xs">
+                      {cat.tagline}
+                    </span>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs font-bold text-[#EA580C]">
-                    <span>View Stays</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  <span className="inline-flex items-center rounded-md bg-black/60 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-extrabold text-white tabular-nums font-mono-numbers">
+                    {cat.count}
+                  </span>
+                </div>
+
+                {/* Bottom Content Area */}
+                <div className="relative z-20 p-5 sm:p-6 space-y-3.5">
+                  <div>
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-[-0.03em] group-hover:text-orange-300 transition-colors">
+                      {cat.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-200/90 mt-1.5 leading-relaxed line-clamp-2">
+                      {cat.description}
+                    </p>
+                  </div>
+
+                  {/* Feature Highlights Strip */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {cat.highlights.map((feat) => (
+                      <span
+                        key={feat}
+                        className="inline-flex items-center gap-1 rounded-md bg-white/15 backdrop-blur-md border border-white/15 px-2 py-0.5 text-[11px] font-medium text-white"
+                      >
+                        <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                        <span>{feat}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Explore Button */}
+                  <div className="pt-2 flex items-center justify-between border-t border-white/15 text-xs font-bold text-white group-hover:text-orange-300 transition-colors">
+                    <span>Browse available properties</span>
+                    <span className="inline-flex items-center gap-1 text-[#EA580C] group-hover:text-orange-300 group-hover:translate-x-1 transition-all">
+                      <span>View Listings</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
                   </div>
                 </div>
               </Link>

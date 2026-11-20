@@ -75,7 +75,7 @@ export function Footer() {
               Trust &amp; Support
             </h3>
             <ul className="space-y-2 text-sm text-slate-300">
-              <li><Link href="/admin" className="hover:text-white transition-colors">Verification Process</Link></li>
+              <li><Link href="/safety" className="hover:text-white transition-colors">Trust &amp; Verification Framework</Link></li>
               <li><Link href="/properties" className="hover:text-white transition-colors">True Cost Calculator</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
               <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
