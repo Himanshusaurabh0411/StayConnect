@@ -120,16 +120,16 @@ export function CategoriesSection() {
               <Link
                 key={cat.id}
                 href={cat.href}
-                className="group relative rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-2xs hover:border-[#164E3B]/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between min-h-[340px]"
+                className="group relative rounded-3xl border border-[#E5E7EB] bg-white overflow-hidden shadow-2xs hover:border-[#164E3B]/60 hover:shadow-2xl card-hover-system hover:-translate-y-1.5 active-press transition-all duration-240 ease-spring flex flex-col justify-between min-h-[350px]"
               >
-                {/* Background Image Container */}
+                {/* Background Image Container with Spring Scale */}
                 <div className="absolute inset-0 z-0 overflow-hidden">
                   <Image
                     src={cat.imageUrl}
                     alt={cat.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-spring group-hover:scale-105"
                   />
                   {/* Subtle dark gradient overlay to ensure crystal clear contrast */}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#103C2E] via-[#103C2E]/80 to-[#103C2E]/35 z-10" />

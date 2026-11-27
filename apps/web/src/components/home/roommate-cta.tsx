@@ -93,7 +93,7 @@ export function RoommateCta() {
               </p>
             </div>
 
-            {/* 3 Core Pathway Cards */}
+            {/* 3 Core Pathway Cards with Spring Feedback */}
             <div className="space-y-3">
               {options.map((opt) => {
                 const Icon = opt.icon;
@@ -101,7 +101,7 @@ export function RoommateCta() {
                   <Link
                     key={opt.title}
                     href={opt.href}
-                    className="group block p-4 rounded-xl border border-[#E5E7EB] bg-white transition-all duration-200 hover:border-[#164E3B]/40 hover:shadow-md"
+                    className="group block p-4 rounded-2xl border border-[#E5E7EB] bg-white transition-all duration-240 ease-spring hover:border-[#164E3B]/60 hover:shadow-lg card-hover-system hover:-translate-y-1 active-press"
                   >
                     <div className="flex items-start gap-3.5">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E7F0E8] text-[#164E3B] border border-[#C8DEC9] group-hover:bg-[#164E3B] group-hover:text-white transition-colors duration-200">
@@ -120,7 +120,7 @@ export function RoommateCta() {
                           {opt.desc}
                         </p>
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-[#EA580C] group-hover:translate-x-1 transition-all shrink-0 mt-1" />
+                      <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-[#164E3B] group-hover:translate-x-1.5 transition-all duration-200 ease-spring shrink-0 mt-1" />
                     </div>
                   </Link>
                 );
@@ -157,14 +157,14 @@ export function RoommateCta() {
               </Link>
             </div>
 
-            {/* Profile Cards */}
+            {/* Profile Cards with Spring Hover Lift */}
             <div className="space-y-4">
               {DEMO_ROOMMATES.slice(0, 2).map((rm) => {
                 const matchScore = rm.matchScore || 92;
                 return (
                   <div
                     key={rm.id}
-                    className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs p-4 sm:p-5 space-y-3.5 hover:border-slate-300 hover:shadow-md transition-all"
+                    className="rounded-3xl border border-[#E2E8F0] bg-white shadow-xs p-4 sm:p-5 space-y-3.5 hover:border-emerald-300 hover:shadow-xl card-hover-system hover:-translate-y-1.5 transition-all duration-240 ease-spring"
                   >
                     {/* Header: Avatar, Name, Verified Badge, and Match % Ring */}
                     <div className="flex items-start justify-between gap-3">

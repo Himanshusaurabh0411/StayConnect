@@ -78,9 +78,9 @@ export function TrueCostWidget() {
                   key={amt}
                   type="button"
                   onClick={() => setRent(amt)}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all tabular-nums font-mono-numbers ${
+                  className={`px-3 py-1.5 text-xs font-bold rounded-xl border transition-all duration-200 active-press cursor-pointer tabular-nums font-mono-numbers ${
                     rent === amt
-                      ? "bg-[#0F172A] text-white border-[#0F172A] shadow-xs"
+                      ? "bg-[#164E3B] text-white border-[#164E3B] shadow-xs scale-[1.02]"
                       : "bg-white text-[#475569] border-[#E2E8F0] hover:border-slate-400"
                   }`}
                 >
@@ -250,41 +250,58 @@ export function TrueCostWidget() {
           </div>
         </div>
 
-        {/* Savings Callout Banner */}
-        <div className="mt-8 max-w-4xl mx-auto rounded-2xl bg-[#0F172A] p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg">
-          <div className="flex items-center gap-4 text-center sm:text-left">
-            <div className="hidden sm:flex h-12 w-12 rounded-xl bg-emerald-500/20 text-emerald-400 items-center justify-center shrink-0 border border-emerald-500/30">
-              <TrendingDown className="h-6 w-6" />
+        {/* Savings Callout Banner with Animated Ratio Bar */}
+        <div className="mt-8 max-w-4xl mx-auto rounded-3xl bg-[#103C2E] p-6 sm:p-7 text-white flex flex-col gap-5 shadow-xl border border-emerald-700/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="flex items-center gap-4 text-center sm:text-left">
+              <div className="relative hidden sm:flex h-12 w-12 rounded-2xl bg-emerald-500/20 text-emerald-300 items-center justify-center shrink-0 border border-emerald-500/30">
+                <TrendingDown className="h-6 w-6" />
+                <span className="absolute -top-1 -right-1 h-3 w-3 bg-[#F4A261] rounded-full border-2 border-[#103C2E]" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                  Direct Tenant Advantage
+                </p>
+                <h4 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
+                  You save <span className="text-emerald-300 font-mono font-black">{formatINR(monthlySavings)}/month</span> ({formatINR(annualSavings)}/year) on StayConnect
+                </h4>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                Direct Tenant Advantage
-              </p>
-              <h4 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
-                You save <span className="text-emerald-400 font-mono-numbers">{formatINR(monthlySavings)}/month</span> ({formatINR(annualSavings)}/year) on StayConnect
-              </h4>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsCalculatorOpen(true)}
+                className="text-xs font-bold bg-white/10 hover:bg-white/20 text-white border-white/20 active-press"
+              >
+                Custom Calculator
+              </Button>
+              <Button
+                size="sm"
+                asChild
+                className="text-xs font-bold bg-[#F4A261] hover:bg-[#E78A42] text-[#202520] shadow-xs active-press"
+              >
+                <Link href="/properties">
+                  Browse Stays
+                  <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                </Link>
+              </Button>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCalculatorOpen(true)}
-              className="text-xs font-bold bg-white/10 hover:bg-white/20 text-white border-white/20"
-            >
-              Custom Calculator
-            </Button>
-            <Button
-              size="sm"
-              asChild
-              className="text-xs font-bold bg-[#EA580C] hover:bg-[#C2410C] text-white shadow-xs"
-            >
-              <Link href="/properties">
-                Browse Stays
-                <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </Link>
-            </Button>
+          {/* Real-time Dynamic Savings Comparison Bar */}
+          <div className="pt-3 border-t border-emerald-800/80 space-y-2">
+            <div className="flex items-center justify-between text-xs text-emerald-200">
+              <span>StayConnect True Outflow ({formatINR(stayConnectTotal)})</span>
+              <span className="text-rose-300">Broker Markup (+{formatINR(monthlySavings)})</span>
+            </div>
+            <div className="h-3 w-full bg-rose-900/60 rounded-full overflow-hidden flex">
+              <div
+                className="bg-emerald-400 h-full rounded-full transition-all duration-300 ease-spring"
+                style={{ width: `${Math.round((stayConnectTotal / brokerTotal) * 100)}%` }}
+              />
+            </div>
           </div>
         </div>
       </div>

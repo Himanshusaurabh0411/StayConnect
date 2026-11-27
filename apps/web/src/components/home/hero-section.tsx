@@ -97,10 +97,21 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Column: Headlines + CTAs + Search Bar */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Student Trust Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-extrabold text-[#164E3B]">
-              <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
-              <span>Student-First Housing Platform • 100% Zero Brokerage</span>
+            {/* Student Trust Badge & Live Student Activity */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-extrabold text-[#164E3B] shadow-2xs">
+                <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
+                <span>Student-First Housing Platform • 100% Zero Brokerage</span>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#E5E7EB] px-3 py-1 text-xs font-bold text-[#202520] shadow-2xs">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <span className="text-[11px] text-[#6B7280]">
+                  <strong className="text-[#202520] font-mono">1,420+</strong> students found stays this month
+                </span>
+              </div>
             </div>
 
             {/* Exact Required Headline & Subheadline */}
@@ -116,24 +127,24 @@ export function HeroSection() {
               </p>
             </div>
 
-            {/* Primary Action Buttons (CTAs: Find a Stay & Explore Roommates) */}
+            {/* Primary Action Buttons (CTAs with Spring Motion & Hover Lift) */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button
                 asChild
-                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-sm h-11 px-6 rounded-xl shadow-md"
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-sm h-11 px-6 rounded-xl shadow-md hover:-translate-y-0.5 active-press transition-all duration-200 ease-spring group"
               >
                 <Link href="/properties">
                   <span>Find a Stay</span>
-                  <ArrowRight className="ml-1.5 h-4 w-4" />
+                  <ArrowRight className="ml-1.5 h-4 w-4 transition-transform duration-200 ease-spring group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button
                 asChild
                 variant="outline"
-                className="border-[#E5E7EB] bg-white text-[#202520] hover:bg-[#FAF9F6] font-bold text-sm h-11 px-6 rounded-xl shadow-xs"
+                className="border-[#E5E7EB] bg-white text-[#202520] hover:bg-[#FAF9F6] font-bold text-sm h-11 px-6 rounded-xl shadow-xs hover:-translate-y-0.5 active-press transition-all duration-200 ease-spring group"
               >
                 <Link href="/roommates">
-                  <Users className="mr-1.5 h-4 w-4 text-[#164E3B]" />
+                  <Users className="mr-1.5 h-4 w-4 text-[#164E3B] transition-transform duration-200 ease-spring group-hover:scale-110" />
                   <span>Explore Roommates</span>
                 </Link>
               </Button>
