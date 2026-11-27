@@ -48,7 +48,7 @@ export function Header() {
   const navLinks = [
     { label: "Find Stays", href: "/properties" },
     { label: "Roommates", href: "/roommates" },
-    { label: "List Property", href: "/owner" },
+    { label: "Host Dashboard", href: "/dashboard" },
   ];
 
   return (

@@ -84,13 +84,25 @@ export default function OwnerDashboardPage() {
             </p>
           </div>
 
-          <Button
-            onClick={() => setActiveTab("add")}
-            className="bg-primary hover:bg-primary-light text-white text-xs font-bold"
-          >
-            <PlusCircle className="mr-1.5 h-4 w-4 text-secondary-light" />
-            Add New Property
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              asChild
+              className="bg-[#164E3B] hover:bg-[#103C2E] text-white text-xs font-bold rounded-xl shadow-xs"
+            >
+              <Link href="/dashboard">
+                <Building2 className="mr-1.5 h-4 w-4 text-emerald-300" />
+                <span>Open Full Host Dashboard</span>
+              </Link>
+            </Button>
+            <Button
+              onClick={() => setActiveTab("add")}
+              variant="outline"
+              className="border-border text-xs font-bold rounded-xl"
+            >
+              <PlusCircle className="mr-1.5 h-4 w-4 text-primary" />
+              Quick Add
+            </Button>
+          </div>
         </div>
 
         {/* Dashboard Metric Cards */}

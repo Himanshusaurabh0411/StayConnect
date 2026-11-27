@@ -1,0 +1,403 @@
+"use client";
+
+import * as React from "react";
+import { triggerToast } from "@/components/ui/toast-provider";
+
+export interface OwnerProperty {
+  id: string;
+  name: string;
+  type: "PG" | "Hostel" | "Flat" | "Coliving";
+  locality: string;
+  city: string;
+  monthlyRent: number;
+  securityDeposit: number;
+  totalBeds: number;
+  occupiedBeds: number;
+  isPaused: boolean;
+  verificationLevel: number;
+  viewsCount: number;
+  shortlistsCount: number;
+  imageUrl: string;
+  roomTypesBreakdown: {
+    single: { total: number; occupied: number; rent: number };
+    double: { total: number; occupied: number; rent: number };
+    triple: { total: number; occupied: number; rent: number };
+  };
+  amenities: string[];
+}
+
+export interface VisitRequest {
+  id: string;
+  tenantName: string;
+  tenantPhone: string;
+  tenantRole: "student" | "professional";
+  collegeOrCompany: string;
+  propertyId: string;
+  propertyName: string;
+  roomType: "Single Occupancy" | "Double Sharing" | "Triple Sharing";
+  mode: "in_person" | "video";
+  requestedDate: string;
+  requestedSlot: "Morning (10 AM – 1 PM)" | "Afternoon (2 PM – 5 PM)" | "Evening (5 PM – 8 PM)";
+  status: "pending" | "confirmed" | "rescheduled" | "completed";
+  createdAt: string;
+}
+
+export type DashboardTimeframe = "7D" | "30D" | "quarter";
+
+interface HostDashboardContextType {
+  properties: OwnerProperty[];
+  selectedPropertyId: string;
+  setSelectedPropertyId: (id: string) => void;
+  timeframe: DashboardTimeframe;
+  setTimeframe: (tf: DashboardTimeframe) => void;
+  visitRequests: VisitRequest[];
+  filteredProperties: OwnerProperty[];
+  activeProperty: OwnerProperty | null;
+  togglePropertyStatus: (id: string) => void;
+  updateProperty: (property: OwnerProperty) => void;
+  addProperty: (property: Omit<OwnerProperty, "id" | "viewsCount" | "shortlistsCount">) => void;
+  confirmVisitRequest: (id: string) => void;
+  rescheduleVisitRequest: (id: string, newDate: string, newSlot: VisitRequest["requestedSlot"]) => void;
+  completeVisitRequest: (id: string) => void;
+  kpis: {
+    occupancyRate: number;
+    totalBeds: number;
+    occupiedBeds: number;
+    vacantBeds: number;
+    pendingVisitsCount: number;
+    projectedMonthlyRevenue: number;
+    totalViews: number;
+    totalShortlists: number;
+    occupancyDelta: string;
+    revenueDelta: string;
+  };
+}
+
+const HostDashboardContext = React.createContext<HostDashboardContextType | undefined>(undefined);
+
+const INITIAL_PROPERTIES: OwnerProperty[] = [
+  {
+    id: "prop-1",
+    name: "Sunrise Scholar PG for Boys",
+    type: "PG",
+    locality: "Kolar Road, Near MANIT",
+    city: "Bhopal",
+    monthlyRent: 8500,
+    securityDeposit: 15000,
+    totalBeds: 28,
+    occupiedBeds: 25,
+    isPaused: false,
+    verificationLevel: 4,
+    viewsCount: 1420,
+    shortlistsCount: 88,
+    imageUrl: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=600&q=80",
+    roomTypesBreakdown: {
+      single: { total: 6, occupied: 6, rent: 12000 },
+      double: { total: 14, occupied: 13, rent: 8500 },
+      triple: { total: 8, occupied: 6, rent: 6500 },
+    },
+    amenities: ["Wi-Fi", "3 Meals", "AC", "Power Backup", "Geyser", "CCTV", "Biometric Access"],
+  },
+  {
+    id: "prop-2",
+    name: "Green Valley Managed Coliving Studio",
+    type: "Coliving",
+    locality: "Koramangala 4th Block",
+    city: "Bangalore",
+    monthlyRent: 16500,
+    securityDeposit: 30000,
+    totalBeds: 22,
+    occupiedBeds: 19,
+    isPaused: false,
+    verificationLevel: 4,
+    viewsCount: 2890,
+    shortlistsCount: 174,
+    imageUrl: "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=600&q=80",
+    roomTypesBreakdown: {
+      single: { total: 10, occupied: 9, rent: 20000 },
+      double: { total: 12, occupied: 10, rent: 16500 },
+      triple: { total: 0, occupied: 0, rent: 0 },
+    },
+    amenities: ["High Speed Fiber", "Housekeeping", "Inverter AC", "Gym", "Coworking Space", "RFID Locks"],
+  },
+  {
+    id: "prop-3",
+    name: "Kamla Residency Student Suites",
+    type: "Hostel",
+    locality: "Kamla Nagar, Near DU North Campus",
+    city: "Delhi",
+    monthlyRent: 11000,
+    securityDeposit: 20000,
+    totalBeds: 18,
+    occupiedBeds: 16,
+    isPaused: false,
+    verificationLevel: 3,
+    viewsCount: 1980,
+    shortlistsCount: 112,
+    imageUrl: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=600&q=80",
+    roomTypesBreakdown: {
+      single: { total: 4, occupied: 4, rent: 14500 },
+      double: { total: 10, occupied: 9, rent: 11000 },
+      triple: { total: 4, occupied: 3, rent: 8500 },
+    },
+    amenities: ["Pure Veg Mess", "200 Mbps Wi-Fi", "Geyser 25L", "Study Desks", "Sub-meter"],
+  },
+];
+
+const INITIAL_VISIT_REQUESTS: VisitRequest[] = [
+  {
+    id: "vr-101",
+    tenantName: "Rohan Varma",
+    tenantPhone: "9876543210",
+    tenantRole: "student",
+    collegeOrCompany: "MANIT Bhopal (Computer Science)",
+    propertyId: "prop-1",
+    propertyName: "Sunrise Scholar PG for Boys",
+    roomType: "Double Sharing",
+    mode: "in_person",
+    requestedDate: "Tomorrow",
+    requestedSlot: "Morning (10 AM – 1 PM)",
+    status: "pending",
+    createdAt: "10 mins ago",
+  },
+  {
+    id: "vr-102",
+    tenantName: "Priya Nair",
+    tenantPhone: "9823456789",
+    tenantRole: "professional",
+    collegeOrCompany: "Flipkart Tech Park Koramangala",
+    propertyId: "prop-2",
+    propertyName: "Green Valley Managed Coliving Studio",
+    roomType: "Single Occupancy",
+    mode: "video",
+    requestedDate: "Today",
+    requestedSlot: "Evening (5 PM – 8 PM)",
+    status: "pending",
+    createdAt: "35 mins ago",
+  },
+  {
+    id: "vr-103",
+    tenantName: "Aditya Kulkarni",
+    tenantPhone: "9731234567",
+    tenantRole: "student",
+    collegeOrCompany: "Delhi University (SRCC)",
+    propertyId: "prop-3",
+    propertyName: "Kamla Residency Student Suites",
+    roomType: "Double Sharing",
+    mode: "in_person",
+    requestedDate: "This Weekend",
+    requestedSlot: "Afternoon (2 PM – 5 PM)",
+    status: "confirmed",
+    createdAt: "2 hours ago",
+  },
+  {
+    id: "vr-104",
+    tenantName: "Siddharth Sen",
+    tenantPhone: "9845112233",
+    tenantRole: "professional",
+    collegeOrCompany: "Swiggy HQ Bangalore",
+    propertyId: "prop-2",
+    propertyName: "Green Valley Managed Coliving Studio",
+    roomType: "Single Occupancy",
+    mode: "in_person",
+    requestedDate: "Tomorrow",
+    requestedSlot: "Evening (5 PM – 8 PM)",
+    status: "rescheduled",
+    createdAt: "5 hours ago",
+  },
+];
+
+export function HostDashboardProvider({ children }: { children: React.ReactNode }) {
+  const [properties, setProperties] = React.useState<OwnerProperty[]>(INITIAL_PROPERTIES);
+  const [visitRequests, setVisitRequests] = React.useState<VisitRequest[]>(INITIAL_VISIT_REQUESTS);
+  const [selectedPropertyId, setSelectedPropertyId] = React.useState<string>("all");
+  const [timeframe, setTimeframe] = React.useState<DashboardTimeframe>("30D");
+
+  // Load from localStorage on mount
+  React.useEffect(() => {
+    try {
+      const storedProps = localStorage.getItem("stayconnect_owner_properties");
+      if (storedProps) {
+        const parsed = JSON.parse(storedProps);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setProperties(parsed);
+        }
+      }
+      const storedVisits = localStorage.getItem("stayconnect_owner_visits");
+      if (storedVisits) {
+        const parsed = JSON.parse(storedVisits);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setVisitRequests(parsed);
+        }
+      }
+    } catch {}
+  }, []);
+
+  // Sync to localStorage
+  const saveProperties = (updated: OwnerProperty[]) => {
+    setProperties(updated);
+    try {
+      localStorage.setItem("stayconnect_owner_properties", JSON.stringify(updated));
+    } catch {}
+  };
+
+  const saveVisitRequests = (updated: VisitRequest[]) => {
+    setVisitRequests(updated);
+    try {
+      localStorage.setItem("stayconnect_owner_visits", JSON.stringify(updated));
+    } catch {}
+  };
+
+  // Filter properties
+  const filteredProperties = React.useMemo(() => {
+    if (selectedPropertyId === "all") return properties;
+    return properties.filter((p) => p.id === selectedPropertyId);
+  }, [properties, selectedPropertyId]);
+
+  const activeProperty = React.useMemo(() => {
+    if (selectedPropertyId === "all") return null;
+    return properties.find((p) => p.id === selectedPropertyId) || null;
+  }, [properties, selectedPropertyId]);
+
+  // Actions
+  const togglePropertyStatus = (id: string) => {
+    const updated = properties.map((p) => {
+      if (p.id === id) {
+        const nextState = !p.isPaused;
+        triggerToast(
+          nextState ? `Paused listing for "${p.name}"` : `Activated listing for "${p.name}"`,
+          "info"
+        );
+        return { ...p, isPaused: nextState };
+      }
+      return p;
+    });
+    saveProperties(updated);
+  };
+
+  const updateProperty = (updatedProp: OwnerProperty) => {
+    const updated = properties.map((p) => (p.id === updatedProp.id ? updatedProp : p));
+    saveProperties(updated);
+    triggerToast(`Updated inventory and specs for "${updatedProp.name}"`, "success");
+  };
+
+  const addProperty = (newPropData: Omit<OwnerProperty, "id" | "viewsCount" | "shortlistsCount">) => {
+    const newProp: OwnerProperty = {
+      ...newPropData,
+      id: "prop-" + Date.now(),
+      viewsCount: 1,
+      shortlistsCount: 0,
+    };
+    const updated = [newProp, ...properties];
+    saveProperties(updated);
+    triggerToast(`Successfully published "${newProp.name}"!`, "success");
+  };
+
+  const confirmVisitRequest = (id: string) => {
+    const updated = visitRequests.map((vr) => {
+      if (vr.id === id) {
+        return { ...vr, status: "confirmed" as const };
+      }
+      return vr;
+    });
+    saveVisitRequests(updated);
+    triggerToast("Visit slot confirmed! Confirmation pass updated for tenant.", "success");
+  };
+
+  const rescheduleVisitRequest = (id: string, newDate: string, newSlot: VisitRequest["requestedSlot"]) => {
+    const updated = visitRequests.map((vr) => {
+      if (vr.id === id) {
+        return {
+          ...vr,
+          status: "rescheduled" as const,
+          requestedDate: newDate,
+          requestedSlot: newSlot,
+        };
+      }
+      return vr;
+    });
+    saveVisitRequests(updated);
+    triggerToast(`Proposed alternate time slot: ${newDate} (${newSlot})`, "info");
+  };
+
+  const completeVisitRequest = (id: string) => {
+    const updated = visitRequests.map((vr) => {
+      if (vr.id === id) {
+        return { ...vr, status: "completed" as const };
+      }
+      return vr;
+    });
+    saveVisitRequests(updated);
+    triggerToast("Marked tour as completed", "success");
+  };
+
+  // KPIs Computation
+  const kpis = React.useMemo(() => {
+    const targetProps = filteredProperties;
+    const totalBeds = targetProps.reduce((acc, p) => acc + p.totalBeds, 0);
+    const occupiedBeds = targetProps.reduce((acc, p) => acc + p.occupiedBeds, 0);
+    const vacantBeds = Math.max(0, totalBeds - occupiedBeds);
+    const occupancyRate = totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0;
+
+    // Projected revenue = sum of each property's occupied beds * monthlyRent
+    const projectedMonthlyRevenue = targetProps.reduce(
+      (acc, p) => acc + p.occupiedBeds * p.monthlyRent,
+      0
+    );
+
+    const relevantVisitRequests = visitRequests.filter((vr) =>
+      selectedPropertyId === "all" ? true : vr.propertyId === selectedPropertyId
+    );
+    const pendingVisitsCount = relevantVisitRequests.filter((vr) => vr.status === "pending").length;
+
+    // Timeframe-adjusted views & shortlists
+    const tfMultiplier = timeframe === "7D" ? 0.35 : timeframe === "30D" ? 1 : 2.8;
+    const baseViews = targetProps.reduce((acc, p) => acc + p.viewsCount, 0);
+    const baseShortlists = targetProps.reduce((acc, p) => acc + p.shortlistsCount, 0);
+
+    return {
+      occupancyRate,
+      totalBeds,
+      occupiedBeds,
+      vacantBeds,
+      pendingVisitsCount,
+      projectedMonthlyRevenue,
+      totalViews: Math.round(baseViews * tfMultiplier),
+      totalShortlists: Math.round(baseShortlists * tfMultiplier),
+      occupancyDelta: "+6% vs last period",
+      revenueDelta: "+12.4% vs last period",
+    };
+  }, [filteredProperties, visitRequests, selectedPropertyId, timeframe]);
+
+  return (
+    <HostDashboardContext.Provider
+      value={{
+        properties,
+        selectedPropertyId,
+        setSelectedPropertyId,
+        timeframe,
+        setTimeframe,
+        visitRequests,
+        filteredProperties,
+        activeProperty,
+        togglePropertyStatus,
+        updateProperty,
+        addProperty,
+        confirmVisitRequest,
+        rescheduleVisitRequest,
+        completeVisitRequest,
+        kpis,
+      }}
+    >
+      {children}
+    </HostDashboardContext.Provider>
+  );
+}
+
+export function useHostDashboard() {
+  const context = React.useContext(HostDashboardContext);
+  if (!context) {
+    throw new Error("useHostDashboard must be used within a HostDashboardProvider");
+  }
+  return context;
+}

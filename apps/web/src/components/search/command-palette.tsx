@@ -6,6 +6,7 @@ import {
   Search,
   MapPin,
   Home,
+  Building,
   IndianRupee,
   Users,
   Heart,
@@ -64,6 +65,18 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         onSelect: () => {
           onClose();
           router.push("/roommates");
+        },
+      },
+      {
+        id: "dashboard",
+        category: "Quick Actions",
+        icon: Building,
+        title: "Property Owner / Host Dashboard",
+        subtitle: "Manage occupancy, review visit requests & track revenue",
+        badge: "Host Portal",
+        onSelect: () => {
+          onClose();
+          router.push("/dashboard");
         },
       },
       {
