@@ -35,6 +35,7 @@ import { getPropertySpecifications } from "@/data/demo-data";
 import { formatINR, PROPERTY_TYPE_LABELS, GENDER_LABELS } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { triggerToast } from "@/components/ui/toast-provider";
+import { useShortlist } from "@/context/shortlist-context";
 
 interface StayQuickViewModalProps {
   property: PropertyCardData | null;
@@ -49,19 +50,14 @@ export function StayQuickViewModal({
   onClose,
   onOpenContact,
 }: StayQuickViewModalProps) {
+  const { isSaved: checkIsSaved, toggleSave, openBookingModal } = useShortlist();
+  const isSaved = property ? checkIsSaved(property.id) : false;
   const [activePhotoIndex, setActivePhotoIndex] = React.useState(0);
-  const [isSaved, setIsSaved] = React.useState(false);
   const [visitDate, setVisitDate] = React.useState("");
   const [visitTimeSlot, setVisitTimeSlot] = React.useState("Morning (10 AM - 1 PM)");
   const [isVisitScheduled, setIsVisitScheduled] = React.useState(false);
 
-  // Sync wishlist status
   React.useEffect(() => {
-    if (!property) return;
-    try {
-      const saved = localStorage.getItem(`stayconnect_fav_${property.id}`);
-      setIsSaved(saved === "true");
-    } catch {}
     setActivePhotoIndex(0);
     setIsVisitScheduled(false);
   }, [property]);
@@ -105,13 +101,7 @@ export function StayQuickViewModal({
   };
 
   const handleWishlistToggle = () => {
-    const next = !isSaved;
-    setIsSaved(next);
-    try {
-      localStorage.setItem(`stayconnect_fav_${property.id}`, String(next));
-      window.dispatchEvent(new Event("storage"));
-      triggerToast(next ? "Saved to Wishlist!" : "Removed from Wishlist", "success");
-    } catch {}
+    if (property) toggleSave(property);
   };
 
   const handleShare = () => {
@@ -126,15 +116,10 @@ export function StayQuickViewModal({
 
   const handleScheduleVisit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!visitDate) {
-      triggerToast("Please select a date for your visit", "info");
-      return;
+    if (property) {
+      openBookingModal(property);
+      onClose();
     }
-    setIsVisitScheduled(true);
-    triggerToast(
-      `Visit scheduled for ${visitDate} (${visitTimeSlot})! Owner notified.`,
-      "success"
-    );
   };
 
   // Pricing calculations
@@ -151,11 +136,11 @@ export function StayQuickViewModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-view-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}

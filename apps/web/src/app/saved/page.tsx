@@ -19,44 +19,18 @@ import { ClayKeys3D, ClayHouse3D } from "@/components/ui/clay-icons-3d";
 import { DEMO_PROPERTIES } from "@/data/demo-data";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/utils";
+import { useShortlist } from "@/context/shortlist-context";
 import type { PropertyCardData } from "@/data/types";
 
 export default function SavedPropertiesPage() {
-  const [savedProperties, setSavedProperties] = React.useState<PropertyCardData[]>([]);
+  const { shortlist, removeSave } = useShortlist();
   const [compareMode, setCompareMode] = React.useState(false);
 
-  // Hydrate saved properties from localStorage
-  const loadSaved = React.useCallback(() => {
-    try {
-      const savedIds: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith("stayconnect_fav_") && localStorage.getItem(key) === "true") {
-          savedIds.push(key.replace("stayconnect_fav_", ""));
-        }
-      }
-      const matched = DEMO_PROPERTIES.filter((p) => savedIds.includes(p.id));
-      // If no properties are saved yet, display first 2 as initial demo preview so page is immediately testable
-      if (matched.length === 0 && savedIds.length === 0) {
-        setSavedProperties(DEMO_PROPERTIES.slice(0, 2));
-      } else {
-        setSavedProperties(matched);
-      }
-    } catch {
-      setSavedProperties(DEMO_PROPERTIES.slice(0, 2));
-    }
-  }, []);
-
-  React.useEffect(() => {
-    loadSaved();
-  }, [loadSaved]);
+  // If user has saved properties, display them; fallback to first 2 demo properties if totally fresh
+  const savedProperties = shortlist.length > 0 ? shortlist : DEMO_PROPERTIES.slice(0, 2);
 
   const handleRemove = (id: string) => {
-    try {
-      localStorage.setItem(`stayconnect_fav_${id}`, "false");
-      window.dispatchEvent(new Event("storage"));
-      setSavedProperties((prev) => prev.filter((p) => p.id !== id));
-    } catch {}
+    removeSave(id);
   };
 
   return (

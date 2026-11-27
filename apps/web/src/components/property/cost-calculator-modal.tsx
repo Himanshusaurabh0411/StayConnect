@@ -47,15 +47,15 @@ export function CostCalculatorModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0F172A]/70 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-[#0F172A]/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
-      {/* Modal Dialog Container */}
-      <div className="relative w-full max-w-xl rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
+      {/* Modal Dialog Container / Mobile Bottom Sheet */}
+      <div className="relative w-full max-w-xl rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
         {/* Top Bar with Title and Close Button */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#FAF9F6]">
           <div className="flex items-center gap-2.5">

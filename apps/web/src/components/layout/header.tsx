@@ -3,19 +3,34 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Heart, Bell, Home, Plus, ShieldCheck, Fingerprint } from "lucide-react";
+import { Menu, X, Heart, Bell, Home, Plus, ShieldCheck, Fingerprint, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
+import { CommandPalette } from "@/components/search/command-palette";
+import { useShortlist } from "@/context/shortlist-context";
 import { cn } from "@/lib/utils";
 
 export function Header() {
   const pathname = usePathname();
+  const { savedCount, openDrawer } = useShortlist();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [savedCount, setSavedCount] = React.useState(0);
   const [aadhaarModalOpen, setAadhaarModalOpen] = React.useState(false);
   const [isAadhaarVerified, setIsAadhaarVerified] = React.useState(false);
   const [indiaPickerOpen, setIndiaPickerOpen] = React.useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = React.useState(false);
+
+  // Global Cmd+K / Ctrl+K keyboard shortcut listener
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Sync Aadhaar verification status from localStorage
   React.useEffect(() => {
@@ -28,30 +43,6 @@ export function Header() {
     checkAadhaar();
     window.addEventListener("stayconnect_aadhaar_updated", checkAadhaar);
     return () => window.removeEventListener("stayconnect_aadhaar_updated", checkAadhaar);
-  }, []);
-
-  // Read saved wishlist count from localStorage
-  React.useEffect(() => {
-    const updateCount = () => {
-      try {
-        let count = 0;
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith("stayconnect_fav_") && localStorage.getItem(key) === "true") {
-            count++;
-          }
-        }
-        setSavedCount(count);
-      } catch {}
-    };
-
-    updateCount();
-    window.addEventListener("storage", updateCount);
-    const interval = setInterval(updateCount, 1500);
-    return () => {
-      window.removeEventListener("storage", updateCount);
-      clearInterval(interval);
-    };
   }, []);
 
   const navLinks = [
@@ -100,8 +91,23 @@ export function Header() {
           })}
         </nav>
 
-        {/* Right Action Controls: Heart, Bell, Sign In */}
-        <div className="hidden sm:flex items-center gap-2.5">
+        {/* Right Action Controls: Search, Heart, Bell, Sign In */}
+        <div className="hidden sm:flex items-center gap-2">
+          {/* Global Search Cmd+K Quick Trigger */}
+          <button
+            type="button"
+            onClick={() => setIsCommandPaletteOpen(true)}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6B7280] bg-[#FAF9F6] border border-[#E5E7EB] hover:border-[#164E3B]/40 hover:text-[#202520] hover:bg-white transition-all cursor-pointer shadow-2xs"
+            title="Global search across cities and budget (Cmd+K)"
+          >
+            <Search className="h-3.5 w-3.5 text-[#164E3B]" />
+            <span className="hidden xl:inline">Search Stays &amp; Hubs</span>
+            <span className="xl:hidden">Search</span>
+            <kbd className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-white border border-[#E5E7EB] text-[#6B7280]">
+              ⌘K
+            </kbd>
+          </button>
+
           {/* All India State & District Directory Quick Button */}
           <button
             type="button"
@@ -110,22 +116,23 @@ export function Header() {
             title="Explore All 28 States & 8 UTs Districts"
           >
             <span className="text-sm">🇮🇳</span>
-            <span>36 States &amp; UTs</span>
+            <span>36 States</span>
           </button>
 
-          {/* Wishlist Link with dynamic counter */}
-          <Link
-            href="/saved"
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] hover:bg-[#F7F6F1] hover:text-[#164E3B] transition-colors"
-            aria-label="Saved properties"
+          {/* Shortlist Drawer Trigger with dynamic counter */}
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] hover:bg-[#F7F6F1] hover:text-[#164E3B] transition-colors cursor-pointer"
+            aria-label="Open saved shortlist drawer"
           >
             <Heart className={cn("h-4 w-4", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
             {savedCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white shadow-2xs">
+              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white shadow-2xs animate-in zoom-in">
                 {savedCount}
               </span>
             )}
-          </Link>
+          </button>
 
           {/* Notifications button */}
           <button
@@ -171,10 +178,11 @@ export function Header() {
 
         {/* Mobile Menu Toggle Button */}
         <div className="flex items-center gap-1 sm:hidden">
-          <Link
-            href="/saved"
-            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] active:scale-95 transition-transform"
-            aria-label="Saved properties"
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] active:scale-95 transition-transform cursor-pointer"
+            aria-label="Open saved shortlist drawer"
           >
             <Heart className={cn("h-4 w-4", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
             {savedCount > 0 && (
@@ -182,7 +190,7 @@ export function Header() {
                 {savedCount}
               </span>
             )}
-          </Link>
+          </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -198,6 +206,24 @@ export function Header() {
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
         <div className="sm:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-3 animate-in slide-in-from-top-2">
+          {/* Quick Search trigger in mobile drawer */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setIsCommandPaletteOpen(true);
+            }}
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#E5E7EB] text-xs font-semibold text-[#6B7280]"
+          >
+            <span className="flex items-center gap-2">
+              <Search className="h-4 w-4 text-[#164E3B]" />
+              <span>Search localities, stays, budget...</span>
+            </span>
+            <kbd className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-white border border-[#E5E7EB]">
+              ⌘K
+            </kbd>
+          </button>
+
           <nav className="flex flex-col space-y-1">
             {navLinks.map((link) => {
               const isActive =
@@ -216,18 +242,21 @@ export function Header() {
                 </Link>
               );
             })}
-            <Link
-              href="/saved"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#202520] flex items-center justify-between"
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                openDrawer();
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#202520] flex items-center justify-between cursor-pointer"
             >
-              <span>Saved Stays</span>
+              <span>Saved Shortlist</span>
               {savedCount > 0 && (
                 <span className="text-xs font-bold text-white bg-[#164E3B] px-2 py-0.5 rounded-full">
                   {savedCount}
                 </span>
               )}
-            </Link>
+            </button>
             <Link
               href="/safety"
               onClick={() => setMobileMenuOpen(false)}
@@ -293,6 +322,11 @@ export function Header() {
       <AadhaarVerificationModal
         isOpen={aadhaarModalOpen}
         onClose={() => setAadhaarModalOpen(false)}
+      />
+      {/* Global Command Search (Cmd+K) Modal */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
       />
     </header>
   );

@@ -30,6 +30,7 @@ import {
 import { formatINR, PROPERTY_TYPE_LABELS, GENDER_LABELS } from "@/lib/utils";
 import type { PropertyCardData } from "@/data/types";
 import { triggerToast } from "@/components/ui/toast-provider";
+import { useShortlist } from "@/context/shortlist-context";
 
 interface PropertyCardProps {
   property: PropertyCardData;
@@ -72,17 +73,10 @@ export function PropertyCard({
   onHover,
   isHoveredOnMap = false,
 }: PropertyCardProps) {
-  const [isSaved, setIsSaved] = React.useState(false);
+  const { isSaved: checkIsSaved, toggleSave } = useShortlist();
+  const isSaved = checkIsSaved(property.id);
   const [isHeartBursting, setIsHeartBursting] = React.useState(false);
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
-
-  // Sync wishlist from localStorage
-  React.useEffect(() => {
-    try {
-      const saved = localStorage.getItem(`stayconnect_fav_${property.id}`);
-      if (saved === "true") setIsSaved(true);
-    } catch {}
-  }, [property.id]);
 
   // Collect photos
   const photos = React.useMemo(() => {
@@ -112,17 +106,9 @@ export function PropertyCard({
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const next = !isSaved;
-    setIsSaved(next);
-    if (next) {
-      setIsHeartBursting(true);
-      setTimeout(() => setIsHeartBursting(false), 350);
-    }
-    try {
-      localStorage.setItem(`stayconnect_fav_${property.id}`, String(next));
-      window.dispatchEvent(new Event("storage"));
-      triggerToast(next ? "Saved to Wishlist!" : "Removed from Wishlist", "success");
-    } catch {}
+    setIsHeartBursting(true);
+    setTimeout(() => setIsHeartBursting(false), 380);
+    toggleSave(property);
   };
 
   // Deduplicate amenity tags

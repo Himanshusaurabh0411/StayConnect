@@ -174,15 +174,15 @@ export function OwnerConnectModal({
   const whatsappUrl = `https://wa.me/919845012894?text=${whatsappMessage}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-[#0F172A]/75 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
-      {/* Modal Dialog with Spring Slide-Up Motion */}
-      <div className="relative w-full max-w-xl rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-300 ease-spring flex flex-col max-h-[92vh]">
+      {/* Modal Dialog with Spring Slide-Up Motion / Mobile Bottom Sheet */}
+      <div className="relative w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300 ease-spring flex flex-col max-h-[92vh]">
         {/* Modal Header: Verified Owner Summary */}
         <div className="p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#FAF9F6]">
           <div className="flex items-start justify-between gap-3">

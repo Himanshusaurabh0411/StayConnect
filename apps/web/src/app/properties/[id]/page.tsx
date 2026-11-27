@@ -51,6 +51,8 @@ import { DEMO_PROPERTIES, getPropertySpecifications } from "@/data/demo-data";
 import { TrueCostCalculator } from "@/components/property/cost-calculator";
 import { ResidentReviewForm } from "@/components/property/review-form";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
+import { ScheduleVisitModal } from "@/components/property/schedule-visit-modal";
+import { useShortlist } from "@/context/shortlist-context";
 import { Button } from "@/components/ui/button";
 import { ClayHouse3D } from "@/components/ui/clay-icons-3d";
 import { triggerToast } from "@/components/ui/toast-provider";
@@ -216,24 +218,13 @@ function PropertyDetailContent() {
   // Verified Property & Room Specifications
   const propertySpecs = React.useMemo(() => getPropertySpecifications(property), [property]);
 
-  // Wishlist and Share state
-  const [isSaved, setIsSaved] = React.useState(false);
-
-  // Check localStorage for saved status
-  React.useEffect(() => {
-    try {
-      const saved = localStorage.getItem(`stayconnect_fav_${property.id}`);
-      if (saved === "true") setIsSaved(true);
-    } catch {}
-  }, [property.id]);
+  // Shortlist and Tour Modal States
+  const { isSaved: checkIsSaved, toggleSave } = useShortlist();
+  const isSaved = checkIsSaved(property.id);
+  const [scheduleVisitOpen, setScheduleVisitOpen] = React.useState(false);
 
   const toggleWishlist = () => {
-    const nextState = !isSaved;
-    setIsSaved(nextState);
-    try {
-      localStorage.setItem(`stayconnect_fav_${property.id}`, String(nextState));
-      triggerToast(nextState ? "Saved to Wishlist!" : "Removed from Wishlist", "success");
-    } catch {}
+    toggleSave(property);
   };
 
   const handleShare = async () => {
@@ -613,10 +604,7 @@ function PropertyDetailContent() {
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => {
-                      setContactModalMode("visit");
-                      setContactModalOpen(true);
-                    }}
+                    onClick={() => setScheduleVisitOpen(true)}
                     className="border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] font-bold text-xs px-4 py-2.5 rounded-xl shadow-2xs active:scale-[0.98] transition-all duration-200"
                   >
                     <Calendar className="mr-1.5 h-4 w-4 text-[#164E3B]" />
@@ -1623,10 +1611,7 @@ function PropertyDetailContent() {
               {/* Schedule Physical Visit */}
               <Button
                 variant="outline"
-                onClick={() => {
-                  setContactModalMode("visit");
-                  setContactModalOpen(true);
-                }}
+                onClick={() => setScheduleVisitOpen(true)}
                 className="w-full text-xs font-bold border-[#E5E7EB] bg-white hover:bg-slate-50 text-[#202520] active:scale-[0.98] transition-all duration-200"
               >
                 <Calendar className="mr-2 h-4 w-4 text-[#164E3B]" />
@@ -1809,6 +1794,13 @@ function PropertyDetailContent() {
           </div>
         </div>
       )}
+
+      {/* High-Conversion 2-Step Schedule Visit & Tour Modal */}
+      <ScheduleVisitModal
+        property={property}
+        isOpen={scheduleVisitOpen}
+        onClose={() => setScheduleVisitOpen(false)}
+      />
     </div>
   );
 }
