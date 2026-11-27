@@ -27,6 +27,40 @@ export function HeroSection() {
   const [stayType, setStayType] = React.useState("all");
   const [locationSuggestions, setLocationSuggestions] = React.useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = React.useState(false);
+  const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
+
+  // Free GPS Reverse Geocoding via OpenStreetMap API
+  const handleDetectLocation = () => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      alert("Location detection is not supported by your browser.");
+      return;
+    }
+    setIsDetectingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const res = await fetch(`/api/location/reverse?lat=${lat}&lng=${lng}`);
+          const data = await res.json();
+          if (data.city) {
+            const c = data.city.toLowerCase();
+            if (["bhopal", "bangalore", "mumbai", "delhi", "pune", "hyderabad", "chennai"].includes(c)) {
+              setSelectedCity(c);
+            }
+            if (data.locality) {
+              setSearchQuery(data.locality);
+            }
+          }
+        } catch {}
+        setIsDetectingLocation(false);
+      },
+      () => {
+        setIsDetectingLocation(false);
+      },
+      { timeout: 8000 }
+    );
+  };
 
   // Live free autocomplete via OpenStreetMap & local cache proxy
   React.useEffect(() => {
@@ -141,6 +175,16 @@ export function HeroSection() {
                     }}
                     className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none placeholder:text-[#6B7280] placeholder:font-normal"
                   />
+                  <button
+                    type="button"
+                    onClick={handleDetectLocation}
+                    disabled={isDetectingLocation}
+                    title="Detect nearby locality via GPS"
+                    className="inline-flex items-center gap-1 text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] hover:bg-[#D8EADB] border border-[#C8DEC9] px-2 py-1 rounded-md shrink-0 cursor-pointer active:scale-95 transition-all"
+                  >
+                    <MapPin className="h-3 w-3" />
+                    <span>{isDetectingLocation ? "Detecting..." : "Near Me"}</span>
+                  </button>
                 </div>
 
                 {/* Suggestions Dropdown */}

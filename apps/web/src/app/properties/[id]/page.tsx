@@ -309,6 +309,27 @@ function PropertyDetailContent() {
     }
   };
 
+  // Live Meteorological & Walking Comfort Index via Free Open-Meteo API
+  const [colonyWeather, setColonyWeather] = React.useState<{
+    temperature: number;
+    condition: string;
+    icon: string;
+    walkabilityScore: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    const lat = property.latitude || 23.2599;
+    const lng = property.longitude || 77.4126;
+    fetch(`/api/weather?lat=${lat}&lng=${lng}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.weather) {
+          setColonyWeather(data.weather);
+        }
+      })
+      .catch(() => {});
+  }, [property.latitude, property.longitude]);
+
   // Lightbox Modal state
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [lightboxIndex, setLightboxIndex] = React.useState(0);
@@ -1068,9 +1089,21 @@ function PropertyDetailContent() {
                     Calculate walking, auto, and bus commute times from {property.locality}, {property.city} to your college.
                   </p>
                 </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] text-[#164E3B] text-xs font-bold self-start sm:self-auto">
-                  <MapPin className="h-3.5 w-3.5" />
-                  <span>{property.locality}, {property.city}</span>
+                <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+                  {colonyWeather && (
+                    <div
+                      title={colonyWeather.walkabilityScore}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] text-[#202520] text-xs font-bold shadow-2xs"
+                    >
+                      <span>{colonyWeather.icon}</span>
+                      <span>{colonyWeather.temperature}°C</span>
+                      <span className="text-[#6B7280] font-normal">• {colonyWeather.condition}</span>
+                    </div>
+                  )}
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] text-[#164E3B] text-xs font-bold">
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span>{property.locality}, {property.city}</span>
+                  </div>
                 </div>
               </div>
 
