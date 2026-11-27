@@ -224,8 +224,8 @@ export function HeroSection() {
             {/* Main Realistic Student Living Photo Card */}
             <div className="relative rounded-3xl overflow-hidden border-2 border-white shadow-xl aspect-[4/3] bg-slate-100">
               <Image
-                src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80"
-                alt="Realistic Indian student bedroom with study desk and warm lighting"
+                src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=900&q=80"
+                alt="Real 2-storey Indian colony house with student rooms and secure gate"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
                 className="object-cover"
@@ -238,10 +238,10 @@ export function HeroSection() {
               {/* Bottom Caption Badge on Photo */}
               <div className="absolute bottom-4 left-4 right-4 text-white">
                 <span className="inline-flex items-center gap-1 rounded-md bg-[#164E3B] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider mb-1">
-                  Real Student PG
+                  Verified Colony Home
                 </span>
                 <p className="text-xs font-semibold leading-snug text-emerald-50">
-                  Clean rooms, study tables, high-speed Wi-Fi &amp; hygienic mess food.
+                  Independent colony homes, simple PG rooms, study tables &amp; home food.
                 </p>
               </div>
             </div>

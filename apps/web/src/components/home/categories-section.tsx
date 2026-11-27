@@ -37,7 +37,7 @@ const BENTO_CATEGORIES: BentoCategory[] = [
     badge: "Most Popular for Students",
     highlights: ["3 Daily Meals", "Wi-Fi & Laundry", "Biometric Access"],
     imageUrl:
-      "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=900&q=80",
     href: "/properties?type=pg",
     icon: GraduationCap,
   },
@@ -51,7 +51,7 @@ const BENTO_CATEGORIES: BentoCategory[] = [
     badge: "Curated for Professionals",
     highlights: ["Coworking Lounges", "Fitness Centers", "Flexible 3-Mo Leases"],
     imageUrl:
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=900&q=80",
     href: "/properties?type=coliving",
     icon: Sparkles,
   },
@@ -65,7 +65,7 @@ const BENTO_CATEGORIES: BentoCategory[] = [
     badge: "100% Zero Brokerage",
     highlights: ["Direct Owner Lease", "Gated Security", "Parking Included"],
     imageUrl:
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=900&q=80",
     href: "/properties?type=flat",
     icon: Building,
   },

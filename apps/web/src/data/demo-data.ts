@@ -42,8 +42,7 @@ export const ACCOMMODATION_CATEGORIES = [
 // Featured Properties (Demo)
 // ============================================================
 
-export const DEMO_PROPERTIES: PropertyCardData[] = [
-  {
+export const DEMO_PROPERTIES: PropertyCardData[] = [  {
     id: "p-bhopal-1",
     name: "Sunrise Premium Student PG",
     slug: "sunrise-premium-student-pg-kolar-bhopal",
@@ -62,11 +61,11 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.6,
     reviewCount: 124,
-    primaryImageUrl: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
     ],
     amenities: ["Wi-Fi", "AC", "Meals", "Laundry", "Power Backup"],
     hasFood: true,
@@ -103,11 +102,11 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.4,
     reviewCount: 98,
-    primaryImageUrl: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
     ],
     amenities: ["Wi-Fi", "AC", "Meals", "Parking", "CCTV"],
     hasFood: true,
@@ -144,11 +143,11 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.5,
     reviewCount: 210,
-    primaryImageUrl: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
     ],
     amenities: ["Wi-Fi", "AC", "Meals", "Laundry", "Parking"],
     hasFood: true,
@@ -168,7 +167,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
   },
   {
     id: "p1",
-    name: "Sunrise Luxury PG for Boys",
+    name: "Sunrise Student PG for Boys",
     slug: "sunrise-pg-boys-koramangala",
     type: "pg",
     locality: "Koramangala",
@@ -185,11 +184,11 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.6,
     reviewCount: 28,
-    primaryImageUrl: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1598228723793-52759bba239c?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1598228723793-52759bba239c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
     ],
     amenities: ["Wi-Fi", "AC", "Laundry", "Power Backup", "CCTV", "Gym"],
     hasFood: true,
@@ -226,11 +225,11 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.7,
     reviewCount: 34,
-    primaryImageUrl: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
     ],
     amenities: ["Wi-Fi", "AC", "Laundry", "CCTV", "Power Backup"],
     hasFood: true,
@@ -250,7 +249,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
   },
   {
     id: "p3",
-    name: "Metro Heights 2BHK Society Flat",
+    name: "Metro Heights 2BHK Flat",
     slug: "metro-heights-2bhk-hauz-khas",
     type: "flat",
     locality: "Hauz Khas",
@@ -267,11 +266,11 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.8,
     reviewCount: 12,
-    primaryImageUrl: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
     ],
     amenities: ["Wi-Fi", "Parking", "Power Backup", "Lift", "Security"],
     hasFood: false,
@@ -308,7 +307,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 3,
     averageRating: 4.3,
     reviewCount: 19,
-    primaryImageUrl: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
@@ -348,11 +347,11 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.9,
     reviewCount: 42,
-    primaryImageUrl: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80",
     ],
     amenities: ["Wi-Fi", "AC", "Gym", "Laundry", "Parking", "Power Backup"],
     hasFood: true,
@@ -389,7 +388,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 3,
     averageRating: 4.2,
     reviewCount: 16,
-    primaryImageUrl: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
@@ -429,7 +428,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.7,
     reviewCount: 31,
-    primaryImageUrl: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
@@ -452,7 +451,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
   },
   {
     id: "p8",
-    name: "Silicon Palms Luxury Co-living",
+    name: "Silicon Palms Student Living",
     slug: "silicon-palms-coliving-indiranagar",
     type: "coliving",
     locality: "Indiranagar",
@@ -469,7 +468,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.9,
     reviewCount: 45,
-    primaryImageUrl: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
@@ -509,7 +508,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.5,
     reviewCount: 11,
-    primaryImageUrl: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
@@ -532,7 +531,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
   },
   {
     id: "p10",
-    name: "Cyber City Gated 3BHK Apartment",
+    name: "Cyber City 3BHK Flat",
     slug: "cyber-city-gated-3bhk-gurgaon",
     type: "flat",
     locality: "Cyber City",
@@ -549,7 +548,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.8,
     reviewCount: 21,
-    primaryImageUrl: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
@@ -589,7 +588,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 3,
     averageRating: 4.4,
     reviewCount: 23,
-    primaryImageUrl: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1599809275671-b5942cabc7a2?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
@@ -629,7 +628,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.6,
     reviewCount: 17,
-    primaryImageUrl: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1480074568708-e7b720bb3f09?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
@@ -669,7 +668,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 3,
     averageRating: 4.5,
     reviewCount: 20,
-    primaryImageUrl: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
@@ -709,7 +708,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.9,
     reviewCount: 15,
-    primaryImageUrl: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
@@ -749,7 +748,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 3,
     averageRating: 4.1,
     reviewCount: 25,
-    primaryImageUrl: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80",
@@ -789,7 +788,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.8,
     reviewCount: 39,
-    primaryImageUrl: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
@@ -829,7 +828,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 3,
     averageRating: 4.4,
     reviewCount: 18,
-    primaryImageUrl: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1598228723793-52759bba239c?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
@@ -869,7 +868,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 3,
     averageRating: 4.3,
     reviewCount: 14,
-    primaryImageUrl: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80",
@@ -909,7 +908,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.6,
     reviewCount: 12,
-    primaryImageUrl: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
@@ -949,7 +948,7 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [
     verificationLevel: 4,
     averageRating: 4.7,
     reviewCount: 29,
-    primaryImageUrl: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
     images: [
       "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=800&q=80",

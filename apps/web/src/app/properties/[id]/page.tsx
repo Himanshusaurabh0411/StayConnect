@@ -61,74 +61,74 @@ interface GalleryPhoto {
 const CURATED_GALLERY: GalleryPhoto[] = [
   {
     id: "g1",
-    url: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1200&q=80",
-    title: "Primary Furnished Bedroom with Study Workstation",
-    category: "bedroom",
+    url: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=1200&q=80",
+    title: "Colony PG Building Facade & Independent Gate",
+    category: "exterior",
   },
   {
     id: "g2",
     url: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1200&q=80",
-    title: "Twin Sharing Bed Layout with Ergonomic Chairs",
+    title: "Twin Sharing Student Room with Single Beds",
     category: "bedroom",
   },
   {
     id: "g3",
-    url: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80",
-    title: "Dedicated Workstation & High-Speed Ethernet Ports",
+    url: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
+    title: "Study Table, Wooden Chair & Reading Lamp",
     category: "bedroom",
   },
   {
     id: "g4",
     url: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80",
-    title: "Spacious Wooden Wardrobes & Storage Shelves",
+    title: "Individual Steel & Wooden Wardrobes with Lockers",
     category: "bedroom",
   },
   {
     id: "g5",
     url: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80",
-    title: "Attached Clean Bathroom with Geyser & Exhaust",
+    title: "Clean Tiled Washroom with Electric Geyser",
     category: "washroom",
   },
   {
     id: "g6",
-    url: "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1200&q=80",
-    title: "Sanitaryware, Mirror Cabinet & Fresh Plumbing",
-    category: "washroom",
+    url: "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=1200&q=80",
+    title: "Shared Kitchen with Gas Stove, Water Purifier & Fridge",
+    category: "common",
   },
   {
     id: "g7",
     url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80",
-    title: "Hygienic Dining Hall & Daily Mess Area",
+    title: "Daily Student Mess & Dining Area",
     category: "common",
   },
   {
     id: "g8",
     url: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1200&q=80",
-    title: "Community Chill Lounge & High-Speed Wi-Fi Zone",
+    title: "Ground Floor Common Hall & Wi-Fi Router Area",
     category: "common",
   },
   {
     id: "g9",
-    url: "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=1200&q=80",
-    title: "Modern Modular Kitchen for Self-Cooking & Induction",
-    category: "common",
+    url: "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=1200&q=80",
+    title: "Residential Colony Street View & Quiet Surrounding",
+    category: "exterior",
   },
   {
     id: "g10",
-    url: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80",
-    title: "Main Building Facade & Biometric Entry Gate",
+    url: "https://images.unsplash.com/photo-1598228723793-52759bba239c?auto=format&fit=crop&w=1200&q=80",
+    title: "House Entrance, Secure Iron Gate & Bell",
     category: "exterior",
   },
   {
     id: "g11",
-    url: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=1200&q=80",
-    title: "Open Rooftop Terrace with City Skyline View",
-    category: "exterior",
+    url: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80",
+    title: "Single Occupancy Room with Window & Curtain",
+    category: "bedroom",
   },
   {
     id: "g12",
-    url: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80",
-    title: "24/7 CCTV Protected Two-Wheeler & Car Parking",
+    url: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1200&q=80",
+    title: "Gated 2-Wheeler Parking Area inside Compound",
     category: "exterior",
   },
 ];
@@ -408,7 +408,7 @@ function PropertyDetailContent() {
                   1 / 8
                 </span>
                 <span className="bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-md text-white text-[11px] font-semibold hidden sm:inline-block">
-                  Primary Room &amp; Workstation
+                  Colony PG House &amp; Entrance
                 </span>
               </div>
             </div>
