@@ -25,6 +25,26 @@ export function HeroSection() {
   const [selectedCity, setSelectedCity] = React.useState("bhopal");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [stayType, setStayType] = React.useState("all");
+  const [locationSuggestions, setLocationSuggestions] = React.useState<any[]>([]);
+  const [showSuggestions, setShowSuggestions] = React.useState(false);
+
+  // Live free autocomplete via OpenStreetMap & local cache proxy
+  React.useEffect(() => {
+    if (searchQuery.trim().length < 2) {
+      setLocationSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/location/search?q=${encodeURIComponent(searchQuery.trim())}`);
+        const data = await res.json();
+        if (data.results) {
+          setLocationSuggestions(data.results);
+        }
+      } catch {}
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,15 +127,50 @@ export function HeroSection() {
                 </select>
               </div>
 
-              {/* Locality / College input */}
-              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB]">
-                <input
-                  type="text"
-                  placeholder="Locality, university, or landmark..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none placeholder:text-[#6B7280] placeholder:font-normal"
-                />
+              {/* Locality / College input with free live suggestions */}
+              <div className="flex-1 relative">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB]">
+                  <input
+                    type="text"
+                    placeholder="Locality, university, or landmark..."
+                    value={searchQuery}
+                    onFocus={() => setShowSuggestions(true)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none placeholder:text-[#6B7280] placeholder:font-normal"
+                  />
+                </div>
+
+                {/* Suggestions Dropdown */}
+                {showSuggestions && locationSuggestions.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl border border-[#E5E7EB] shadow-xl z-50 overflow-hidden divide-y divide-[#E5E7EB]/70 max-h-56 overflow-y-auto">
+                    {locationSuggestions.map((loc, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery(loc.name);
+                          if (loc.city) {
+                            const c = loc.city.toLowerCase();
+                            if (["bhopal", "bangalore", "mumbai", "delhi", "pune", "hyderabad", "chennai"].includes(c)) {
+                              setSelectedCity(c);
+                            }
+                          }
+                          setShowSuggestions(false);
+                        }}
+                        className="w-full text-left p-2.5 hover:bg-[#F7F6F1] flex items-center gap-2 text-xs transition-colors cursor-pointer"
+                      >
+                        <MapPin className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
+                        <div className="truncate">
+                          <span className="font-bold text-[#202520] block truncate">{loc.name}</span>
+                          <span className="text-[10px] text-[#6B7280]">{loc.city}, {loc.state}</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Type */}
