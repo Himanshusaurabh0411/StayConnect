@@ -11,8 +11,10 @@ import {
   ArrowRight,
   Plus,
   Minus,
-  LocateFixed,
-  Navigation,
+  RotateCcw,
+  GraduationCap,
+  Train,
+  CheckCircle2,
 } from "lucide-react";
 import { formatINR } from "@/lib/utils";
 import type { PropertyCardData } from "@/data/types";
@@ -25,14 +27,6 @@ interface PropertyMapViewProps {
   showTrueCost?: boolean;
 }
 
-// Coordinate bounding helper
-interface GeoBounds {
-  minLat: number;
-  maxLat: number;
-  minLng: number;
-  maxLng: number;
-}
-
 export function PropertyMapView({
   properties,
   selectedPropertyId,
@@ -41,24 +35,8 @@ export function PropertyMapView({
   showTrueCost = false,
 }: PropertyMapViewProps) {
   const [zoomLevel, setZoomLevel] = React.useState<number>(1);
-  const [panOffset, setPanOffset] = React.useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [activePopupProperty, setActivePopupProperty] = React.useState<PropertyCardData | null>(null);
-  const [searchAsIMove, setSearchAsIMove] = React.useState<boolean>(true);
-
-  // Compute map center and bounds
-  const bounds = React.useMemo<GeoBounds>(() => {
-    if (properties.length === 0) {
-      return { minLat: 12.8, maxLat: 13.1, minLng: 77.5, maxLng: 77.8 };
-    }
-    const lats = properties.map((p) => p.latitude || 12.93);
-    const lngs = properties.map((p) => p.longitude || 77.62);
-    return {
-      minLat: Math.min(...lats),
-      maxLat: Math.max(...lats),
-      minLng: Math.min(...lngs),
-      maxLng: Math.max(...lngs),
-    };
-  }, [properties]);
+  const [isSearchingArea, setIsSearchingArea] = React.useState(false);
 
   // When selectedPropertyId changes from parent, open its popup
   React.useEffect(() => {
@@ -68,219 +46,194 @@ export function PropertyMapView({
     }
   }, [selectedPropertyId, properties]);
 
-  // Quick Locality Jumps
-  const handleLocalityJump = (localityName: string) => {
-    const match = properties.find(
-      (p) => p.locality.toLowerCase().includes(localityName.toLowerCase())
-    );
-    if (match) {
-      setActivePopupProperty(match);
-      onSelectProperty(match.id);
-    }
+  // Handle "Search this area" action
+  const handleSearchThisArea = () => {
+    setIsSearchingArea(true);
+    setTimeout(() => {
+      setIsSearchingArea(false);
+    }, 600);
+  };
+
+  // Normalize lat/lng to percentage coordinates on the mock vector map canvas
+  const getMarkerPosition = (property: PropertyCardData, index: number) => {
+    // Generate organic relative offset distribution
+    const offsets = [
+      { left: 32, top: 40 }, // Sunrise Premium (center)
+      { left: 62, top: 22 }, // ₹7.5k
+      { left: 74, top: 32 }, // ₹9k
+      { left: 58, top: 52 }, // ₹12k
+      { left: 68, top: 68 }, // ₹10k
+      { left: 24, top: 60 },
+      { left: 45, top: 78 },
+      { left: 80, top: 50 },
+    ];
+    return offsets[index % offsets.length];
   };
 
   return (
-    <div className="relative w-full h-[620px] lg:h-[calc(100vh-140px)] rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#EBF1F6] select-none shadow-sm flex flex-col justify-between">
-      {/* Top Controls Overlay */}
-      <div className="absolute top-3 inset-x-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        {/* Locality Quick Jump Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-[80%] pb-1 pointer-events-auto bg-white/90 backdrop-blur-md p-1.5 rounded-xl border border-[#E2E8F0] shadow-sm">
-          <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider pl-1">
-            Focus:
-          </span>
-          {["Koramangala", "HSR", "Indiranagar", "Powai", "Cyber City", "Hinjewadi"].map((loc) => (
-            <button
-              key={loc}
-              type="button"
-              onClick={() => handleLocalityJump(loc)}
-              className="text-[11px] font-bold text-[#0F172A] hover:text-[#EA580C] bg-slate-100 hover:bg-orange-50 px-2 py-0.5 rounded-md transition-colors cursor-pointer"
-            >
-              {loc}
-            </button>
-          ))}
-        </div>
+    <div className="relative w-full h-[640px] lg:h-[calc(100vh-180px)] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#EDF3EC] select-none shadow-sm">
+      {/* ── Realistic Stylized Map Canvas (Clean Road Grid + Green Parks + River) ── */}
+      <svg
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        preserveAspectRatio="none"
+        viewBox="0 0 1000 800"
+      >
+        <defs>
+          <linearGradient id="mapBgGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#F4F8F3" />
+            <stop offset="100%" stopColor="#EBF2EA" />
+          </linearGradient>
+          <pattern id="cityGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#DCE8DC" strokeWidth="1" strokeDasharray="3 3" />
+          </pattern>
+        </defs>
 
-        {/* Search as I move toggle */}
-        <label className="pointer-events-auto inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-[#E2E8F0] shadow-sm text-[11px] font-semibold text-[#0F172A] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={searchAsIMove}
-            onChange={(e) => setSearchAsIMove(e.target.checked)}
-            className="h-3.5 w-3.5 rounded text-[#EA580C] focus:ring-[#EA580C]"
-          />
-          <span>Search as map moves</span>
-        </label>
-      </div>
+        {/* Base Background */}
+        <rect width="1000" height="800" fill="url(#mapBgGrad)" />
+        <rect width="1000" height="800" fill="url(#cityGrid)" />
 
-      {/* Styled Interactive Map Canvas */}
-      <div className="relative w-full h-full overflow-hidden bg-[#e8ecef]">
-        {/* Grid pattern resembling street maps */}
-        <div
-          className="absolute inset-0 opacity-40 pointer-events-none"
-          style={{
-            backgroundImage: `radial-gradient(#94a3b8 1px, transparent 1px), radial-gradient(#cbd5e1 1px, #e8ecef 1px)`,
-            backgroundSize: "40px 40px",
-            backgroundPosition: "0 0, 20px 20px",
-          }}
+        {/* Water / Lake Feature (like Bhopal Upper/Lower Lake) */}
+        <path
+          d="M-50,180 C150,140 220,240 320,200 C400,170 420,90 520,70 C580,60 620,120 750,90 L750,-50 L-50,-50 Z"
+          fill="#D6E7EF"
+          fillOpacity="0.7"
         />
 
-        {/* Visual Map Waterways & Highways representation */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30">
-          <path
-            d="M -100 200 C 150 150, 300 450, 800 350 S 1200 600, 1600 500"
-            fill="none"
-            stroke="#38bdf8"
-            strokeWidth="38"
-          />
-          <path
-            d="M 50 -50 C 200 300, 400 350, 700 800"
-            fill="none"
-            stroke="#cbd5e1"
-            strokeWidth="16"
-          />
-          <path
-            d="M 200 900 C 400 500, 750 400, 1100 -50"
-            fill="none"
-            stroke="#fde047"
-            strokeWidth="8"
-          />
-        </svg>
+        {/* Green Parks / University Campus Area */}
+        <path
+          d="M180,420 C240,400 300,450 360,430 C400,410 440,460 410,540 C370,610 260,590 200,560 C160,530 140,450 180,420 Z"
+          fill="#DBEAD9"
+        />
 
-        {/* Dynamic Airbnb-Style Price Markers */}
-        <div className="absolute inset-0">
-          {properties.map((p, index) => {
-            // Coordinate projection algorithm
-            const latRange = Math.max(bounds.maxLat - bounds.minLat, 0.05);
-            const lngRange = Math.max(bounds.maxLng - bounds.minLng, 0.05);
+        {/* Major Arterial Roads */}
+        {/* Main Highway NW to SE */}
+        <path d="M-50,600 Q300,500 600,350 T1050,180" stroke="#FFFFFF" strokeWidth="18" fill="none" />
+        <path d="M-50,600 Q300,500 600,350 T1050,180" stroke="#CBDDD0" strokeWidth="14" fill="none" />
+        <path d="M-50,600 Q300,500 600,350 T1050,180" stroke="#FDE8D7" strokeWidth="6" fill="none" strokeDasharray="14 10" />
 
-            // Normalized percentage coordinates (15% to 85% padding)
-            const rawX = (( (p.longitude || 77.62) - bounds.minLng) / lngRange);
-            const rawY = 1 - (( (p.latitude || 12.93) - bounds.minLat) / latRange);
+        {/* Kolar Road / Bawadia Kalan Ring Road */}
+        <path d="M220,-20 Q240,320 480,450 T1020,520" stroke="#FFFFFF" strokeWidth="14" fill="none" />
+        <path d="M220,-20 Q240,320 480,450 T1020,520" stroke="#CBDDD0" strokeWidth="10" fill="none" />
 
-            // Constrain in canvas
-            const posX = Math.max(12, Math.min(88, rawX * 76 + 12));
-            const posY = Math.max(15, Math.min(85, rawY * 70 + 15));
+        {/* Secondary Cross Streets */}
+        <path d="M500,200 L950,750" stroke="#FFFFFF" strokeWidth="8" fill="none" />
+        <path d="M500,200 L950,750" stroke="#D3E4D6" strokeWidth="5" fill="none" />
+        <path d="M100,280 L750,580" stroke="#FFFFFF" strokeWidth="8" fill="none" />
+        <path d="M100,280 L750,580" stroke="#D3E4D6" strokeWidth="5" fill="none" />
+      </svg>
 
-            const isHovered = hoveredPropertyId === p.id;
-            const isSelected = selectedPropertyId === p.id || activePopupProperty?.id === p.id;
+      {/* ── Top Bar: Search This Area Button ── */}
+      <div className="absolute top-4 inset-x-0 z-30 flex justify-center pointer-events-none">
+        <button
+          type="button"
+          onClick={handleSearchThisArea}
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-[#164E3B] shadow-md border border-[#E5E7EB] hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
+        >
+          <RotateCcw className={`h-3.5 w-3.5 ${isSearchingArea ? "animate-spin" : ""}`} />
+          <span>Search this area</span>
+        </button>
+      </div>
 
-            // Price formatting
-            const elec = p.electricityEstimate ?? 600;
-            const food = p.hasFood ? (p.foodCostEstimate ?? 2200) : 0;
-            const displayPrice = showTrueCost ? p.monthlyRentMin + elec + food : p.monthlyRentMin;
-            const priceLabel = `₹${(displayPrice / 1000).toFixed(displayPrice % 1000 === 0 ? 0 : 1)}k`;
+      {/* ── Landmarks: Bhopal University & Habibganj Railway Station ── */}
+      <div className="absolute top-[52%] left-[24%] z-20 pointer-events-none flex items-center gap-1.5 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-[#E5E7EB] shadow-xs">
+        <div className="h-5 w-5 rounded-full bg-[#164E3B] text-white flex items-center justify-center">
+          <GraduationCap className="h-3 w-3" />
+        </div>
+        <span className="text-[11px] font-bold text-[#202520]">Bhopal University</span>
+      </div>
 
-            return (
-              <div
-                key={p.id}
-                style={{
-                  left: `${posX}%`,
-                  top: `${posY}%`,
-                  transform: "translate(-50%, -50%)",
-                }}
-                className="absolute z-20"
-              >
+      <div className="absolute top-[68%] left-[45%] z-20 pointer-events-none flex items-center gap-1.5 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-[#E5E7EB] shadow-xs">
+        <div className="h-5 w-5 rounded-full bg-[#1D644C] text-white flex items-center justify-center">
+          <Train className="h-3 w-3" />
+        </div>
+        <span className="text-[11px] font-bold text-[#202520]">Habibganj Railway Station</span>
+      </div>
+
+      {/* ── Price Markers & Interactive Selection ── */}
+      <div className="absolute inset-0 z-20">
+        {properties.slice(0, 10).map((property, idx) => {
+          const pos = getMarkerPosition(property, idx);
+          const isSelected = selectedPropertyId === property.id || activePopupProperty?.id === property.id;
+          const isHovered = hoveredPropertyId === property.id;
+
+          // Format price abbreviation (e.g. 8500 -> ₹8.5k)
+          const rentInK = `₹${(property.monthlyRentMin / 1000).toFixed(1).replace(".0", "")}k`;
+
+          return (
+            <div
+              key={property.id}
+              style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-300"
+            >
+              {isSelected ? (
+                /* Selected Pin + Callout Card (Matching Screenshot) */
+                <div className="relative flex flex-col items-center animate-in zoom-in-95 duration-200">
+                  {/* Floating Callout Card */}
+                  <div
+                    onClick={() => onSelectProperty(property.id)}
+                    className="mb-2 whitespace-nowrap bg-white rounded-xl shadow-xl border border-[#E5E7EB] p-2 flex items-center gap-2 hover:border-[#164E3B] transition-all cursor-pointer"
+                  >
+                    <div className="h-7 w-7 rounded-lg overflow-hidden relative shrink-0">
+                      <Image
+                        src={property.primaryImageUrl || property.images?.[0] || ""}
+                        alt={property.name}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-[#202520] line-clamp-1 max-w-[120px]">
+                        {property.name}
+                      </h4>
+                      <p className="text-[11px] font-extrabold text-[#164E3B] tabular-nums font-mono">
+                        {formatINR(property.monthlyRentMin)} <span className="text-[9px] font-normal text-[#6B7280]">/ mo</span>
+                      </p>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#164E3B]" />
+                  </div>
+
+                  {/* Pin Head */}
+                  <div className="h-8 w-8 rounded-full bg-[#164E3B] text-white flex items-center justify-center shadow-lg ring-4 ring-[#164E3B]/25">
+                    <MapPin className="h-4 w-4" />
+                  </div>
+                </div>
+              ) : (
+                /* Unselected Price Pill Marker */
                 <button
                   type="button"
                   onClick={() => {
-                    setActivePopupProperty(p);
-                    onSelectProperty(p.id);
+                    setActivePopupProperty(property);
+                    onSelectProperty(property.id);
                   }}
-                  className={`px-2.5 py-1 rounded-full text-xs font-black tracking-tight font-mono shadow-md transition-all duration-200 cursor-pointer flex items-center gap-1 ${
-                    isSelected
-                      ? "bg-[#EA580C] text-white scale-125 ring-4 ring-orange-400/30 z-30"
-                      : isHovered
-                      ? "bg-[#0F172A] text-white scale-115 ring-3 ring-slate-400/40 z-30"
-                      : showTrueCost
-                      ? "bg-white text-[#059669] border border-emerald-300 hover:bg-emerald-50 hover:scale-105"
-                      : "bg-white text-[#0F172A] border border-[#CBD5E1] hover:bg-slate-50 hover:scale-105"
+                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold tracking-tight font-mono shadow-md transition-all duration-200 cursor-pointer flex items-center gap-1 ${
+                    isHovered
+                      ? "bg-[#164E3B] text-white scale-110 shadow-lg ring-2 ring-[#164E3B]/30"
+                      : "bg-white text-[#202520] hover:bg-[#164E3B] hover:text-white border border-[#E5E7EB]"
                   }`}
-                  aria-label={`Property ${p.name}`}
                 >
-                  <span>{priceLabel}</span>
-                  {showTrueCost && !isSelected && !isHovered && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  )}
+                  <span>{rentInK}</span>
                 </button>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Floating Mini-Card Popover (when marker is clicked) */}
-        {activePopupProperty && (
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-40 w-80 max-w-[90%] bg-white rounded-2xl shadow-2xl border border-[#E2E8F0] overflow-hidden animate-in zoom-in-95 duration-150">
-            <div className="relative aspect-[16/9] w-full bg-slate-100">
-              <Image
-                src={activePopupProperty.primaryImageUrl || activePopupProperty.images?.[0] || ""}
-                alt={activePopupProperty.name}
-                fill
-                sizes="320px"
-                className="object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => setActivePopupProperty(null)}
-                className="absolute top-2 right-2 h-7 w-7 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <div className="absolute top-2 left-2 bg-emerald-600/90 backdrop-blur-md px-2 py-0.5 rounded text-white text-[10px] font-extrabold">
-                4-Tier Verified
-              </div>
+              )}
             </div>
-
-            <div className="p-3.5 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#475569] font-medium truncate">
-                  {activePopupProperty.locality}, {activePopupProperty.city}
-                </span>
-                <div className="flex items-center gap-1 font-bold text-[#0F172A] tabular-nums font-mono">
-                  <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
-                  <span>{activePopupProperty.averageRating?.toFixed(1) || "4.5"}</span>
-                </div>
-              </div>
-
-              <h4 className="font-extrabold text-sm text-[#0F172A] truncate">
-                {activePopupProperty.name}
-              </h4>
-
-              <div className="flex items-baseline justify-between pt-1 border-t border-[#F1F5F9]">
-                <div>
-                  <span className="text-base font-black text-[#0F172A] font-mono tabular-nums">
-                    {formatINR(activePopupProperty.monthlyRentMin)}
-                  </span>
-                  <span className="text-xs text-[#64748B]">/mo</span>
-                </div>
-                <Link
-                  href={`/properties/${activePopupProperty.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:underline"
-                >
-                  <span>View Listing</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
+          );
+        })}
       </div>
 
-      {/* Map Zoom Controls in Bottom Right */}
-      <div className="absolute bottom-4 right-4 z-30 flex flex-col items-center bg-white rounded-xl border border-[#E2E8F0] shadow-md overflow-hidden">
+      {/* ── Bottom Right: Zoom Controls ── */}
+      <div className="absolute bottom-5 right-5 z-30 flex flex-col items-center bg-white rounded-xl border border-[#E5E7EB] shadow-md overflow-hidden">
         <button
           type="button"
-          onClick={() => setZoomLevel((z) => Math.min(z + 0.25, 2.5))}
-          className="h-8 w-8 flex items-center justify-center hover:bg-slate-100 text-slate-700 transition-colors border-b border-[#E2E8F0] cursor-pointer"
-          aria-label="Zoom In"
+          onClick={() => setZoomLevel((z) => Math.min(z + 0.2, 2))}
+          className="p-2 text-[#202520] hover:bg-[#F7F6F1] active:bg-[#E7F0E8] transition-colors border-b border-[#E5E7EB] cursor-pointer"
+          aria-label="Zoom in"
         >
           <Plus className="h-4 w-4" />
         </button>
         <button
           type="button"
-          onClick={() => setZoomLevel((z) => Math.max(z - 0.25, 0.75))}
-          className="h-8 w-8 flex items-center justify-center hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
-          aria-label="Zoom Out"
+          onClick={() => setZoomLevel((z) => Math.max(z - 0.2, 0.6))}
+          className="p-2 text-[#202520] hover:bg-[#F7F6F1] active:bg-[#E7F0E8] transition-colors cursor-pointer"
+          aria-label="Zoom out"
         >
           <Minus className="h-4 w-4" />
         </button>

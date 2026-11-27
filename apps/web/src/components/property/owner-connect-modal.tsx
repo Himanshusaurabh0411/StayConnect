@@ -221,7 +221,7 @@ export function OwnerConnectModal({
                   : "text-[#64748B] hover:text-[#0F172A]"
               }`}
             >
-              <Phone className="h-3.5 w-3.5 text-[#EA580C]" />
+              <Phone className="h-3.5 w-3.5 text-[#164E3B]" />
               <span>Unlock Phone &amp; WhatsApp</span>
             </button>
 
@@ -251,7 +251,7 @@ export function OwnerConnectModal({
               {unlockStep === 1 && (
                 <form onSubmit={handleRequestOtp} className="space-y-4">
                   <div className="p-3 bg-orange-50/70 rounded-xl border border-orange-200/70 text-xs text-[#C2410C] flex items-start gap-2">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#EA580C] mt-0.5" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#164E3B] mt-0.5" />
                     <p className="leading-relaxed">
                       <strong>Spam Protection:</strong> Phone numbers are protected to prevent broker spam. Provide your details once to unlock direct calling and WhatsApp chat.
                     </p>
@@ -266,7 +266,7 @@ export function OwnerConnectModal({
                         placeholder="e.g. Aryan Mehra"
                         value={userName}
                         onChange={(e) => setUserName(e.target.value)}
-                        className="w-full p-2.5 rounded-xl border border-[#E2E8F0] focus:ring-1 focus:ring-[#EA580C] focus:outline-none"
+                        className="w-full p-2.5 rounded-xl border border-[#E2E8F0] focus:ring-1 focus:ring-[#164E3B] focus:outline-none"
                       />
                     </div>
 
@@ -283,7 +283,7 @@ export function OwnerConnectModal({
                           placeholder="98765 43210"
                           value={userPhone}
                           onChange={(e) => setUserPhone(e.target.value.replace(/\D/g, ""))}
-                          className="w-full p-2.5 rounded-r-xl border border-[#E2E8F0] font-mono-numbers focus:ring-1 focus:ring-[#EA580C] focus:outline-none"
+                          className="w-full p-2.5 rounded-r-xl border border-[#E2E8F0] font-mono-numbers focus:ring-1 focus:ring-[#164E3B] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -333,7 +333,7 @@ export function OwnerConnectModal({
                           onClick={() => setMoveInTimeline(t.id as any)}
                           className={`p-2 rounded-xl border text-center text-xs transition-all ${
                             moveInTimeline === t.id
-                              ? "border-[#EA580C] bg-orange-50 text-[#EA580C] font-bold"
+                              ? "border-[#164E3B] bg-[#E7F0E8] text-[#164E3B] font-bold"
                               : "border-[#E2E8F0] bg-white text-[#64748B] hover:bg-slate-50"
                           }`}
                         >
@@ -345,7 +345,7 @@ export function OwnerConnectModal({
 
                   <Button
                     type="submit"
-                    className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs"
+                    className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs"
                   >
                     Send Verification Code →
                   </Button>
@@ -389,7 +389,7 @@ export function OwnerConnectModal({
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
                       placeholder="• • • •"
-                      className="w-full text-center text-2xl font-black font-mono-numbers tracking-widest p-3 rounded-xl border border-[#E2E8F0] focus:ring-1 focus:ring-[#EA580C] focus:outline-none"
+                      className="w-full text-center text-2xl font-black font-mono-numbers tracking-widest p-3 rounded-xl border border-[#E2E8F0] focus:ring-1 focus:ring-[#164E3B] focus:outline-none"
                     />
                     {otpError && (
                       <p className="text-xs text-rose-600 text-center font-medium">
@@ -511,11 +511,11 @@ export function OwnerConnectModal({
                         onClick={() => setVisitType("in_person")}
                         className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
                           visitType === "in_person"
-                            ? "border-[#EA580C] bg-orange-50/50 text-[#0F172A] font-bold shadow-2xs"
+                            ? "border-[#164E3B] bg-[#E7F0E8]/50 text-[#0F172A] font-bold shadow-2xs"
                             : "border-[#E2E8F0] bg-white text-[#64748B] hover:bg-slate-50"
                         }`}
                       >
-                        <MapPin className="h-4 w-4 text-[#EA580C] shrink-0 mt-0.5" />
+                        <MapPin className="h-4 w-4 text-[#164E3B] shrink-0 mt-0.5" />
                         <div>
                           <span className="block text-xs font-bold text-[#0F172A]">In-Person Visit</span>
                           <span className="text-[10px] text-[#64748B] font-normal">
@@ -580,7 +580,7 @@ export function OwnerConnectModal({
                           onClick={() => setSelectedTimeSlot(slot.id)}
                           className={`p-2.5 rounded-xl border text-center transition-all ${
                             selectedTimeSlot === slot.id
-                              ? "border-[#EA580C] bg-orange-50 text-[#EA580C] font-bold shadow-2xs"
+                              ? "border-[#164E3B] bg-[#E7F0E8] text-[#164E3B] font-bold shadow-2xs"
                               : "border-[#E2E8F0] bg-white text-[#64748B] hover:bg-slate-50"
                           }`}
                         >
@@ -599,13 +599,13 @@ export function OwnerConnectModal({
                       required
                       placeholder="e.g. +91 98765 43210"
                       defaultValue={userPhone ? `+91 ${userPhone}` : ""}
-                      className="w-full p-2.5 rounded-xl border border-[#E2E8F0] font-mono-numbers text-xs focus:ring-1 focus:ring-[#EA580C] focus:outline-none"
+                      className="w-full p-2.5 rounded-xl border border-[#E2E8F0] font-mono-numbers text-xs focus:ring-1 focus:ring-[#164E3B] focus:outline-none"
                     />
                   </div>
 
                   <Button
                     type="submit"
-                    className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs"
+                    className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs"
                   >
                     Confirm {visitType === "in_person" ? "Property Visit Pass" : "Live Video Slot"} →
                   </Button>
@@ -651,7 +651,7 @@ export function OwnerConnectModal({
                   </div>
 
                   <div className="p-3 bg-[#FAF9F6] rounded-xl border border-[#E2E8F0] text-xs text-[#475569] flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-[#EA580C] shrink-0 mt-0.5" />
+                    <MapPin className="h-4 w-4 text-[#164E3B] shrink-0 mt-0.5" />
                     <span>
                       <strong>Address:</strong> 142/B, 4th Block Koramangala, Landmark: Near Sony World Signal, {propertyCity}.
                     </span>
@@ -664,7 +664,7 @@ export function OwnerConnectModal({
                       onClick={() => alert("Visit pass added to your calendar.")}
                       className="flex-1 text-xs font-bold border-[#E2E8F0] bg-white text-[#0F172A]"
                     >
-                      <Calendar className="mr-1.5 h-3.5 w-3.5 text-[#EA580C]" />
+                      <Calendar className="mr-1.5 h-3.5 w-3.5 text-[#164E3B]" />
                       Add to Calendar
                     </Button>
 

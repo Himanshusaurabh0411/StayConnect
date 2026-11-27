@@ -87,25 +87,25 @@ const BENTO_CATEGORIES: BentoCategory[] = [
 
 export function CategoriesSection() {
   return (
-    <section className="section bg-[#FAF9F6] border-b border-[#E2E8F0] py-14">
+    <section className="section bg-[#F7F6F1] border-b border-[#E5E7EB] py-14">
       <div className="container-app">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] uppercase tracking-wider mb-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 rounded-full mb-2">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
               <span>CURATED LIVING FORMATS</span>
             </div>
-            <h2 className="section-heading text-[#0F172A] tracking-[-0.03em]">
+            <h2 className="section-heading text-[#202520]">
               Choose how you want to live
             </h2>
-            <p className="section-subheading text-[#475569] max-w-2xl">
+            <p className="section-subheading text-[#6B7280] max-w-2xl">
               From full-service student hostels with daily meals to zero-brokerage apartments and roommate matching.
             </p>
           </div>
           <Link
             href="/properties"
-            className="text-xs font-bold text-[#EA580C] hover:text-[#C2410C] flex items-center gap-1 transition-colors group"
+            className="text-xs font-bold text-[#164E3B] hover:text-[#103C2E] flex items-center gap-1 transition-colors group"
           >
             <span>Explore all verified stays</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -120,7 +120,7 @@ export function CategoriesSection() {
               <Link
                 key={cat.id}
                 href={cat.href}
-                className="group relative rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden shadow-2xs hover:border-slate-300 hover:shadow-lg transition-all duration-300 flex flex-col justify-between min-h-[340px]"
+                className="group relative rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-2xs hover:border-[#164E3B]/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between min-h-[340px]"
               >
                 {/* Background Image Container */}
                 <div className="absolute inset-0 z-0 overflow-hidden">
@@ -132,22 +132,22 @@ export function CategoriesSection() {
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   {/* Subtle dark gradient overlay to ensure crystal clear contrast */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/75 to-[#0F172A]/30 z-10" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#103C2E] via-[#103C2E]/80 to-[#103C2E]/35 z-10" />
                 </div>
 
                 {/* Top Badges & Listing Count */}
                 <div className="relative z-20 p-5 sm:p-6 flex items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-[#0F172A] shadow-xs">
-                      <Icon className="h-3.5 w-3.5 text-[#EA580C]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-[#202520] shadow-xs">
+                      <Icon className="h-3.5 w-3.5 text-[#164E3B]" />
                       <span>{cat.badge}</span>
                     </span>
-                    <span className="inline-flex items-center rounded-lg bg-[#EA580C] px-2.5 py-1 text-xs font-bold text-white shadow-xs">
+                    <span className="inline-flex items-center rounded-lg bg-[#F4A261] px-2.5 py-1 text-xs font-bold text-[#202520] shadow-xs">
                       {cat.tagline}
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center rounded-md bg-black/60 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-extrabold text-white tabular-nums font-mono-numbers">
+                  <span className="inline-flex items-center rounded-md bg-black/50 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-extrabold text-white tabular-nums font-mono">
                     {cat.count}
                   </span>
                 </div>
@@ -155,10 +155,10 @@ export function CategoriesSection() {
                 {/* Bottom Content Area */}
                 <div className="relative z-20 p-5 sm:p-6 space-y-3.5">
                   <div>
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-[-0.03em] group-hover:text-orange-300 transition-colors">
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight group-hover:text-emerald-200 transition-colors">
                       {cat.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-200/90 mt-1.5 leading-relaxed line-clamp-2">
+                    <p className="text-xs sm:text-sm text-emerald-50/90 mt-1.5 leading-relaxed line-clamp-2">
                       {cat.description}
                     </p>
                   </div>
@@ -170,16 +170,16 @@ export function CategoriesSection() {
                         key={feat}
                         className="inline-flex items-center gap-1 rounded-md bg-white/15 backdrop-blur-md border border-white/15 px-2 py-0.5 text-[11px] font-medium text-white"
                       >
-                        <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className="h-3 w-3 text-emerald-300 shrink-0" />
                         <span>{feat}</span>
                       </span>
                     ))}
                   </div>
 
                   {/* Explore Button */}
-                  <div className="pt-2 flex items-center justify-between border-t border-white/15 text-xs font-bold text-white group-hover:text-orange-300 transition-colors">
+                  <div className="pt-2 flex items-center justify-between border-t border-white/15 text-xs font-bold text-white group-hover:text-emerald-200 transition-colors">
                     <span>Browse available properties</span>
-                    <span className="inline-flex items-center gap-1 text-[#EA580C] group-hover:text-orange-300 group-hover:translate-x-1 transition-all">
+                    <span className="inline-flex items-center gap-1 text-[#F4A261] group-hover:text-emerald-200 group-hover:translate-x-1 transition-all">
                       <span>View Listings</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>

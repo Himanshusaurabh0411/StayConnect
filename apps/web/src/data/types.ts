@@ -58,6 +58,7 @@ export interface PropertyCardData {
   images?: string[];
   amenities: string[];
   hasFood: boolean;
+  description?: string;
   distance?: number;
   isFavourited?: boolean;
   createdAt: string;

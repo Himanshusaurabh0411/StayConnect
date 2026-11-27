@@ -100,39 +100,39 @@ export function TrueCostCalculator({
   return (
     <div
       id="calculator"
-      className={`rounded-2xl border border-[#E2E8F0] bg-white shadow-sm overflow-hidden flex flex-col justify-between ${className}`}
+      className={`rounded-2xl border border-[#E5E7EB] bg-white shadow-sm overflow-hidden flex flex-col justify-between ${className}`}
     >
       {/* Header */}
-      <div className="bg-[#FAF9F6] p-4 sm:p-5 border-b border-[#E2E8F0]">
+      <div className="bg-[#F7F6F1] p-4 sm:p-5 border-b border-[#E5E7EB]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F172A] text-white shadow-2xs shrink-0">
-              <Calculator className="h-4 w-4 text-[#EA580C]" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#164E3B] text-white shadow-2xs shrink-0">
+              <Calculator className="h-4 w-4 text-[#F4A261]" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h3 className="text-sm sm:text-base font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                <h3 className="text-sm sm:text-base font-extrabold text-[#202520] tracking-[-0.02em]">
                   True Cost Calculator™
                 </h3>
               </div>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#6B7280]">
                 100% Transparent all-in monthly &amp; upfront forecast
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-[#059669] border border-emerald-200">
-            <ShieldCheck className="h-3 w-3 text-[#059669]" />
+          <span className="inline-flex items-center gap-1 rounded-md bg-[#E7F0E8] px-2 py-0.5 text-[10px] font-extrabold text-[#164E3B] border border-[#C8DEC9]">
+            <ShieldCheck className="h-3 w-3 text-[#164E3B]" />
             Zero Brokerage
           </span>
         </div>
       </div>
 
       {/* Interactive Controls Section */}
-      <div className="p-4 sm:p-5 space-y-4 border-b border-[#E2E8F0]/80">
+      <div className="p-4 sm:p-5 space-y-4 border-b border-[#E5E7EB]/80">
         {/* 1. Occupancy Tier Selector (if provided) */}
         {occupancyTiers && occupancyTiers.length > 0 && (
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F172A] block">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#202520] block">
               Sharing &amp; Room Format:
             </label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -151,8 +151,8 @@ export function TrueCostCalculator({
                     }}
                     className={`p-2 rounded-xl text-center border transition-all text-xs flex flex-col justify-between ${
                       isSelected
-                        ? "border-[#EA580C] bg-orange-50 text-[#0F172A] font-bold shadow-2xs"
-                        : "border-[#E2E8F0] bg-[#FAF9F6] text-[#64748B] hover:text-[#0F172A] hover:bg-white"
+                        ? "border-[#164E3B] bg-[#E7F0E8] text-[#164E3B] font-bold shadow-2xs"
+                        : "border-[#E5E7EB] bg-[#F7F6F1] text-[#6B7280] hover:text-[#202520] hover:bg-white"
                     }`}
                   >
                     <span className="text-[10px] uppercase truncate block">{tier.sharingType}</span>
@@ -169,11 +169,11 @@ export function TrueCostCalculator({
         {/* 2. AC Usage Selector */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F172A] flex items-center gap-1">
-              <Zap className="h-3 w-3 text-[#EA580C]" />
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#202520] flex items-center gap-1">
+              <Zap className="h-3 w-3 text-[#F4A261]" />
               <span>Electricity &amp; AC Usage:</span>
             </label>
-            <span className="text-[10px] text-[#64748B] font-mono">
+            <span className="text-[10px] text-[#6B7280] font-mono">
               @ ₹10/unit Sub-meter
             </span>
           </div>
@@ -190,8 +190,8 @@ export function TrueCostCalculator({
                 onClick={() => setAcUsage(option.id as any)}
                 className={`p-2 rounded-xl text-center border transition-all text-xs flex flex-col justify-between ${
                   acUsage === option.id
-                    ? "border-[#EA580C] bg-orange-50 text-[#0F172A] font-bold shadow-2xs"
-                    : "border-[#E2E8F0] bg-[#FAF9F6] text-[#64748B] hover:text-[#0F172A] hover:bg-white"
+                    ? "border-[#164E3B] bg-[#E7F0E8] text-[#164E3B] font-bold shadow-2xs"
+                    : "border-[#E5E7EB] bg-[#F7F6F1] text-[#6B7280] hover:text-[#202520] hover:bg-white"
                 }`}
               >
                 <span className="text-[10px] truncate block">{option.label}</span>
@@ -205,8 +205,8 @@ export function TrueCostCalculator({
 
         {/* 3. Meal Plan Option */}
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F172A] flex items-center gap-1">
-            <Utensils className="h-3 w-3 text-[#EA580C]" />
+          <label className="text-[11px] font-bold uppercase tracking-wider text-[#202520] flex items-center gap-1">
+            <Utensils className="h-3 w-3 text-[#F4A261]" />
             <span>Food &amp; Mess Plan:</span>
           </label>
 
@@ -216,15 +216,15 @@ export function TrueCostCalculator({
               onClick={() => setIncludeFood(true)}
               className={`p-2 rounded-xl text-left border transition-all flex items-center justify-between ${
                 includeFood
-                  ? "border-emerald-500 bg-emerald-50 text-[#0F172A] font-bold shadow-2xs"
-                  : "border-[#E2E8F0] bg-[#FAF9F6] text-[#64748B] hover:text-[#0F172A] hover:bg-white"
+                  ? "border-[#164E3B] bg-[#E7F0E8] text-[#164E3B] font-bold shadow-2xs"
+                  : "border-[#E5E7EB] bg-[#F7F6F1] text-[#6B7280] hover:text-[#202520] hover:bg-white"
               }`}
             >
               <div>
                 <span className="block text-xs">Include 3 Meals</span>
-                <span className="text-[10px] text-emerald-700 font-medium">Daily Mess</span>
+                <span className="text-[10px] text-[#164E3B] font-medium">Daily Mess</span>
               </div>
-              <span className="font-mono font-bold text-xs tabular-nums text-emerald-700">
+              <span className="font-mono font-bold text-xs tabular-nums text-[#164E3B]">
                 +{formatINR(foodOptionMonthly)}
               </span>
             </button>
@@ -234,15 +234,15 @@ export function TrueCostCalculator({
               onClick={() => setIncludeFood(false)}
               className={`p-2 rounded-xl text-left border transition-all flex items-center justify-between ${
                 !includeFood
-                  ? "border-[#0F172A] bg-slate-100 text-[#0F172A] font-bold shadow-2xs"
-                  : "border-[#E2E8F0] bg-[#FAF9F6] text-[#64748B] hover:text-[#0F172A] hover:bg-white"
+                  ? "border-[#202520] bg-slate-100 text-[#202520] font-bold shadow-2xs"
+                  : "border-[#E5E7EB] bg-[#F7F6F1] text-[#6B7280] hover:text-[#202520] hover:bg-white"
               }`}
             >
               <div>
                 <span className="block text-xs">Self-Cook / Out</span>
-                <span className="text-[10px] text-[#64748B] font-medium">Opt Out</span>
+                <span className="text-[10px] text-[#6B7280] font-medium">Opt Out</span>
               </div>
-              <span className="font-mono font-bold text-xs tabular-nums text-[#64748B]">
+              <span className="font-mono font-bold text-xs tabular-nums text-[#6B7280]">
                 ₹0
               </span>
             </button>
@@ -252,11 +252,11 @@ export function TrueCostCalculator({
         {/* 4. Planned Stay Duration Slider */}
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-xs">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F172A] flex items-center gap-1">
-              <Calendar className="h-3 w-3 text-[#EA580C]" />
+            <label className="text-[11px] font-bold uppercase tracking-wider text-[#202520] flex items-center gap-1">
+              <Calendar className="h-3 w-3 text-[#F4A261]" />
               <span>Tenancy Duration:</span>
             </label>
-            <span className="font-bold text-[#EA580C] font-mono">
+            <span className="font-bold text-[#164E3B] font-mono">
               {stayDuration} Months Stay
             </span>
           </div>
@@ -269,8 +269,8 @@ export function TrueCostCalculator({
                 onClick={() => setStayDuration(mo)}
                 className={`py-1.5 px-2 rounded-lg text-xs font-bold border transition-all tabular-nums font-mono ${
                   stayDuration === mo
-                    ? "bg-[#0F172A] text-white border-[#0F172A] shadow-2xs"
-                    : "bg-[#FAF9F6] text-[#64748B] border-[#E2E8F0] hover:text-[#0F172A]"
+                    ? "bg-[#164E3B] text-white border-[#164E3B] shadow-2xs"
+                    : "bg-[#F7F6F1] text-[#6B7280] border-[#E5E7EB] hover:text-[#202520]"
                 }`}
               >
                 {mo} Months
@@ -289,8 +289,8 @@ export function TrueCostCalculator({
             onClick={() => setActiveTab("monthly")}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "monthly"
-                ? "bg-white text-[#0F172A] shadow-2xs"
-                : "text-[#64748B] hover:text-[#0F172A]"
+                ? "bg-white text-[#202520] shadow-2xs"
+                : "text-[#6B7280] hover:text-[#202520]"
             }`}
           >
             <Receipt className="h-3.5 w-3.5" />
@@ -301,8 +301,8 @@ export function TrueCostCalculator({
             onClick={() => setActiveTab("day1")}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === "day1"
-                ? "bg-white text-[#0F172A] shadow-2xs"
-                : "text-[#64748B] hover:text-[#0F172A]"
+                ? "bg-white text-[#202520] shadow-2xs"
+                : "text-[#6B7280] hover:text-[#202520]"
             }`}
           >
             <Coins className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export function TrueCostCalculator({
           <div className="space-y-2.5 text-xs animate-in fade-in">
             <div className="flex items-center justify-between pb-1.5 border-b border-[#F1F5F9]">
               <span className="text-[#475569]">Base Room Rent</span>
-              <span className="font-mono font-bold text-[#0F172A] tabular-nums">
+              <span className="font-mono font-bold text-[#202520] tabular-nums">
                 {formatINR(internalRent)}
               </span>
             </div>
@@ -323,11 +323,11 @@ export function TrueCostCalculator({
             <div className="flex items-center justify-between pb-1.5 border-b border-[#F1F5F9]">
               <span className="text-[#475569] flex items-center gap-1">
                 <span>Maintenance &amp; High-Speed Wi-Fi</span>
-                <span className="text-[10px] text-emerald-600 font-semibold bg-emerald-50 px-1 rounded">
+                <span className="text-[10px] text-[#164E3B] font-semibold bg-[#E7F0E8] px-1 rounded">
                   Included
                 </span>
               </span>
-              <span className="font-mono font-semibold text-emerald-600 tabular-nums">
+              <span className="font-mono font-semibold text-[#164E3B] tabular-nums">
                 ₹0
               </span>
             </div>
@@ -336,7 +336,7 @@ export function TrueCostCalculator({
               <span className="text-[#475569]">
                 Estimated Electricity ({electricityMap[acUsage].units} kWh @ ₹10)
               </span>
-              <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
+              <span className="font-mono font-semibold text-[#202520] tabular-nums">
                 +{formatINR(currentElectricity)}
               </span>
             </div>
@@ -345,14 +345,14 @@ export function TrueCostCalculator({
               <span className="text-[#475569]">
                 3 Daily Home Meals (Mess)
               </span>
-              <span className="font-mono font-semibold tabular-nums text-[#0F172A]">
+              <span className="font-mono font-semibold tabular-nums text-[#202520]">
                 {includeFood ? `+${formatINR(foodOptionMonthly)}` : "₹0 (Opted Out)"}
               </span>
             </div>
 
             <div className="flex items-center justify-between pb-1.5 border-b border-[#F1F5F9]">
               <span className="text-[#475569]">Water &amp; Daily Housekeeping</span>
-              <span className="font-mono font-semibold text-emerald-600 tabular-nums">
+              <span className="font-mono font-semibold text-[#164E3B] tabular-nums">
                 ₹0 (Free)
               </span>
             </div>
@@ -360,15 +360,15 @@ export function TrueCostCalculator({
             {/* Total Effective Monthly Cost */}
             <div className="pt-2 flex items-baseline justify-between">
               <div>
-                <span className="text-xs font-bold text-[#64748B] block">
+                <span className="text-xs font-bold text-[#6B7280] block">
                   Total Effective Monthly Cost
                 </span>
-                <span className="text-xs text-[#059669] font-medium">
+                <span className="text-xs text-[#164E3B] font-medium">
                   Zero hidden meter tariffs
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-2xl font-black text-[#0F172A] font-mono tabular-nums">
+                <span className="text-2xl font-black text-[#202520] font-mono tabular-nums">
                   {formatINR(totalMonthlyBurn)}
                 </span>
                 <span className="text-xs font-semibold text-[#475569]"> / mo</span>
@@ -382,7 +382,7 @@ export function TrueCostCalculator({
           <div className="space-y-2.5 text-xs animate-in fade-in">
             <div className="flex items-center justify-between pb-1.5 border-b border-[#F1F5F9]">
               <span className="text-[#475569]">First Month Rent</span>
-              <span className="font-mono font-bold text-[#0F172A] tabular-nums">
+              <span className="font-mono font-bold text-[#202520] tabular-nums">
                 {formatINR(internalRent)}
               </span>
             </div>
@@ -390,25 +390,25 @@ export function TrueCostCalculator({
             <div className="flex items-center justify-between pb-1.5 border-b border-[#F1F5F9]">
               <div>
                 <span className="text-[#475569] block">Refundable Security Deposit</span>
-                <span className="text-[10px] text-emerald-600 font-semibold">
+                <span className="text-[10px] text-[#164E3B] font-semibold">
                   100% Refundable via Escrow
                 </span>
               </div>
-              <span className="font-mono font-bold text-[#0F172A] tabular-nums">
+              <span className="font-mono font-bold text-[#202520] tabular-nums">
                 {formatINR(internalDeposit)}
               </span>
             </div>
 
             <div className="flex items-center justify-between pb-1.5 border-b border-[#F1F5F9]">
               <span className="text-[#475569]">Brokerage / Finder Fee</span>
-              <span className="font-mono font-black text-emerald-600 tabular-nums">
+              <span className="font-mono font-black text-[#164E3B] tabular-nums">
                 ₹0 Forever
               </span>
             </div>
 
             <div className="flex items-center justify-between pb-1.5 border-b border-[#F1F5F9]">
               <span className="text-[#475569]">Onboarding &amp; Agreement Fee</span>
-              <span className="font-mono font-semibold text-emerald-600 tabular-nums">
+              <span className="font-mono font-semibold text-[#164E3B] tabular-nums">
                 ₹0 (Free)
               </span>
             </div>
@@ -416,23 +416,23 @@ export function TrueCostCalculator({
             {/* Total Upfront Cash Required */}
             <div className="pt-2 flex items-baseline justify-between">
               <div>
-                <span className="text-xs font-bold text-[#64748B] block">
+                <span className="text-xs font-bold text-[#6B7280] block">
                   Total Day-1 Cash Needed
                 </span>
-                <span className="text-[10px] text-emerald-600 font-bold">
+                <span className="text-[10px] text-[#164E3B] font-bold">
                   Includes 100% refundable deposit
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-2xl font-black text-[#059669] font-mono tabular-nums">
+                <span className="text-2xl font-black text-[#164E3B] font-mono tabular-nums">
                   {formatINR(day1TotalCash)}
                 </span>
               </div>
             </div>
 
             {/* Refund Policy Note */}
-            <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200/80 text-[11px] text-emerald-900 leading-snug">
-              <strong className="block text-[#059669] font-bold mb-0.5">
+            <div className="p-3 bg-[#E7F0E8] rounded-xl border border-[#C8DEC9] text-[11px] text-[#164E3B] leading-snug">
+              <strong className="block text-[#164E3B] font-bold mb-0.5">
                 ✓ Guaranteed Deposit Protection:
               </strong>
               Your deposit of <span className="font-mono font-bold">{formatINR(internalDeposit)}</span> is returned within 7 days of vacating with zero painting deductions or arbitrary move-out cuts.
@@ -441,14 +441,14 @@ export function TrueCostCalculator({
         )}
 
         {/* 3. Vs. Traditional Broker Savings Callout */}
-        <div className="rounded-xl bg-gradient-to-r from-emerald-500/10 via-emerald-500/15 to-emerald-500/10 border border-emerald-500/30 p-3.5 space-y-1">
-          <div className="flex items-center gap-2 text-emerald-800">
-            <TrendingDown className="h-4 w-4 text-[#059669] shrink-0" />
-            <span className="text-xs font-extrabold text-[#059669]">
+        <div className="rounded-xl bg-[#E7F0E8]/70 border border-[#C8DEC9] p-3.5 space-y-1">
+          <div className="flex items-center gap-2 text-[#164E3B]">
+            <TrendingDown className="h-4 w-4 text-[#164E3B] shrink-0" />
+            <span className="text-xs font-extrabold text-[#164E3B]">
               You save {formatINR(brokerUpfrontSavings)} in upfront brokerage on StayConnect
             </span>
           </div>
-          <p className="text-[11px] text-emerald-900 leading-relaxed pl-6">
+          <p className="text-[11px] text-[#103C2E] leading-relaxed pl-6">
             Local brokers in this locality charge 1 month rent ({formatINR(internalRent)}) plus agreement fees.
             StayConnect owners are direct and 100% zero brokerage.
           </p>

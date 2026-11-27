@@ -21,6 +21,7 @@ import {
   Building,
   User,
   Info,
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -45,6 +46,7 @@ import { TrueCostCalculator } from "@/components/property/cost-calculator";
 import { ResidentReviewForm } from "@/components/property/review-form";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
 import { Button } from "@/components/ui/button";
+import { ClayHouse3D } from "@/components/ui/clay-icons-3d";
 import { triggerToast } from "@/components/ui/toast-provider";
 import { formatINR, PROPERTY_TYPE_LABELS, GENDER_LABELS } from "@/lib/utils";
 
@@ -276,66 +278,75 @@ function PropertyDetailContent() {
   const [enquirySent, setEnquirySent] = React.useState(false);
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 lg:pb-16 pt-6">
+    <div className="bg-[#F7F6F1] min-h-screen pb-24 lg:pb-16 pt-6">
       <div className="container-app space-y-6">
-        {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-2 text-xs text-[#64748B] flex-wrap">
-          <Link href="/" className="hover:text-[#0F172A] transition-colors">
+        {/* Top Navigation Row: Back Link & Breadcrumbs */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <nav className="flex items-center gap-2 text-xs text-[#6B7280] flex-wrap">
+            <Link
+              href="/properties"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] text-[#202520] font-bold hover:bg-[#F7F6F1] transition-all shadow-2xs mr-1"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to stays</span>
+            </Link>
+          <Link href="/" className="hover:text-[#202520] transition-colors">
             Home
           </Link>
           <span>/</span>
           <Link
             href={`/properties?city=${property.city.toLowerCase()}`}
-            className="hover:text-[#0F172A] transition-colors"
+            className="hover:text-[#202520] transition-colors"
           >
             {property.city}
           </Link>
           <span>/</span>
           <Link
             href={`/properties?locality=${property.locality.toLowerCase()}`}
-            className="hover:text-[#0F172A] transition-colors"
+            className="hover:text-[#202520] transition-colors"
           >
             {property.locality}
           </Link>
           <span>/</span>
-          <span className="text-[#0F172A] font-semibold truncate max-w-xs">
+          <span className="text-[#202520] font-semibold truncate max-w-xs">
             {property.name}
           </span>
-        </nav>
+          </nav>
+        </div>
 
         {/* Title Row with Badges, Locality & Action CTAs */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-[#E2E8F0]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-[#E5E7EB]">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-white border border-emerald-200 px-2.5 py-1 text-xs font-extrabold text-[#059669] shadow-2xs">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-white border border-[#C8DEC9] px-2.5 py-1 text-xs font-extrabold text-[#164E3B] shadow-2xs">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
                 Level 4 Verified Owner
               </span>
-              <span className="inline-flex items-center rounded-md bg-[#0F172A] px-2.5 py-1 text-xs font-bold text-white shadow-2xs">
+              <span className="inline-flex items-center rounded-md bg-[#103C2E] px-2.5 py-1 text-xs font-bold text-white shadow-2xs">
                 {GENDER_LABELS[property.genderPreference]}
               </span>
-              <span className="inline-flex items-center rounded-md bg-orange-50 border border-orange-200 px-2.5 py-1 text-xs font-bold text-[#EA580C]">
+              <span className="inline-flex items-center rounded-md bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 text-xs font-bold text-[#164E3B]">
                 {PROPERTY_TYPE_LABELS[property.type]}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-extrabold text-[#059669]">
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 text-xs font-extrabold text-[#164E3B]">
                 ✓ 100% Zero Brokerage
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0F172A] tracking-[-0.03em] leading-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#202520] tracking-tight leading-tight">
               {property.name}
             </h1>
 
-            <div className="flex items-center gap-2 text-xs text-[#475569] flex-wrap">
+            <div className="flex items-center gap-2 text-xs text-[#6B7280] flex-wrap">
               <div className="flex items-center gap-1 font-medium">
-                <MapPin className="h-3.5 w-3.5 text-[#EA580C] shrink-0" />
-                <span>{property.locality}, {property.city} • PIN 560034</span>
+                <MapPin className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
+                <span>{property.locality}, {property.city}</span>
               </div>
               <span className="text-slate-300">•</span>
-              <div className="flex items-center gap-1 font-bold text-[#0F172A] tabular-nums font-mono">
-                <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+              <div className="flex items-center gap-1 font-bold text-[#202520] tabular-nums font-mono">
+                <Star className="h-3.5 w-3.5 fill-[#F4A261] text-[#F4A261]" />
                 <span>{property.averageRating?.toFixed(1) || "4.5"}</span>
-                <span className="text-[#64748B] font-normal font-sans">
+                <span className="text-[#6B7280] font-normal font-sans">
                   ({property.reviewCount || 24} resident reviews)
                 </span>
               </div>
@@ -348,9 +359,9 @@ function PropertyDetailContent() {
               variant="outline"
               size="sm"
               onClick={handleShare}
-              className="text-xs font-bold border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#0F172A] shadow-2xs active:scale-[0.98] transition-all duration-200"
+              className="text-xs font-bold border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] shadow-2xs active:scale-[0.98] transition-all duration-200"
             >
-              <Share2 className="mr-1.5 h-3.5 w-3.5 text-[#64748B]" />
+              <Share2 className="mr-1.5 h-3.5 w-3.5 text-[#6B7280]" />
               Share
             </Button>
 
@@ -358,13 +369,13 @@ function PropertyDetailContent() {
               variant="outline"
               size="sm"
               onClick={toggleWishlist}
-              className={`text-xs font-bold border-[#E2E8F0] bg-white hover:bg-slate-50 shadow-2xs active:scale-[0.98] transition-all duration-200 ${
-                isSaved ? "text-[#EA580C] border-orange-200 bg-orange-50/50" : "text-[#0F172A]"
+              className={`text-xs font-bold border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] shadow-2xs active:scale-[0.98] transition-all duration-200 ${
+                isSaved ? "text-[#164E3B] border-[#C8DEC9] bg-[#E7F0E8]" : "text-[#202520]"
               }`}
             >
               <Heart
                 className={`mr-1.5 h-3.5 w-3.5 transition-colors ${
-                  isSaved ? "fill-[#EA580C] text-[#EA580C]" : "text-[#64748B]"
+                  isSaved ? "fill-[#F4A261] text-[#F4A261]" : "text-[#6B7280]"
                 }`}
               />
               {isSaved ? "Saved" : "Save"}
@@ -373,7 +384,7 @@ function PropertyDetailContent() {
         </div>
 
         {/* 5-Photo Bento Gallery (Airbnb Standard) */}
-        <div className="relative rounded-2xl overflow-hidden border border-[#E2E8F0] bg-slate-900 shadow-sm">
+        <div className="relative rounded-2xl overflow-hidden border border-[#E5E7EB] bg-slate-900 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 aspect-[16/10] sm:aspect-[2/1] max-h-[500px]">
             {/* Primary Big Photo on Left (2 columns) */}
             <div
@@ -392,8 +403,13 @@ function PropertyDetailContent() {
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors" />
-              <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-white text-[11px] font-semibold">
-                Primary Room &amp; Workstation
+              <div className="absolute bottom-3 left-3 flex items-center gap-2 z-10">
+                <span className="bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-white text-xs font-bold tabular-nums font-mono shadow-sm">
+                  1 / 8
+                </span>
+                <span className="bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-md text-white text-[11px] font-semibold hidden sm:inline-block">
+                  Primary Room &amp; Workstation
+                </span>
               </div>
             </div>
 
@@ -428,9 +444,9 @@ function PropertyDetailContent() {
               setLightboxIndex(0);
               setLightboxOpen(true);
             }}
-            className="absolute bottom-4 right-4 z-20 inline-flex items-center gap-2 rounded-xl bg-white/95 backdrop-blur-md border border-[#E2E8F0] px-3.5 py-2 text-xs font-extrabold text-[#0F172A] shadow-md hover:bg-white hover:scale-105 active:scale-95 transition-all"
+            className="absolute bottom-4 right-4 z-20 inline-flex items-center gap-2 rounded-xl bg-white/95 backdrop-blur-md border border-[#E5E7EB] px-3.5 py-2 text-xs font-extrabold text-[#202520] shadow-md hover:bg-white hover:scale-105 active:scale-95 transition-all"
           >
-            <Layers className="h-4 w-4 text-[#EA580C]" />
+            <Layers className="h-4 w-4 text-[#164E3B]" />
             <span>View All 12 Photos</span>
           </button>
         </div>
@@ -439,18 +455,142 @@ function PropertyDetailContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
           {/* Main Content Column (65% width) */}
           <div className="lg:col-span-8 space-y-8">
+            {/* Quick Property Overview Card (Reference Screenshot Inspired) */}
+            <div id="about" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-5 scroll-mt-24">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-2xl font-extrabold text-[#202520] tracking-tight">
+                      {property.name}
+                    </h2>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 text-xs font-extrabold text-[#164E3B]">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#164E3B]" />
+                      Verified Stay
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-[#6B7280] flex-wrap">
+                    <div className="flex items-center gap-1 font-medium">
+                      <MapPin className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
+                      <span>{property.locality}, {property.city} • {property.landmarkDistance || "2.1 km from center"}</span>
+                    </div>
+                    <span>•</span>
+                    <div className="flex items-center gap-1 font-bold text-[#202520] tabular-nums font-mono">
+                      <Star className="h-3.5 w-3.5 fill-[#F4A261] text-[#F4A261]" />
+                      <span>{property.averageRating?.toFixed(1) || "4.5"}</span>
+                      <span className="text-[#6B7280] font-normal font-sans">
+                        ({property.reviewCount || 124} reviews)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-2xl font-black text-[#202520] tabular-nums font-mono">
+                        {formatINR(selectedTier.rent)}
+                      </span>
+                      <span className="text-xs text-[#6B7280] font-medium">/ month</span>
+                    </div>
+                    <p className="text-xs text-[#6B7280] tabular-nums font-medium">
+                      {formatINR(selectedTier.deposit)} deposit • {selectedTier.sharingType}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Primary Action Buttons */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                  <Button
+                    onClick={() => {
+                      setContactModalMode("unlock");
+                      setContactModalOpen(true);
+                    }}
+                    className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs active:scale-[0.98] transition-all duration-200"
+                  >
+                    Contact Owner
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setContactModalMode("visit");
+                      setContactModalOpen(true);
+                    }}
+                    className="border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] font-bold text-xs px-4 py-2.5 rounded-xl shadow-2xs active:scale-[0.98] transition-all duration-200"
+                  >
+                    <Calendar className="mr-1.5 h-4 w-4 text-[#164E3B]" />
+                    Schedule Visit
+                  </Button>
+                </div>
+              </div>
+
+              {/* 5 Circular/Rounded Amenity Highlights */}
+              <div className="pt-2 border-t border-[#E5E7EB]/80 grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+                {[
+                  { label: "Wi-Fi", icon: Wifi, value: "High Speed" },
+                  { label: "AC", icon: AirVent, value: "Available" },
+                  { label: "Meals", icon: Utensils, value: property.hasFood ? "Included" : "Optional" },
+                  { label: "Laundry", icon: Sparkles, value: "Daily Wash" },
+                  { label: "Parking", icon: Car, value: "2-Wheeler" },
+                ].map((amenity) => {
+                  const Icon = amenity.icon;
+                  return (
+                    <div
+                      key={amenity.label}
+                      className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex flex-col items-center justify-center gap-1.5 hover:bg-[#E7F0E8] transition-colors"
+                    >
+                      <div className="h-8 w-8 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#164E3B] shadow-2xs">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <span className="text-xs font-bold text-[#202520]">{amenity.label}</span>
+                      <span className="text-[10px] text-[#6B7280]">{amenity.value}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* In-Page Navigation Tabs */}
+              <div className="pt-2 border-t border-[#E5E7EB]/80">
+                <div className="flex items-center gap-6 border-b border-[#E5E7EB] text-xs font-bold">
+                  {[
+                    { id: "about", label: "About" },
+                    { id: "amenities", label: "Amenities" },
+                    { id: "location", label: "Location" },
+                    { id: "reviews", label: "Reviews" },
+                  ].map((tab, idx) => (
+                    <a
+                      key={tab.id}
+                      href={`#${tab.id}`}
+                      className={`pb-2.5 relative transition-colors ${
+                        idx === 0
+                          ? "text-[#164E3B] font-extrabold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#164E3B]"
+                          : "text-[#6B7280] hover:text-[#202520]"
+                      }`}
+                    >
+                      {tab.label}
+                    </a>
+                  ))}
+                </div>
+
+                <div className="pt-4 space-y-2">
+                  <h3 className="text-sm font-bold text-[#202520]">About this property</h3>
+                  <p className="text-xs text-[#475569] leading-relaxed max-w-3xl">
+                    {property.description || "A comfortable and secure PG with modern amenities, perfect for students and working professionals. Located within easy walking distance of major transit hubs, colleges, and IT corridors."}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* 1. Interactive Room Occupancy Selector */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-2xs space-y-4">
+            <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                  <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
                     Select Room Sharing &amp; Occupancy
                   </h2>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#6B7280]">
                     Choose your preferred room format to update live pricing, deposits, and availability.
                   </p>
                 </div>
-                <span className="text-[11px] font-bold text-[#059669] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md self-start sm:self-auto">
+                <span className="text-[11px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 rounded-md self-start sm:self-auto">
                   Instant Move-in Available
                 </span>
               </div>
@@ -465,20 +605,20 @@ function PropertyDetailContent() {
                       onClick={() => setSelectedTier(tier)}
                       className={`relative rounded-xl p-4 cursor-pointer transition-all duration-200 flex flex-col justify-between space-y-3 ${
                         isSelected
-                          ? "border-2 border-[#EA580C] bg-orange-50/40 shadow-xs"
-                          : "border border-[#E2E8F0] bg-white hover:border-slate-300"
+                          ? "border-2 border-[#164E3B] bg-[#E7F0E8]/50 shadow-xs"
+                          : "border border-[#E5E7EB] bg-white hover:border-slate-300"
                       }`}
                     >
                       {/* Top tier title & radio dot */}
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#64748B] uppercase tracking-wider">
+                          <span className="text-xs font-bold text-[#6B7280] uppercase tracking-wider">
                             {tier.sharingType}
                           </span>
                           <div
                             className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
                               isSelected
-                                ? "border-[#EA580C] bg-[#EA580C]"
+                                ? "border-[#164E3B] bg-[#164E3B]"
                                 : "border-slate-300"
                             }`}
                           >
@@ -488,7 +628,7 @@ function PropertyDetailContent() {
                           </div>
                         </div>
 
-                        <h3 className="font-extrabold text-sm text-[#0F172A] mt-1">
+                        <h3 className="font-extrabold text-sm text-[#202520] mt-1">
                           {tier.name}
                         </h3>
 
@@ -500,8 +640,8 @@ function PropertyDetailContent() {
                               Only {tier.availableBeds} {tier.availableBeds === 1 ? "bed" : "beds"} left!
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-md">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#164E3B]" />
                               {tier.availableBeds} beds vacant
                             </span>
                           )}
@@ -509,15 +649,15 @@ function PropertyDetailContent() {
                       </div>
 
                       {/* Pricing per tier */}
-                      <div className="pt-2 border-t border-[#E2E8F0]/70">
+                      <div className="pt-2 border-t border-[#E5E7EB]/70">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-base font-black text-[#0F172A] tabular-nums font-mono">
+                          <span className="text-base font-black text-[#202520] tabular-nums font-mono">
                             {formatINR(tier.rent)}
                           </span>
-                          <span className="text-xs text-[#64748B]">/mo</span>
+                          <span className="text-xs text-[#6B7280]">/mo</span>
                         </div>
-                        <p className="text-[10px] text-[#64748B] mt-0.5 tabular-nums">
-                          Deposit: <span className="font-mono font-semibold text-[#0F172A]">{formatINR(tier.deposit)}</span>
+                        <p className="text-[10px] text-[#6B7280] mt-0.5 tabular-nums">
+                          Deposit: <span className="font-mono font-semibold text-[#202520]">{formatINR(tier.deposit)}</span>
                         </p>
                       </div>
                     </div>
@@ -527,22 +667,22 @@ function PropertyDetailContent() {
             </section>
 
             {/* 2. Structured 4-Tier StayConnect Verification Audit Card */}
-            <section className="bg-white rounded-2xl border-2 border-emerald-500/70 p-6 shadow-sm space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+            <section className="bg-white rounded-2xl border-2 border-[#164E3B]/70 p-6 shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="h-10 w-10 rounded-xl bg-[#164E3B] text-white flex items-center justify-center shrink-0 shadow-2xs">
                     <BadgeCheck className="h-6 w-6" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-extrabold text-[#0F172A] tracking-[-0.02em] flex items-center gap-2">
+                    <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em] flex items-center gap-2">
                       <span>StayConnect 4-Level Verification Audit</span>
                     </h2>
-                    <p className="text-xs text-[#059669] font-bold">
+                    <p className="text-xs text-[#164E3B] font-bold">
                       ✓ 100% Inspected &amp; Approved • Audit ID #BLR-2026-8941
                     </p>
                   </div>
                 </div>
-                <span className="text-[11px] font-bold text-[#059669] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md self-start sm:self-auto">
+                <span className="text-[11px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 rounded-md self-start sm:self-auto">
                   Inspected Nov 02, 2026
                 </span>
               </div>
@@ -550,16 +690,16 @@ function PropertyDetailContent() {
               {/* 4 Inspection Layers Grid */}
               <div className="space-y-3.5">
                 {/* Level 1: KYC */}
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-start gap-3">
-                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-start gap-3">
+                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#164E3B] flex items-center justify-center shrink-0 mt-0.5">
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                      <h3 className="text-xs font-bold text-[#202520] uppercase tracking-wider">
                         Level 1: Owner KYC &amp; Identity Verification
                       </h3>
-                      <span className="text-[10px] font-bold text-[#059669] bg-emerald-100/80 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-[#164E3B] bg-emerald-100/80 px-2 py-0.5 rounded">
                         PASSED
                       </span>
                     </div>
@@ -567,23 +707,23 @@ function PropertyDetailContent() {
                       Aadhaar biometric and PAN identification checked for property owner Rajesh Sharma.
                       Verified title registry matches government municipal land records.
                     </p>
-                    <span className="text-[10px] text-[#64748B] font-mono block pt-0.5">
+                    <span className="text-[10px] text-[#6B7280] font-mono block pt-0.5">
                       Verified on Oct 24, 2026 via Digital Gov KYC API
                     </span>
                   </div>
                 </div>
 
                 {/* Level 2: Title & Utility Proof */}
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-start gap-3">
-                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-start gap-3">
+                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#164E3B] flex items-center justify-center shrink-0 mt-0.5">
                     <FileCheck className="h-4 w-4" />
                   </div>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                      <h3 className="text-xs font-bold text-[#202520] uppercase tracking-wider">
                         Level 2: Title &amp; Utility Bill Audit
                       </h3>
-                      <span className="text-[10px] font-bold text-[#059669] bg-emerald-100/80 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-[#164E3B] bg-emerald-100/80 px-2 py-0.5 rounded">
                         AUDITED
                       </span>
                     </div>
@@ -591,23 +731,23 @@ function PropertyDetailContent() {
                       Recent BESCOM electricity bill (Account #44920188) matched to physical address.
                       No unpaid commercial tax dues, building liens, or illegal sublease notices.
                     </p>
-                    <span className="text-[10px] text-[#64748B] font-mono block pt-0.5">
+                    <span className="text-[10px] text-[#6B7280] font-mono block pt-0.5">
                       Audited on Oct 25, 2026 by StayConnect Legal Desk
                     </span>
                   </div>
                 </div>
 
                 {/* Level 3: Cost Transparency Pledge */}
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-start gap-3">
-                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-start gap-3">
+                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#164E3B] flex items-center justify-center shrink-0 mt-0.5">
                     <ShieldCheck className="h-4 w-4" />
                   </div>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                      <h3 className="text-xs font-bold text-[#202520] uppercase tracking-wider">
                         Level 3: Cost Transparency Pledge
                       </h3>
-                      <span className="text-[10px] font-bold text-[#059669] bg-emerald-100/80 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-[#164E3B] bg-emerald-100/80 px-2 py-0.5 rounded">
                         BOND SIGNED
                       </span>
                     </div>
@@ -615,23 +755,23 @@ function PropertyDetailContent() {
                       Landlord legally bound to zero surprise maintenance or painting deductions.
                       Domestic meter electricity rates only, and 100% refundable security deposit via escrow.
                     </p>
-                    <span className="text-[10px] text-[#64748B] font-mono block pt-0.5">
+                    <span className="text-[10px] text-[#6B7280] font-mono block pt-0.5">
                       Binding Contract #SC-7702 executed Oct 26, 2026
                     </span>
                   </div>
                 </div>
 
                 {/* Level 4: Physical Ground Audit */}
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-start gap-3">
-                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#059669] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-start gap-3">
+                  <div className="h-7 w-7 rounded-lg bg-emerald-100 text-[#164E3B] flex items-center justify-center shrink-0 mt-0.5">
                     <Building className="h-4 w-4" />
                   </div>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                      <h3 className="text-xs font-bold text-[#202520] uppercase tracking-wider">
                         Level 4: Physical Ground Audit &amp; Speed Test
                       </h3>
-                      <span className="text-[10px] font-bold text-[#059669] bg-emerald-100/80 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-[#164E3B] bg-emerald-100/80 px-2 py-0.5 rounded">
                         PASSED IN PERSON
                       </span>
                     </div>
@@ -639,7 +779,7 @@ function PropertyDetailContent() {
                       StayConnect field auditor verified Wi-Fi speed (85 Mbps download), RO water TDS (110 ppm),
                       fire safety equipment, biometric entry gates, and clean kitchen hygiene.
                     </p>
-                    <span className="text-[10px] text-[#64748B] font-mono block pt-0.5">
+                    <span className="text-[10px] text-[#6B7280] font-mono block pt-0.5">
                       Inspected on Nov 02, 2026 by Field Officer S. Verma (#BLR-409)
                     </span>
                   </div>
@@ -648,20 +788,20 @@ function PropertyDetailContent() {
             </section>
 
             {/* 3. Structured House Rules & Gate Timings Grid */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-2xs space-y-4">
+            <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4">
               <div>
-                <h2 className="text-lg font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
                   House Rules &amp; Tenancy Terms
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#6B7280]">
                   Clear guidelines so your stay is secure, quiet, and transparent from day one.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-[#0F172A]">
-                    <Clock className="h-4 w-4 text-[#EA580C]" />
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-[#202520]">
+                    <Clock className="h-4 w-4 text-[#164E3B]" />
                     <span>Gate Curfew Timings</span>
                   </div>
                   <p className="text-[#475569]">
@@ -669,9 +809,9 @@ function PropertyDetailContent() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-[#0F172A]">
-                    <User className="h-4 w-4 text-[#EA580C]" />
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-[#202520]">
+                    <User className="h-4 w-4 text-[#164E3B]" />
                     <span>Visitor Policy</span>
                   </div>
                   <p className="text-[#475569]">
@@ -679,9 +819,9 @@ function PropertyDetailContent() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-[#0F172A]">
-                    <Calendar className="h-4 w-4 text-[#059669]" />
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-[#202520]">
+                    <Calendar className="h-4 w-4 text-[#164E3B]" />
                     <span>Notice Period</span>
                   </div>
                   <p className="text-[#475569]">
@@ -689,9 +829,9 @@ function PropertyDetailContent() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-[#0F172A]">
-                    <ShieldCheck className="h-4 w-4 text-[#059669]" />
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-[#202520]">
+                    <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
                     <span>Lock-in Period</span>
                   </div>
                   <p className="text-[#475569]">
@@ -699,8 +839,8 @@ function PropertyDetailContent() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-[#0F172A]">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-[#202520]">
                     <X className="h-4 w-4 text-rose-500" />
                     <span>Smoking &amp; Alcohol</span>
                   </div>
@@ -709,9 +849,9 @@ function PropertyDetailContent() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-[#0F172A]">
-                    <Sparkles className="h-4 w-4 text-[#EA580C]" />
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-[#202520]">
+                    <Sparkles className="h-4 w-4 text-[#164E3B]" />
                     <span>Quiet Hours</span>
                   </div>
                   <p className="text-[#475569]">
@@ -723,22 +863,22 @@ function PropertyDetailContent() {
 
             {/* 4. Tabbed Weekly Mess Menu Preview (if property has food) */}
             {property.hasFood && (
-              <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-2xs space-y-4">
+              <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-lg bg-orange-100 text-[#EA580C] flex items-center justify-center">
+                      <div className="h-8 w-8 rounded-lg bg-[#E7F0E8] text-[#164E3B] flex items-center justify-center">
                         <Utensils className="h-4 w-4" />
                       </div>
-                      <h2 className="text-lg font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                      <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
                         Weekly Mess Menu Preview
                       </h2>
                     </div>
-                    <p className="text-xs text-[#64748B] mt-1">
+                    <p className="text-xs text-[#6B7280] mt-1">
                       Fresh home-style cooking prepared in an FSSAI-compliant inspected kitchen.
                     </p>
                   </div>
-                  <span className="text-[11px] font-bold text-[#059669] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md self-start sm:self-auto">
+                  <span className="text-[11px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 rounded-md self-start sm:self-auto">
                     Meals Included in Rent
                   </span>
                 </div>
@@ -758,8 +898,8 @@ function PropertyDetailContent() {
                       onClick={() => setActiveMenuMeal(meal.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                         activeMenuMeal === meal.id
-                          ? "bg-white text-[#0F172A] shadow-xs"
-                          : "text-[#64748B] hover:text-[#0F172A]"
+                          ? "bg-white text-[#202520] shadow-xs"
+                          : "text-[#6B7280] hover:text-[#202520]"
                       }`}
                     >
                       {meal.label}
@@ -768,19 +908,19 @@ function PropertyDetailContent() {
                 </div>
 
                 {/* Menu Card Content */}
-                <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] space-y-2.5">
+                <div className="p-4 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-2.5">
                   {activeMenuMeal === "breakfast" && (
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                        <span className="font-bold text-[#0F172A]">Rotating Menu:</span>
+                        <span className="font-bold text-[#202520]">Rotating Menu:</span>
                         <span className="text-[#475569]">
                           Crispy Masala Dosa with Sambar &amp; Coconut Chutney, Poha with Sev &amp; Peanuts, Stuffed Aloo Paratha with Curd, Idli-Vada
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[#64748B]">
+                      <div className="flex items-center gap-2 text-[#6B7280]">
                         <span>Beverages:</span>
-                        <span className="font-medium text-[#0F172A]">Filter Coffee, Masala Tea, Warm Milk, Boiled Eggs (optional)</span>
+                        <span className="font-medium text-[#202520]">Filter Coffee, Masala Tea, Warm Milk, Boiled Eggs (optional)</span>
                       </div>
                     </div>
                   )}
@@ -789,12 +929,12 @@ function PropertyDetailContent() {
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                        <span className="font-bold text-[#0F172A]">Packed Box / Dining Hall:</span>
+                        <span className="font-bold text-[#202520]">Packed Box / Dining Hall:</span>
                         <span className="text-[#475569]">
                           Dal Tadka, Hot Phulkas (Unlimited), Jeera Rice, Seasonal Aloo Gobi / Bhindi Masala, Roasted Papad, Fresh Curd &amp; Salad
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#64748B] italic">
+                      <p className="text-[11px] text-[#6B7280] italic">
                         *Packed lunch boxes available by 8:30 AM for college students and office commuters.
                       </p>
                     </div>
@@ -804,7 +944,7 @@ function PropertyDetailContent() {
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                        <span className="font-bold text-[#0F172A]">Evening Refreshments:</span>
+                        <span className="font-bold text-[#202520]">Evening Refreshments:</span>
                         <span className="text-[#475569]">
                           Hot Veg Cutlets / Samosa / Onion Pakodas with Mint Chutney, Biscuits, and Adrak Masala Chai
                         </span>
@@ -816,7 +956,7 @@ function PropertyDetailContent() {
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                        <span className="font-bold text-[#0F172A]">Wholesome Night Meal:</span>
+                        <span className="font-bold text-[#202520]">Wholesome Night Meal:</span>
                         <span className="text-[#475569]">
                           Paneer Butter Masala (Veg), Rajma Masala, Warm Tawa Rotis, Steamed Basmati Rice, Rasam, and Warm Gulab Jamun
                         </span>
@@ -828,7 +968,7 @@ function PropertyDetailContent() {
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-rose-600" />
-                        <span className="font-bold text-[#0F172A]">Non-Veg &amp; Veg Weekend Feast:</span>
+                        <span className="font-bold text-[#202520]">Non-Veg &amp; Veg Weekend Feast:</span>
                         <span className="text-[#475569]">
                           Hyderabadi Chicken Biryani (or Dum Paneer Biryani for vegetarians), Mirchi Ka Salan, Boondi Raita, and Vanilla Ice Cream
                         </span>
@@ -840,68 +980,68 @@ function PropertyDetailContent() {
             )}
 
             {/* 5. Hyperlocal Commute & Landmarks Card */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-2xs space-y-4">
+            <section id="location" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4 scroll-mt-24">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                  <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
                     Commute &amp; Hyperlocal Landmarks
                   </h2>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#6B7280]">
                     Walking and driving times to key colleges, IT parks, and transit stations.
                   </p>
                 </div>
-                <Navigation className="h-5 w-5 text-[#EA580C]" />
+                <Navigation className="h-5 w-5 text-[#164E3B]" />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-center justify-between">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <Train className="h-4 w-4 text-[#EA580C] shrink-0" />
+                    <Train className="h-4 w-4 text-[#164E3B] shrink-0" />
                     <div>
-                      <span className="font-bold text-[#0F172A] block">Trinity / Indiranagar Metro</span>
-                      <span className="text-[11px] text-[#64748B]">Purple Line Metro Station</span>
+                      <span className="font-bold text-[#202520] block">Trinity / Indiranagar Metro</span>
+                      <span className="text-[11px] text-[#6B7280]">Purple Line Metro Station</span>
                     </div>
                   </div>
-                  <span className="font-bold text-[#0F172A] bg-white border border-[#E2E8F0] px-2 py-1 rounded-md tabular-nums font-mono">
+                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
                     7 mins
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-center justify-between">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <GraduationCap className="h-4 w-4 text-[#059669] shrink-0" />
+                    <GraduationCap className="h-4 w-4 text-[#164E3B] shrink-0" />
                     <div>
-                      <span className="font-bold text-[#0F172A] block">Christ University / St. Joseph&apos;s</span>
-                      <span className="text-[11px] text-[#64748B]">Main Campus Entrance</span>
+                      <span className="font-bold text-[#202520] block">Christ University / St. Joseph&apos;s</span>
+                      <span className="text-[11px] text-[#6B7280]">Main Campus Entrance</span>
                     </div>
                   </div>
-                  <span className="font-bold text-[#0F172A] bg-white border border-[#E2E8F0] px-2 py-1 rounded-md tabular-nums font-mono">
+                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
                     12 mins
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-center justify-between">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <Briefcase className="h-4 w-4 text-[#0F172A] shrink-0" />
+                    <Briefcase className="h-4 w-4 text-[#202520] shrink-0" />
                     <div>
-                      <span className="font-bold text-[#0F172A] block">Embassy GolfLinks (EGL)</span>
-                      <span className="text-[11px] text-[#64748B]">Tech &amp; IT Corridor</span>
+                      <span className="font-bold text-[#202520] block">Embassy GolfLinks (EGL)</span>
+                      <span className="text-[11px] text-[#6B7280]">Tech &amp; IT Corridor</span>
                     </div>
                   </div>
-                  <span className="font-bold text-[#0F172A] bg-white border border-[#E2E8F0] px-2 py-1 rounded-md tabular-nums font-mono">
+                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
                     15 mins
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E2E8F0] flex items-center justify-between">
+                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <Bus className="h-4 w-4 text-[#EA580C] shrink-0" />
+                    <Bus className="h-4 w-4 text-[#164E3B] shrink-0" />
                     <div>
-                      <span className="font-bold text-[#0F172A] block">Koramangala Sony World Bus Stop</span>
-                      <span className="text-[11px] text-[#64748B]">Direct BMTC feeder routes</span>
+                      <span className="font-bold text-[#202520] block">Koramangala Sony World Bus Stop</span>
+                      <span className="text-[11px] text-[#6B7280]">Direct BMTC feeder routes</span>
                     </div>
                   </div>
-                  <span className="font-bold text-[#0F172A] bg-white border border-[#E2E8F0] px-2 py-1 rounded-md tabular-nums font-mono">
+                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
                     3 mins walk
                   </span>
                 </div>
@@ -909,67 +1049,67 @@ function PropertyDetailContent() {
             </section>
 
             {/* 6. Facilities & Verified Amenities */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-2xs space-y-4">
-              <h2 className="text-lg font-extrabold text-[#0F172A] tracking-[-0.02em]">
+            <section id="amenities" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4 scroll-mt-24">
+              <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
                 All Verified Amenities
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 {property.amenities.map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-2 text-[#0F172A] font-semibold p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl"
+                    className="flex items-center gap-2 text-[#202520] font-semibold p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl"
                   >
-                    <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
-                <div className="flex items-center gap-2 text-[#0F172A] font-semibold p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl">
-                  <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
+                <div className="flex items-center gap-2 text-[#202520] font-semibold p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl">
+                  <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
                   <span>Geyser / Hot Water</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#0F172A] font-semibold p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl">
-                  <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
+                <div className="flex items-center gap-2 text-[#202520] font-semibold p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl">
+                  <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
                   <span>24/7 RO Purified Water</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#0F172A] font-semibold p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl">
-                  <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
+                <div className="flex items-center gap-2 text-[#202520] font-semibold p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl">
+                  <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
                   <span>Biometric Entry Access</span>
                 </div>
               </div>
             </section>
 
             {/* 7. Resident Reviews */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-2xs space-y-4">
+            <section id="reviews" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4 scroll-mt-24">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                  <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
                     Verified Resident Reviews
                   </h2>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#6B7280]">
                     Authentic feedback from students and professionals who lived here.
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-lg">
-                  <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
-                  <span className="font-extrabold text-sm text-[#0F172A] font-mono">
+                  <Star className="h-4 w-4 fill-[#F4A261] text-[#F4A261]" />
+                  <span className="font-extrabold text-sm text-[#202520] font-mono">
                     {property.averageRating?.toFixed(1) || "4.5"}
                   </span>
-                  <span className="text-xs text-[#64748B]">/ 5.0</span>
+                  <span className="text-xs text-[#6B7280]">/ 5.0</span>
                 </div>
               </div>
 
               <div className="space-y-4 pt-2">
                 <ResidentReviewForm propertyId={property.id} propertyName={property.name} />
 
-                <div className="p-4 rounded-xl bg-[#FAF9F6] text-xs space-y-2 border border-[#E2E8F0]">
+                <div className="p-4 rounded-xl bg-[#F7F6F1] text-xs space-y-2 border border-[#E5E7EB]">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#0F172A]">Vikram K.</span>
-                      <span className="text-[10px] font-bold text-[#059669] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                      <span className="font-bold text-[#202520]">Vikram K.</span>
+                      <span className="text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded">
                         Verified Resident (6 months)
                       </span>
                     </div>
-                    <span className="text-[#64748B] text-[11px]">2 weeks ago</span>
+                    <span className="text-[#6B7280] text-[11px]">2 weeks ago</span>
                   </div>
                   <p className="text-[#475569] leading-relaxed">
                     &ldquo;Owner Rajesh Sharma is very responsive. The Wi-Fi speed is genuinely great for remote work (around 85 Mbps verified). Food is clean and significantly better than typical commercial PGs in Koramangala. Cleaning is done daily before 11 AM.&rdquo;
@@ -997,10 +1137,10 @@ function PropertyDetailContent() {
             {/* Direct Owner Contact Card */}
             <div
               id="contact"
-              className="p-5 rounded-2xl border border-[#E2E8F0] bg-white shadow-sm space-y-4"
+              className="p-5 rounded-2xl border border-[#E5E7EB] bg-white shadow-sm space-y-4"
             >
               <div className="flex items-center gap-3">
-                <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-emerald-500 shadow-2xs shrink-0">
+                <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-[#164E3B] shadow-2xs shrink-0">
                   <Image
                     src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
                     alt="Rajesh Sharma"
@@ -1010,16 +1150,16 @@ function PropertyDetailContent() {
                   />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-[#0F172A]">Rajesh Sharma</h3>
-                  <div className="flex items-center gap-1 text-[11px] text-[#059669] font-bold">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
+                  <h3 className="font-bold text-sm text-[#202520]">Rajesh Sharma</h3>
+                  <div className="flex items-center gap-1 text-[11px] text-[#164E3B] font-bold">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
                     <span>Verified Owner (Level 4 Audited)</span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-emerald-50/80 border border-emerald-200/80 p-3 rounded-xl text-xs text-[#059669] flex items-start gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#059669]" />
+              <div className="bg-[#E7F0E8]/80 border border-[#C8DEC9]/80 p-3 rounded-xl text-xs text-[#164E3B] flex items-start gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#164E3B]" />
                 <span>
                   <strong>100% Zero Brokerage:</strong> Connect directly with the owner. No middlemen, no commission fees.
                 </span>
@@ -1030,7 +1170,7 @@ function PropertyDetailContent() {
                   setContactModalMode("unlock");
                   setContactModalOpen(true);
                 }}
-                className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs shadow-xs active:scale-[0.98] transition-all duration-200"
+                className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs shadow-xs active:scale-[0.98] transition-all duration-200"
               >
                 <Phone className="mr-2 h-4 w-4" />
                 View Owner Phone Number (Free)
@@ -1043,23 +1183,23 @@ function PropertyDetailContent() {
                   setContactModalMode("visit");
                   setContactModalOpen(true);
                 }}
-                className="w-full text-xs font-bold border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#0F172A] active:scale-[0.98] transition-all duration-200"
+                className="w-full text-xs font-bold border-[#E5E7EB] bg-white hover:bg-slate-50 text-[#202520] active:scale-[0.98] transition-all duration-200"
               >
-                <Calendar className="mr-2 h-4 w-4 text-[#EA580C]" />
+                <Calendar className="mr-2 h-4 w-4 text-[#164E3B]" />
                 Schedule Free Property Visit
               </Button>
 
               {/* Quick Message Form */}
               {enquirySent ? (
-                <div className="p-2.5 text-center text-xs text-[#059669] font-bold bg-emerald-50 rounded-lg">
+                <div className="p-2.5 text-center text-xs text-[#164E3B] font-bold bg-[#E7F0E8] rounded-lg">
                   Message delivered directly to owner!
                 </div>
               ) : (
-                <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+                <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
                   <textarea
                     rows={2}
                     placeholder="Ask about move-in dates, food, or deposit..."
-                    className="w-full text-xs p-2.5 rounded-xl border border-[#E2E8F0] focus:ring-1 focus:ring-[#EA580C] focus:outline-none"
+                    className="w-full text-xs p-2.5 rounded-xl border border-[#E5E7EB] focus:ring-1 focus:ring-[#164E3B] focus:outline-none"
                   />
                   <Button
                     size="sm"
@@ -1068,7 +1208,7 @@ function PropertyDetailContent() {
                       setEnquirySent(true);
                       triggerToast("Quick enquiry sent to owner!", "success");
                     }}
-                    className="w-full text-xs font-bold border border-[#E2E8F0] text-[#0F172A] hover:bg-slate-50 active:scale-[0.98] transition-all duration-200"
+                    className="w-full text-xs font-bold border border-[#E5E7EB] text-[#202520] hover:bg-slate-50 active:scale-[0.98] transition-all duration-200"
                   >
                     <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
                     Send Quick Enquiry
@@ -1081,15 +1221,15 @@ function PropertyDetailContent() {
       </div>
 
       {/* Sticky Bottom Action Bar on Mobile */}
-      <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] p-3 sm:hidden z-40 flex items-center justify-between gap-3 shadow-lg">
+      <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] p-3 sm:hidden z-40 flex items-center justify-between gap-3 shadow-lg">
         <div>
           <div className="flex items-baseline gap-1">
-            <span className="text-lg font-black text-[#0F172A] tabular-nums font-mono">
+            <span className="text-lg font-black text-[#202520] tabular-nums font-mono">
               {formatINR(selectedTier.rent)}
             </span>
-            <span className="text-xs text-[#64748B]">/mo</span>
+            <span className="text-xs text-[#6B7280]">/mo</span>
           </div>
-          <span className="text-[10px] text-[#059669] font-bold block">
+          <span className="text-[10px] text-[#164E3B] font-bold block">
             Zero Brokerage • {selectedTier.name}
           </span>
         </div>
@@ -1100,7 +1240,7 @@ function PropertyDetailContent() {
             setContactModalMode("unlock");
             setContactModalOpen(true);
           }}
-          className="bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs px-4 active:scale-[0.98] transition-all duration-200"
+          className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs px-4 active:scale-[0.98] transition-all duration-200"
         >
           <Phone className="mr-1.5 h-3.5 w-3.5" />
           Contact Owner
@@ -1146,7 +1286,7 @@ function PropertyDetailContent() {
                   }}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                     lightboxTab === tab.id
-                      ? "bg-white text-[#0F172A]"
+                      ? "bg-white text-[#202520]"
                       : "text-white/70 hover:text-white"
                   }`}
                 >
@@ -1215,7 +1355,7 @@ function PropertyDetailContent() {
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
                   className={`relative h-12 w-16 rounded-md overflow-hidden shrink-0 border-2 transition-all ${
-                    idx === lightboxIndex ? "border-[#EA580C] scale-105" : "border-transparent opacity-60 hover:opacity-100"
+                    idx === lightboxIndex ? "border-[#164E3B] scale-105" : "border-transparent opacity-60 hover:opacity-100"
                   }`}
                 >
                   <Image src={photo.url} alt={photo.title} fill sizes="64px" className="object-cover" />
@@ -1233,7 +1373,7 @@ export default function PropertyDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="container-app py-16 text-center text-xs text-[#64748B]">
+        <div className="container-app py-16 text-center text-xs text-[#6B7280]">
           Loading property details...
         </div>
       }

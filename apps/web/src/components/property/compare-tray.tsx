@@ -56,14 +56,14 @@ export function CompareTray({
   return (
     <>
       {/* Floating Bottom Dock */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0F172A]/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700 p-3 sm:px-5 sm:py-3.5 flex items-center gap-3 sm:gap-6 animate-in slide-in-from-bottom-5 duration-200 max-w-[95vw]">
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#103C2E]/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-emerald-800/60 p-3 sm:px-5 sm:py-3.5 flex items-center gap-3 sm:gap-6 animate-in slide-in-from-bottom-5 duration-200 max-w-[95vw]">
         {/* Count & Thumbnails */}
         <div className="flex items-center gap-3">
           <div className="flex -space-x-2.5 overflow-hidden">
             {selectedProperties.map((p) => (
               <div
                 key={p.id}
-                className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-xl overflow-hidden border-2 border-[#0F172A] shrink-0 group shadow-md"
+                className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-xl overflow-hidden border-2 border-[#164E3B] shrink-0 group shadow-md"
               >
                 <Image
                   src={p.primaryImageUrl || p.images?.[0] || ""}
@@ -91,7 +91,7 @@ export function CompareTray({
             <span className="text-xs font-bold block text-white">
               {selectedProperties.length} of 3 selected
             </span>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-emerald-200/80">
               Side-by-side comparison
             </span>
           </div>
@@ -102,7 +102,7 @@ export function CompareTray({
           <Button
             size="sm"
             onClick={() => setModalOpen(true)}
-            className="bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-xs px-3 sm:px-4 py-2 rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-extrabold text-xs px-3 sm:px-4 py-2 rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Scale className="h-3.5 w-3.5" />
             <span>Compare {selectedProperties.length} Stays</span>
@@ -111,7 +111,7 @@ export function CompareTray({
           <button
             type="button"
             onClick={onClear}
-            className="text-xs text-slate-400 hover:text-white px-2 py-1 transition-colors cursor-pointer"
+            className="text-xs text-emerald-200/70 hover:text-white px-2 py-1 transition-colors cursor-pointer"
           >
             Clear
           </button>
@@ -128,15 +128,15 @@ export function CompareTray({
           />
 
           {/* Modal Content */}
-          <div className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-[#E2E8F0] overflow-hidden z-10 animate-in zoom-in-95 max-h-[92vh] flex flex-col">
+          <div className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden z-10 animate-in zoom-in-95 max-h-[92vh] flex flex-col">
             {/* Header */}
-            <div className="p-4 sm:p-6 border-b border-[#E2E8F0] bg-[#FAF9F6] flex items-center justify-between">
+            <div className="p-4 sm:p-6 border-b border-[#E5E7EB] bg-[#F7F6F1] flex items-center justify-between">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] uppercase tracking-wider mb-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#164E3B] uppercase tracking-wider mb-1">
                   <Scale className="h-3.5 w-3.5" />
                   <span>Transparent Side-by-Side Comparison</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-[-0.03em]">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#202520] tracking-[-0.03em]">
                   Compare Stays &amp; Terms
                 </h2>
               </div>
@@ -156,13 +156,13 @@ export function CompareTray({
               <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr>
-                    <th className="p-3 text-left font-bold text-[#64748B] uppercase tracking-wider w-40 bg-slate-50 rounded-l-xl">
+                    <th className="p-3 text-left font-bold text-[#6B7280] uppercase tracking-wider w-40 bg-slate-50 rounded-l-xl">
                       Features &amp; Terms
                     </th>
                     {selectedProperties.map((p) => (
                       <th key={p.id} className="p-3 text-left w-64 min-w-[200px]">
                         <div className="space-y-2">
-                          <div className="relative aspect-[16/10] rounded-xl overflow-hidden shadow-2xs border border-[#E2E8F0]">
+                          <div className="relative aspect-[16/10] rounded-xl overflow-hidden shadow-2xs border border-[#E5E7EB]">
                             <Image
                               src={p.primaryImageUrl || p.images?.[0] || ""}
                               alt={p.name}
@@ -179,10 +179,10 @@ export function CompareTray({
                               <X className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          <h4 className="font-extrabold text-sm text-[#0F172A] line-clamp-1">
+                          <h4 className="font-extrabold text-sm text-[#202520] line-clamp-1">
                             {p.name}
                           </h4>
-                          <p className="text-[11px] text-[#64748B] truncate">
+                          <p className="text-[11px] text-[#6B7280] truncate">
                             {p.locality}, {p.city}
                           </p>
                         </div>
@@ -191,22 +191,22 @@ export function CompareTray({
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-[#E5E7EB]">
                   {/* Row: Base Monthly Rent */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Base Monthly Rent</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Base Monthly Rent</td>
                     {selectedProperties.map((p) => (
-                      <td key={p.id} className="p-3 font-mono font-extrabold text-[#0F172A] text-sm tabular-nums">
+                      <td key={p.id} className="p-3 font-mono font-extrabold text-[#202520] text-sm tabular-nums">
                         {formatINR(p.monthlyRentMin)}/mo
                       </td>
                     ))}
                   </tr>
 
                   {/* Row: True All-In Cost */}
-                  <tr className="bg-emerald-50/40">
-                    <td className="p-3 font-bold text-[#059669]">
+                  <tr className="bg-[#E7F0E8]/40">
+                    <td className="p-3 font-bold text-[#164E3B]">
                       True All-In Cost
-                      <span className="block text-[10px] text-emerald-800 font-normal">
+                      <span className="block text-[10px] text-[#164E3B] font-normal">
                         Rent + Elec + Food
                       </span>
                     </td>
@@ -215,7 +215,7 @@ export function CompareTray({
                       const food = p.hasFood ? (p.foodCostEstimate ?? 2200) : 0;
                       const allIn = p.monthlyRentMin + elec + food;
                       return (
-                        <td key={p.id} className="p-3 font-mono font-black text-[#059669] text-base tabular-nums">
+                        <td key={p.id} className="p-3 font-mono font-black text-[#164E3B] text-base tabular-nums">
                           {formatINR(allIn)}/mo
                           <span className="block text-[10px] text-slate-500 font-normal">
                             (₹{p.monthlyRentMin} + ₹{elec} + ₹{food})
@@ -227,20 +227,20 @@ export function CompareTray({
 
                   {/* Row: Security Deposit */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Security Deposit</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Security Deposit</td>
                     {selectedProperties.map((p) => (
                       <td key={p.id} className="p-3 font-mono font-bold text-[#334155] tabular-nums">
                         {formatINR(p.securityDeposit)}
-                        <span className="block text-[10px] text-emerald-600 font-semibold">100% Refundable</span>
+                        <span className="block text-[10px] text-[#164E3B] font-semibold">100% Refundable</span>
                       </td>
                     ))}
                   </tr>
 
                   {/* Row: Brokerage Fee */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Brokerage Charges</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Brokerage Charges</td>
                     {selectedProperties.map((p) => (
-                      <td key={p.id} className="p-3 font-bold text-emerald-600">
+                      <td key={p.id} className="p-3 font-bold text-[#164E3B]">
                         ₹0 (Zero Brokerage)
                       </td>
                     ))}
@@ -248,9 +248,9 @@ export function CompareTray({
 
                   {/* Row: Gate Curfew */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Gate Curfew Timings</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Gate Curfew Timings</td>
                     {selectedProperties.map((p) => (
-                      <td key={p.id} className="p-3 font-semibold text-[#0F172A]">
+                      <td key={p.id} className="p-3 font-semibold text-[#202520]">
                         {p.curfewTiming || "11:00 PM"}
                       </td>
                     ))}
@@ -258,7 +258,7 @@ export function CompareTray({
 
                   {/* Row: Notice Period */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Notice Period</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Notice Period</td>
                     {selectedProperties.map((p) => (
                       <td key={p.id} className="p-3 font-semibold text-[#334155]">
                         {p.noticePeriodDays || 30} Days
@@ -268,7 +268,7 @@ export function CompareTray({
 
                   {/* Row: Lock-in Period */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Lock-in Period</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Lock-in Period</td>
                     {selectedProperties.map((p) => (
                       <td key={p.id} className="p-3 font-semibold text-[#334155]">
                         {p.lockInMonths ? `${p.lockInMonths} Month` : "None"}
@@ -278,15 +278,15 @@ export function CompareTray({
 
                   {/* Row: Food / Meals */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Meals / Mess Included</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Meals / Mess Included</td>
                     {selectedProperties.map((p) => (
                       <td key={p.id} className="p-3">
                         {p.hasFood ? (
-                          <span className="text-emerald-700 font-bold flex items-center gap-1">
-                            <Check className="h-3.5 w-3.5 text-emerald-600" /> 3 Meals Daily
+                          <span className="text-[#164E3B] font-bold flex items-center gap-1">
+                            <Check className="h-3.5 w-3.5 text-[#164E3B]" /> 3 Meals Daily
                           </span>
                         ) : (
-                          <span className="text-slate-500 italic">Self Cook / Out</span>
+                          <span className="text-[#6B7280] italic">Self Cook / Out</span>
                         )}
                       </td>
                     ))}
@@ -294,7 +294,7 @@ export function CompareTray({
 
                   {/* Row: Distance to Metro */}
                   <tr>
-                    <td className="p-3 font-bold text-[#0F172A] bg-slate-50/50">Transit &amp; Distance</td>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Transit &amp; Distance</td>
                     {selectedProperties.map((p) => (
                       <td key={p.id} className="p-3 text-[#475569]">
                         {p.landmarkDistance || "Near Metro Corridor"}
@@ -310,7 +310,7 @@ export function CompareTray({
                         <Button
                           size="sm"
                           asChild
-                          className="w-full bg-[#0F172A] hover:bg-[#EA580C] text-white font-bold text-xs shadow-xs"
+                          className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs shadow-xs"
                         >
                           <Link href={`/properties/${p.slug}`}>
                             View Stay

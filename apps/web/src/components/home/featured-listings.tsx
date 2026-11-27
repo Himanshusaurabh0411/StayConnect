@@ -34,30 +34,30 @@ export function FeaturedListings() {
   }, [activeTab]);
 
   return (
-    <section className="section bg-[#FAF9F6] border-b border-[#E2E8F0] py-14">
+    <section className="section bg-[#F7F6F1] border-b border-[#E5E7EB] py-14">
       <div className="container-app">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 border border-orange-200/70 px-3 py-1 text-xs font-bold text-[#EA580C]">
-              <Flame className="h-3.5 w-3.5 text-[#EA580C]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-bold text-[#164E3B]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
               <span>DIRECT OWNER INVENTORY</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-[#059669] flex items-center gap-1 font-extrabold">
-                <ShieldCheck className="h-3 w-3" /> 100% Zero Brokerage
+              <span className="text-[#6B7280]">•</span>
+              <span className="text-[#164E3B] flex items-center gap-1 font-extrabold">
+                100% Zero Brokerage
               </span>
             </div>
-            <h2 className="section-heading text-[#0F172A] tracking-[-0.03em]">
+            <h2 className="section-heading text-[#202520]">
               Featured &amp; recently added stays
             </h2>
-            <p className="section-subheading text-[#475569] max-w-2xl">
+            <p className="section-subheading text-[#6B7280] max-w-2xl">
               Independently verified student and professional accommodations. High-res architectural photography, transparent deposits, and direct contact numbers.
             </p>
           </div>
 
           {/* Category Tabs & View All Button */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="inline-flex rounded-xl bg-white p-1 border border-[#E2E8F0] shadow-2xs">
+            <div className="inline-flex rounded-xl bg-white p-1 border border-[#E5E7EB] shadow-2xs">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -65,8 +65,8 @@ export function FeaturedListings() {
                   type="button"
                   className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                     activeTab === tab.id
-                      ? "bg-[#0F172A] text-white shadow-2xs"
-                      : "text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50"
+                      ? "bg-[#164E3B] text-white shadow-2xs"
+                      : "text-[#6B7280] hover:text-[#202520] hover:bg-[#F7F6F1]"
                   }`}
                 >
                   {tab.label}
@@ -78,7 +78,7 @@ export function FeaturedListings() {
               variant="outline"
               size="sm"
               asChild
-              className="hidden sm:inline-flex text-xs font-bold border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#0F172A] shadow-2xs"
+              className="hidden sm:inline-flex text-xs font-bold border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] shadow-2xs"
             >
               <Link href="/properties">
                 View All Stays
@@ -91,7 +91,7 @@ export function FeaturedListings() {
         {/* 3-column Grid with Production Quality Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
+            <PropertyCard key={property.id} property={property} layout="vertical" />
           ))}
         </div>
 
@@ -100,7 +100,7 @@ export function FeaturedListings() {
           <Button
             variant="outline"
             asChild
-            className="w-full text-xs font-bold border-[#E2E8F0] bg-white text-[#0F172A]"
+            className="w-full text-xs font-bold border-[#E5E7EB] bg-white text-[#202520]"
           >
             <Link href="/properties">
               View All 100+ Stays

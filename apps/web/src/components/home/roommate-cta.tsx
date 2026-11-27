@@ -73,21 +73,21 @@ export function RoommateCta() {
   ];
 
   return (
-    <section className="section bg-[#FAF9F6] border-b border-[#E2E8F0] py-14">
+    <section className="section bg-[#F7F6F1] border-b border-[#E5E7EB] py-14">
       <div className="container-app">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Heading and 3 Action Pathways */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] uppercase tracking-wider bg-orange-50 border border-orange-200/80 px-3 py-1 rounded-md">
-                <HeartHandshake className="h-4 w-4 text-[#EA580C]" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#164E3B] uppercase tracking-wider bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 rounded-full">
+                <HeartHandshake className="h-4 w-4 text-[#164E3B]" />
                 <span>Verified Flatmate Match Engine</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-[-0.03em] leading-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#202520] tracking-tight leading-tight">
                 Find your people. <br />
-                <span className="text-[#EA580C]">Share your space.</span>
+                <span className="text-[#164E3B]">Share your space.</span>
               </h2>
-              <p className="text-sm sm:text-base text-[#475569] leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed max-w-xl">
                 Relocating for college or work? Match with compatible flatmates based on verified occupation,
                 budget, sleep schedule, dietary habits, and commute distance.
               </p>
@@ -101,22 +101,22 @@ export function RoommateCta() {
                   <Link
                     key={opt.title}
                     href={opt.href}
-                    className="group block p-4 rounded-xl border border-[#E2E8F0] bg-white transition-all duration-200 hover:border-slate-300 hover:shadow-md"
+                    className="group block p-4 rounded-xl border border-[#E5E7EB] bg-white transition-all duration-200 hover:border-[#164E3B]/40 hover:shadow-md"
                   >
                     <div className="flex items-start gap-3.5">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C] border border-orange-200/60 group-hover:bg-[#EA580C] group-hover:text-white transition-colors duration-200">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E7F0E8] text-[#164E3B] border border-[#C8DEC9] group-hover:bg-[#164E3B] group-hover:text-white transition-colors duration-200">
                         <Icon className="h-5 w-5" />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-bold text-sm text-[#0F172A] tracking-[-0.02em] group-hover:text-[#EA580C] transition-colors">
+                          <h3 className="font-bold text-sm text-[#202520] tracking-tight group-hover:text-[#164E3B] transition-colors">
                             {opt.title}
                           </h3>
-                          <span className="text-[10px] bg-slate-100 text-[#475569] font-bold px-2 py-0.5 rounded border border-[#E2E8F0]">
+                          <span className="text-[10px] bg-[#F7F6F1] text-[#6B7280] font-bold px-2 py-0.5 rounded border border-[#E5E7EB]">
                             {opt.badge}
                           </span>
                         </div>
-                        <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
                           {opt.desc}
                         </p>
                       </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Search,
@@ -8,406 +10,203 @@ import {
   Building,
   Users,
   ShieldCheck,
-  ChevronDown,
   ArrowRight,
-  BadgeCheck,
   Home,
+  CheckCircle2,
+  Calendar,
+  IndianRupee,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-type HeroTab = "pg" | "flats" | "roommates";
-
-interface TrendingPill {
-  label: string;
-  query: string;
-  type?: string;
-}
+import { ClayHouse3D, ClayBackpack3D, ClayKeys3D } from "@/components/ui/clay-icons-3d";
 
 export function HeroSection() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = React.useState<HeroTab>("pg");
-  const [selectedCity, setSelectedCity] = React.useState("Bangalore");
-  const [localityQuery, setLocalityQuery] = React.useState("");
-  const [genderFilter, setGenderFilter] = React.useState("any");
-  const [bhkFilter, setBhkFilter] = React.useState("all");
-  const [budgetRange, setBudgetRange] = React.useState("all");
-
-  // Popular Indian Localities for autocomplete / quick selection
-  const cityLocalities: Record<string, string[]> = {
-    Bangalore: [
-      "Koramangala 4th Block",
-      "HSR Layout Sector 1-7",
-      "Indiranagar 100ft Road",
-      "Bellandur EcoSpace",
-      "Whitefield ITPL",
-      "Electronic City Phase 1",
-      "BTM Layout",
-      "Marathahalli",
-    ],
-    Mumbai: [
-      "Andheri West",
-      "Powai Near IIT",
-      "Bandra West",
-      "BKC G-Block",
-      "Thane West",
-      "Goregaon East Hub",
-      "Malad Mindspace",
-    ],
-    Delhi: [
-      "North Campus (DU)",
-      "Hauz Khas Village",
-      "South Extension",
-      "Noida Sector 62 IT Hub",
-      "Gurgaon Cyber Hub DLF",
-      "Saket Metro",
-    ],
-    Pune: [
-      "Hinjewadi Phase 1",
-      "Viman Nagar (Symbiosis)",
-      "Wakad Datta Mandir",
-      "Baner High Street",
-      "Kothrud Paud Road",
-      "Kalyani Nagar",
-    ],
-    Hyderabad: [
-      "Madhapur Image Hospitals",
-      "Gachibowli Financial District",
-      "Hitec City Cyber Towers",
-      "Kondapur RTO",
-      "Jubilee Hills",
-    ],
-    Chennai: [
-      "OMR Sholinganallur",
-      "Velachery Metro",
-      "Guindy Tech Park",
-      "Adyar",
-      "Thoraipakkam",
-    ],
-  };
-
-  // Clickable Trending Pills that route to search with real query parameters
-  const trendingPills: Record<string, TrendingPill[]> = {
-    Bangalore: [
-      { label: "Near Christ University", query: "Christ University", type: "pg" },
-      { label: "Manyata Tech Park PGs", query: "Manyata Tech Park", type: "pg" },
-      { label: "HSR Layout 1BHK", query: "HSR Layout", type: "flat" },
-      { label: "Indiranagar Co-living", query: "Indiranagar", type: "coliving" },
-      { label: "Koramangala Girls PG", query: "Koramangala", type: "pg" },
-      { label: "Electronic City Tech Stays", query: "Electronic City", type: "pg" },
-    ],
-    Mumbai: [
-      { label: "Powai Near IIT", query: "Powai IIT", type: "pg" },
-      { label: "Andheri West Metro", query: "Andheri West", type: "flat" },
-      { label: "BKC Working Professional PGs", query: "BKC", type: "pg" },
-      { label: "Bandra Studio Stays", query: "Bandra", type: "coliving" },
-      { label: "Thane Affordable 1BHK", query: "Thane", type: "flat" },
-    ],
-    Delhi: [
-      { label: "North Campus DU Hostels", query: "North Campus", type: "hostel" },
-      { label: "Hauz Khas Student Stays", query: "Hauz Khas", type: "pg" },
-      { label: "Noida Sector 62 IT Hub", query: "Noida Sec 62", type: "pg" },
-      { label: "Gurgaon Cyber Hub 1BHK", query: "Cyber City", type: "flat" },
-      { label: "Saket Metro Co-living", query: "Saket", type: "coliving" },
-    ],
-    Pune: [
-      { label: "Hinjewadi IT Park PGs", query: "Hinjewadi", type: "pg" },
-      { label: "Viman Nagar (Symbiosis)", query: "Viman Nagar", type: "pg" },
-      { label: "Wakad 2BHK Flats", query: "Wakad", type: "flat" },
-      { label: "Baner High Street Co-living", query: "Baner", type: "coliving" },
-      { label: "Kothrud Student Rooms", query: "Kothrud", type: "pg" },
-    ],
-    Hyderabad: [
-      { label: "Hitec City Cyber Towers PGs", query: "Hitec City", type: "pg" },
-      { label: "Madhapur Metro Stays", query: "Madhapur", type: "coliving" },
-      { label: "Gachibowli Financial Hub", query: "Gachibowli", type: "pg" },
-      { label: "Kondapur 2BHK Flats", query: "Kondapur", type: "flat" },
-    ],
-    Chennai: [
-      { label: "OMR IT Corridor PGs", query: "OMR", type: "pg" },
-      { label: "Velachery Shared Flats", query: "Velachery", type: "flat" },
-      { label: "Guindy Tech Park Stays", query: "Guindy", type: "pg" },
-    ],
-  };
+  const [selectedCity, setSelectedCity] = React.useState("bhopal");
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [stayType, setStayType] = React.useState("all");
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (activeTab === "roommates") {
-      const params = new URLSearchParams();
-      if (selectedCity && selectedCity !== "All") params.set("city", selectedCity.toLowerCase());
-      if (localityQuery) params.set("q", localityQuery);
-      if (genderFilter !== "any") params.set("gender", genderFilter);
-      if (budgetRange !== "all") params.set("budget", budgetRange);
-      router.push(`/roommates?${params.toString()}`);
-      return;
-    }
-
     const params = new URLSearchParams();
-    if (selectedCity && selectedCity !== "All") params.set("city", selectedCity.toLowerCase());
-    if (localityQuery) params.set("q", localityQuery);
-
-    if (activeTab === "pg") {
-      params.set("type", "pg");
-      if (genderFilter !== "any") params.set("gender", genderFilter);
-    } else if (activeTab === "flats") {
-      params.set("type", "flat");
-      if (bhkFilter !== "all") params.set("bhk", bhkFilter);
-    }
-
-    if (budgetRange === "under_8k") params.set("maxPrice", "8000");
-    else if (budgetRange === "8k_15k") params.set("maxPrice", "15000");
-    else if (budgetRange === "15k_25k") params.set("maxPrice", "25000");
-    else if (budgetRange === "25k_plus") params.set("minPrice", "25000");
-
-    router.push(`/properties?${params.toString()}`);
-  };
-
-  const handlePillClick = (pill: TrendingPill) => {
-    const params = new URLSearchParams();
-    params.set("city", selectedCity.toLowerCase());
-    params.set("q", pill.query);
-    if (pill.type) params.set("type", pill.type);
+    if (selectedCity && selectedCity !== "all") params.set("city", selectedCity);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (stayType !== "all") params.set("type", stayType);
     router.push(`/properties?${params.toString()}`);
   };
 
   return (
-    <section className="relative bg-[#FAF9F6] pt-8 pb-12 md:pt-14 md:pb-18 border-b border-[#E2E8F0]">
+    <section className="relative bg-[#F7F6F1] pt-10 pb-16 md:pt-16 md:pb-20 border-b border-[#E5E7EB]">
       <div className="container-app">
-        {/* Compact Editorial Action Header */}
-        <div className="max-w-3xl space-y-2 mb-6">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#059669] bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-md">
-            <BadgeCheck className="h-3.5 w-3.5 text-[#059669]" />
-            <span>Direct Owner Connect • Zero Brokerage Guaranteed</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0F172A] tracking-[-0.03em] leading-[1.14]">
-            Find your perfect stay <br className="hidden sm:inline" />
-            <span className="relative inline-block text-[#0F172A]">
-              anywhere in India.
-              <span className="absolute bottom-1 left-0 w-full h-[4px] bg-[#EA580C] rounded-full opacity-80" />
-            </span>
-          </h1>
-
-          <p className="text-sm text-[#475569] max-w-xl leading-relaxed">
-            Search verified PGs, hostels, flats, and roommates without brokerage or hidden bills.
-          </p>
-        </div>
-
-        {/* Functional Tabbed Search Command Bar */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-sm hover:border-slate-300 transition-all overflow-hidden max-w-5xl">
-          {/* 3 Core Selection Tabs */}
-          <div className="flex border-b border-[#E2E8F0] bg-slate-50/80 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("pg");
-                setGenderFilter("any");
-              }}
-              className={`flex-1 sm:flex-initial px-6 py-3.5 border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "pg"
-                  ? "border-[#EA580C] text-[#EA580C] bg-white font-extrabold shadow-2xs"
-                  : "border-transparent text-[#64748B] hover:text-[#0F172A]"
-              }`}
-            >
-              <Building className="h-4 w-4" />
-              <span>Stays (PG / Hostels)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("flats");
-                setBhkFilter("all");
-              }}
-              className={`flex-1 sm:flex-initial px-6 py-3.5 border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "flats"
-                  ? "border-[#EA580C] text-[#EA580C] bg-white font-extrabold shadow-2xs"
-                  : "border-transparent text-[#64748B] hover:text-[#0F172A]"
-              }`}
-            >
-              <Home className="h-4 w-4" />
-              <span>Full Flats</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("roommates");
-                setGenderFilter("any");
-              }}
-              className={`flex-1 sm:flex-initial px-6 py-3.5 border-b-2 transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "roommates"
-                  ? "border-[#EA580C] text-[#EA580C] bg-white font-extrabold shadow-2xs"
-                  : "border-transparent text-[#64748B] hover:text-[#0F172A]"
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              <span>Find Roommates</span>
-              <span className="hidden sm:inline text-[9px] bg-orange-100 text-[#EA580C] font-black px-1.5 py-0.5 rounded-full">
-                ACTIVE
-              </span>
-            </button>
-          </div>
-
-          {/* Segmented Command Bar Inputs with Clean Dividers */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-0 items-center"
-          >
-            {/* Segment A: City Selector + Locality Dropdown / Autocomplete (5 Cols) */}
-            <div className="md:col-span-5 md:pr-3 md:border-r border-[#E2E8F0] space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-bold text-[#64748B]">
-                <span className="uppercase tracking-wider">Location</span>
-                <select
-                  value={selectedCity}
-                  onChange={(e) => {
-                    setSelectedCity(e.target.value);
-                    setLocalityQuery("");
-                  }}
-                  className="bg-transparent text-[#0F172A] font-extrabold focus:outline-none cursor-pointer"
-                >
-                  <option value="Bangalore">Bangalore</option>
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Delhi">Delhi NCR</option>
-                  <option value="Pune">Pune</option>
-                  <option value="Hyderabad">Hyderabad</option>
-                  <option value="Chennai">Chennai</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
-                <MapPin className="h-4 w-4 text-[#EA580C] shrink-0" />
-                <input
-                  type="text"
-                  list="city-localities"
-                  value={localityQuery}
-                  onChange={(e) => setLocalityQuery(e.target.value)}
-                  placeholder={`Locality, college, or tech park in ${selectedCity}...`}
-                  className="w-full bg-transparent text-xs font-semibold text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none"
-                />
-                <datalist id="city-localities">
-                  {(cityLocalities[selectedCity] || []).map((loc) => (
-                    <option key={loc} value={loc} />
-                  ))}
-                </datalist>
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Left Column: Headlines + CTAs + Search Bar */}
+          <div className="lg:col-span-7 space-y-6">
+            {/* Student Trust Badge */}
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-extrabold text-[#164E3B]">
+              <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
+              <span>Student-First Housing Platform • 100% Zero Brokerage</span>
             </div>
 
-            {/* Segment B: Dynamic Accommodation / Gender Filter (3 Cols) */}
-            <div className="md:col-span-3 md:px-3 md:border-r border-[#E2E8F0] space-y-1.5">
-              <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider block">
-                {activeTab === "flats" ? "Flat Configuration" : "Gender / Occupant"}
-              </span>
-
-              <div className="flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
-                {activeTab === "flats" ? (
-                  <select
-                    value={bhkFilter}
-                    onChange={(e) => setBhkFilter(e.target.value)}
-                    className="w-full bg-transparent text-xs font-bold text-[#0F172A] focus:outline-none cursor-pointer"
-                  >
-                    <option value="all">Any BHK Size</option>
-                    <option value="1bhk">1 BHK / 1 RK</option>
-                    <option value="2bhk">2 BHK</option>
-                    <option value="3bhk">3 BHK / Penthouse</option>
-                    <option value="studio">Studio Apartment</option>
-                  </select>
-                ) : (
-                  <select
-                    value={genderFilter}
-                    onChange={(e) => setGenderFilter(e.target.value)}
-                    className="w-full bg-transparent text-xs font-bold text-[#0F172A] focus:outline-none cursor-pointer"
-                  >
-                    <option value="any">Any Occupant (Co-ed)</option>
-                    <option value="male">Boys Only</option>
-                    <option value="female">Girls Only</option>
-                  </select>
-                )}
-              </div>
+            {/* Exact Required Headline & Subheadline */}
+            <div className="space-y-3">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-[#202520] tracking-tight leading-[1.12]">
+                Find a place that <br className="hidden sm:inline" />
+                <span className="text-[#164E3B] underline decoration-[#F4A261] decoration-wavy decoration-2">
+                  feels like home.
+                </span>
+              </h1>
+              <p className="text-base sm:text-lg text-[#6B7280] max-w-xl font-normal leading-relaxed">
+                Discover verified PGs, hostels and affordable stays near your college or workplace.
+              </p>
             </div>
 
-            {/* Segment C: Budget Range (2.5 Cols) */}
-            <div className="md:col-span-2 md:px-3 space-y-1.5">
-              <span className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider block">
-                Monthly Budget
-              </span>
-
-              <div className="flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
-                <select
-                  value={budgetRange}
-                  onChange={(e) => setBudgetRange(e.target.value)}
-                  className="w-full bg-transparent text-xs font-bold text-[#0F172A] focus:outline-none cursor-pointer tabular-nums font-mono-numbers"
-                >
-                  <option value="all">Any Budget</option>
-                  <option value="under_8k">Under ₹8,000</option>
-                  <option value="8k_15k">₹8,000 – ₹15,000</option>
-                  <option value="15k_25k">₹15,000 – ₹25,000</option>
-                  <option value="25k_plus">₹25,000+</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Segment D: Prominent Action Button (1.5-2 Cols) */}
-            <div className="md:col-span-2 md:pl-2 pt-1 md:pt-0">
+            {/* Primary Action Buttons (CTAs: Find a Stay & Explore Roommates) */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button
-                type="submit"
-                className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-xs h-11 md:h-12 rounded-xl shadow-2xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                asChild
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-sm h-11 px-6 rounded-xl shadow-md"
               >
-                <Search className="h-4 w-4" />
-                <span>Search</span>
+                <Link href="/properties">
+                  <span>Find a Stay</span>
+                  <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="border-[#E5E7EB] bg-white text-[#202520] hover:bg-[#FAF9F6] font-bold text-sm h-11 px-6 rounded-xl shadow-xs"
+              >
+                <Link href="/roommates">
+                  <Users className="mr-1.5 h-4 w-4 text-[#164E3B]" />
+                  <span>Explore Roommates</span>
+                </Link>
               </Button>
             </div>
-          </form>
 
-          {/* Clickable Trending Filter Pills */}
-          <div className="px-4 pb-3.5 sm:px-5 sm:pb-4 pt-1 border-t border-[#F1F5F9] bg-[#FAF9F6] flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-[11px] font-bold text-[#64748B] mr-1 flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-[#EA580C]" />
-              Trending in {selectedCity}:
-            </span>
-            {(trendingPills[selectedCity] || trendingPills["Bangalore"]).map((pill) => (
-              <button
-                key={pill.label}
-                type="button"
-                onClick={() => handlePillClick(pill)}
-                className="text-[11px] font-semibold text-[#334155] hover:text-[#EA580C] hover:border-orange-300 bg-white hover:bg-orange-50/50 border border-[#E2E8F0] px-2.5 py-1 rounded-lg transition-all cursor-pointer shadow-2xs"
+            {/* Integrated Functional Search Command Bar */}
+            <form
+              onSubmit={handleSearchSubmit}
+              className="mt-6 rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-[0_4px_24px_-4px_rgba(22,78,59,0.08)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl"
+            >
+              {/* City selector */}
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] sm:w-40 shrink-0">
+                <MapPin className="h-4 w-4 text-[#164E3B] shrink-0" />
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none cursor-pointer"
+                >
+                  <option value="all">All India</option>
+                  <option value="bhopal">Bhopal</option>
+                  <option value="bangalore">Bangalore</option>
+                  <option value="mumbai">Mumbai</option>
+                  <option value="delhi">Delhi NCR</option>
+                  <option value="pune">Pune</option>
+                  <option value="hyderabad">Hyderabad</option>
+                  <option value="chennai">Chennai</option>
+                </select>
+              </div>
+
+              {/* Locality / College input */}
+              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB]">
+                <input
+                  type="text"
+                  placeholder="Locality, university, or landmark..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none placeholder:text-[#6B7280] placeholder:font-normal"
+                />
+              </div>
+
+              {/* Type */}
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] sm:w-36 shrink-0">
+                <Home className="h-4 w-4 text-[#164E3B] shrink-0" />
+                <select
+                  value={stayType}
+                  onChange={(e) => setStayType(e.target.value)}
+                  className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none cursor-pointer"
+                >
+                  <option value="all">Any Type</option>
+                  <option value="pg">PG</option>
+                  <option value="hostel">Hostel</option>
+                  <option value="flat">Flat</option>
+                </select>
+              </div>
+
+              {/* Search button */}
+              <Button
+                type="submit"
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-10 px-5 rounded-xl shrink-0"
               >
-                {pill.label}
-              </button>
-            ))}
-          </div>
-        </div>
+                <Search className="mr-1.5 h-3.5 w-3.5" />
+                <span>Search</span>
+              </Button>
+            </form>
 
-        {/* 3 Core Trust Signals Below Search */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-5xl text-xs text-[#475569]">
-          <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-[#E2E8F0] shadow-2xs">
-            <div className="h-8 w-8 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center font-bold text-[#059669] shrink-0 font-mono-numbers">
-              ₹0
-            </div>
-            <div>
-              <strong className="text-[#0F172A] block font-bold">Zero Mandatory Brokerage</strong>
-              <span className="text-[11px]">Connect directly with owners without middlemen.</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-[#E2E8F0] shadow-2xs">
-            <div className="h-8 w-8 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#059669] shrink-0">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <div>
-              <strong className="text-[#0F172A] block font-bold">4-Tier Verified Listings</strong>
-              <span className="text-[11px]">Electricity bills, tax proofs &amp; ground checks.</span>
+            {/* Meaningful Trust Indicators (Section 6) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
+                <span className="font-bold text-[#202520]">Verified Stays</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
+                <span className="font-bold text-[#202520]">Direct Owners</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
+                <span className="font-bold text-[#202520]">Zero Brokerage</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
+                <span className="font-bold text-[#202520]">Student Friendly</span>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-[#E2E8F0] shadow-2xs">
-            <div className="h-8 w-8 rounded-lg bg-orange-50 border border-orange-200/80 flex items-center justify-center font-bold text-[#EA580C] shrink-0">
-              100%
+          {/* Right Column: Ground-Level Student Accommodations Visual with Subtle 3D Elements */}
+          <div className="lg:col-span-5 relative">
+            {/* Main Realistic Student Living Photo Card */}
+            <div className="relative rounded-3xl overflow-hidden border-2 border-white shadow-xl aspect-[4/3] bg-slate-100">
+              <Image
+                src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80"
+                alt="Realistic Indian student bedroom with study desk and warm lighting"
+                fill
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="object-cover"
+                priority
+              />
+
+              {/* Soft overlay gradient */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#103C2E]/80 via-transparent to-transparent pointer-events-none" />
+
+              {/* Bottom Caption Badge on Photo */}
+              <div className="absolute bottom-4 left-4 right-4 text-white">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#164E3B] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider mb-1">
+                  Real Student PG
+                </span>
+                <p className="text-xs font-semibold leading-snug text-emerald-50">
+                  Clean rooms, study tables, high-speed Wi-Fi &amp; hygienic mess food.
+                </p>
+              </div>
             </div>
-            <div>
-              <strong className="text-[#0F172A] block font-bold">True Cost Transparency</strong>
-              <span className="text-[11px]">All mandatory electricity and food bills disclosed.</span>
+
+            {/* Subtle 3D Floating Pill 1: Clay House */}
+            <div className="absolute -top-4 -left-4 bg-white rounded-2xl p-2.5 shadow-xl border border-[#E5E7EB] flex items-center gap-2.5 animate-in fade-in duration-300">
+              <ClayHouse3D size={36} />
+              <div>
+                <p className="text-xs font-extrabold text-[#202520]">Verified PG</p>
+                <p className="text-[10px] font-bold text-[#164E3B]">100% Zero Brokerage</p>
+              </div>
+            </div>
+
+            {/* Subtle 3D Floating Pill 2: Clay Backpack */}
+            <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl p-2.5 shadow-xl border border-[#E5E7EB] flex items-center gap-2.5 animate-in fade-in duration-300">
+              <ClayBackpack3D size={36} />
+              <div>
+                <p className="text-xs font-extrabold text-[#202520]">Near College</p>
+                <p className="text-[10px] text-[#6B7280]">Walking distance</p>
+              </div>
             </div>
           </div>
         </div>

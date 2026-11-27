@@ -70,21 +70,21 @@ export default function SafetyPage() {
   ];
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen py-10 md:py-16 border-b border-[#E2E8F0]">
+    <div className="bg-[#F7F6F1] min-h-screen py-10 md:py-16 border-b border-[#E5E7EB]">
       <div className="container-app space-y-12">
         {/* Page Hero */}
         <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#059669] bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-md">
-            <ShieldCheck className="h-4 w-4 text-[#059669]" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 rounded-full">
+            <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
             <span>StayConnect Trust &amp; Safety Standard</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0F172A] tracking-[-0.03em] leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#202520] tracking-tight leading-tight">
             How we protect renters, students, <br />
             and homeowners across India.
           </h1>
 
-          <p className="text-base text-[#475569] leading-relaxed">
+          <p className="text-base text-[#6B7280] leading-relaxed">
             Finding a home or roommate should feel reassuring, not stressful. StayConnect replaces unregulated broker networks with a transparent 4-tier verification pipeline, rigorous document reviews, and mutual contact unmasking.
           </p>
         </div>
@@ -92,10 +92,10 @@ export default function SafetyPage() {
         {/* 4-Tier Verification Grid */}
         <div className="space-y-6">
           <div>
-            <h2 className="text-2xl font-extrabold text-[#0F172A] tracking-[-0.03em]">
+            <h2 className="text-2xl font-extrabold text-[#202520] tracking-tight">
               The 4-Tier Verification Standard
             </h2>
-            <p className="text-sm text-[#64748B] mt-1">
+            <p className="text-sm text-[#6B7280] mt-1">
               Every property badge displays the exact verification level completed by our compliance team.
             </p>
           </div>
@@ -106,26 +106,26 @@ export default function SafetyPage() {
               return (
                 <div
                   key={tier.level}
-                  className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between"
+                  className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xs hover:border-[#164E3B]/40 hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#EA580C] bg-orange-50 border border-orange-200/60 px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-md">
                         {tier.level}
                       </span>
-                      <Icon className="h-5 w-5 text-[#059669]" />
+                      <Icon className="h-5 w-5 text-[#164E3B]" />
                     </div>
 
-                    <h3 className="font-extrabold text-base text-[#0F172A] tracking-[-0.02em]">
+                    <h3 className="font-extrabold text-base text-[#202520] tracking-tight">
                       {tier.title}
                     </h3>
 
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#6B7280] leading-relaxed">
                       {tier.desc}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#F1F5F9] text-[11px] font-medium text-[#64748B]">
+                  <div className="mt-4 pt-3 border-t border-[#E5E7EB] text-[11px] font-medium text-[#6B7280]">
                     ✦ {tier.details}
                   </div>
                 </div>
@@ -135,10 +135,10 @@ export default function SafetyPage() {
         </div>
 
         {/* DPDP Act 2023 & Contact Privacy */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-2xs space-y-4">
           <div className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-[#059669]" />
-            <h2 className="text-xl font-extrabold text-[#0F172A] tracking-[-0.03em]">
+            <Lock className="h-5 w-5 text-[#164E3B]" />
+            <h2 className="text-xl font-extrabold text-[#202520] tracking-[-0.03em]">
               Double-Blind Privacy &amp; Contact Protection
             </h2>
           </div>
@@ -148,32 +148,32 @@ export default function SafetyPage() {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-            <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-              <strong className="block text-[#0F172A] font-bold">Zero Cold Calls</strong>
-              <span className="text-[#64748B]">Your number is never shared with third-party real estate brokers.</span>
+            <div className="p-3 bg-[#F7F6F1] rounded-xl border border-[#E5E7EB]">
+              <strong className="block text-[#202520] font-bold">Zero Cold Calls</strong>
+              <span className="text-[#6B7280]">Your number is never shared with third-party real estate brokers.</span>
             </div>
-            <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-              <strong className="block text-[#0F172A] font-bold">Encrypted Storage</strong>
-              <span className="text-[#64748B]">All submitted Aadhaar/PAN and electricity bills are encrypted using AES-256.</span>
+            <div className="p-3 bg-[#F7F6F1] rounded-xl border border-[#E5E7EB]">
+              <strong className="block text-[#202520] font-bold">Encrypted Storage</strong>
+              <span className="text-[#6B7280]">All submitted Aadhaar/PAN and electricity bills are encrypted using AES-256.</span>
             </div>
-            <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-              <strong className="block text-[#0F172A] font-bold">Instant Moderation</strong>
-              <span className="text-[#64748B]">Reported listings and accounts undergo immediate review within 2 hours.</span>
+            <div className="p-3 bg-[#F7F6F1] rounded-xl border border-[#E5E7EB]">
+              <strong className="block text-[#202520] font-bold">Instant Moderation</strong>
+              <span className="text-[#6B7280]">Reported listings and accounts undergo immediate review within 2 hours.</span>
             </div>
           </div>
         </div>
 
         {/* Tenant Safe Practices Checklist */}
         <div className="space-y-4">
-          <h2 className="text-2xl font-extrabold text-[#0F172A] tracking-[-0.03em]">
+          <h2 className="text-2xl font-extrabold text-[#202520] tracking-[-0.03em]">
             Essential Safety Tips for Students &amp; Tenants
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {safetyTips.map((tip) => (
-              <div key={tip.title} className="p-4 rounded-xl border border-[#E2E8F0] bg-white shadow-2xs space-y-1.5">
-                <div className="flex items-center gap-2 font-bold text-sm text-[#0F172A]">
-                  <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
+              <div key={tip.title} className="p-4 rounded-xl border border-[#E5E7EB] bg-white shadow-2xs space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-sm text-[#202520]">
+                  <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
                   <span>{tip.title}</span>
                 </div>
                 <p className="text-xs text-[#475569] leading-relaxed pl-6">
@@ -185,12 +185,12 @@ export default function SafetyPage() {
         </div>
 
         {/* CTA Banner */}
-        <div className="rounded-2xl bg-[#0F172A] p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+        <div className="rounded-2xl bg-[#103C2E] p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
           <div>
             <h3 className="text-lg font-bold tracking-tight">Encountered an issue or suspicious listing?</h3>
-            <p className="text-xs text-slate-300 mt-0.5">Our 24/7 Trust &amp; Safety grievance team investigates all incidents promptly.</p>
+            <p className="text-xs text-emerald-100/80 mt-0.5">Our 24/7 Trust &amp; Safety grievance team investigates all incidents promptly.</p>
           </div>
-          <Button asChild className="bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs shrink-0 shadow-2xs">
+          <Button asChild className="bg-[#F4A261] hover:bg-[#E78C45] text-[#202520] font-bold text-xs shrink-0 shadow-2xs">
             <Link href="mailto:safety@stayconnect.in">
               Contact Grievance Officer
               <ArrowRight className="ml-1.5 h-3.5 w-3.5" />

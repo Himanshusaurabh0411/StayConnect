@@ -3,173 +3,209 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Plus, Calculator, ShieldCheck } from "lucide-react";
+import { Menu, X, Heart, Bell, Home, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CostCalculatorModal } from "@/components/property/cost-calculator-modal";
 import { cn } from "@/lib/utils";
 
 export function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  const [calculatorModalOpen, setCalculatorModalOpen] = React.useState(false);
+  const [savedCount, setSavedCount] = React.useState(0);
+
+  // Read saved wishlist count from localStorage
+  React.useEffect(() => {
+    const updateCount = () => {
+      try {
+        let count = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("stayconnect_fav_") && localStorage.getItem(key) === "true") {
+            count++;
+          }
+        }
+        setSavedCount(count);
+      } catch {}
+    };
+
+    updateCount();
+    window.addEventListener("storage", updateCount);
+    const interval = setInterval(updateCount, 1500);
+    return () => {
+      window.removeEventListener("storage", updateCount);
+      clearInterval(interval);
+    };
+  }, []);
 
   const navLinks = [
     { label: "Find Stays", href: "/properties" },
-    { label: "Find Roommates", href: "/roommates", tag: "Popular" },
-    { label: "Trust & Safety", href: "/safety" },
+    { label: "Roommates", href: "/roommates" },
+    { label: "List Property", href: "/owner" },
   ];
 
   return (
-    <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
-        <div className="container-app flex h-16 items-center justify-between">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F172A] text-white font-extrabold text-sm tracking-tighter shadow-2xs">
-              <span className="text-[#EA580C] font-black">S</span>C
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-[-0.03em] text-[#0F172A] leading-none">
-                Stay<span className="text-[#EA580C]">Connect</span>
+    <header className="sticky top-0 z-40 w-full border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
+      <div className="container-app flex h-16 items-center justify-between">
+        {/* Brand Logo with Forest Green House Icon */}
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#164E3B] text-white shadow-xs group-hover:bg-[#103C2E] transition-colors">
+            <Home className="h-5 w-5 text-white" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xl font-extrabold tracking-[-0.025em] text-[#202520] leading-none">
+              Stay<span className="text-[#164E3B]">Connect</span>
+            </span>
+            <span className="text-[10px] font-semibold text-[#6B7280] tracking-wider uppercase mt-0.5">
+              Verified Stays • India
+            </span>
+          </div>
+        </Link>
+
+        {/* Center Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          {navLinks.map((link) => {
+            const isActive =
+              link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all relative flex items-center gap-1.5",
+                  isActive
+                    ? "text-[#164E3B] bg-[#E7F0E8] font-bold"
+                    : "text-[#6B7280] hover:text-[#202520] hover:bg-[#F7F6F1]"
+                )}
+              >
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Action Controls: Heart, Bell, Sign In */}
+        <div className="hidden sm:flex items-center gap-2.5">
+          {/* Wishlist Link with dynamic counter */}
+          <Link
+            href="/saved"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] hover:bg-[#F7F6F1] hover:text-[#164E3B] transition-colors"
+            aria-label="Saved properties"
+          >
+            <Heart className={cn("h-4 w-4", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
+            {savedCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white shadow-2xs">
+                {savedCount}
               </span>
-              <span className="text-[10px] font-semibold text-[#64748B] tracking-wider uppercase mt-0.5">
-                Zero Brokerage India
-              </span>
-            </div>
+            )}
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          {/* Notifications button */}
+          <button
+            type="button"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] hover:bg-[#F7F6F1] hover:text-[#164E3B] transition-colors cursor-pointer"
+            aria-label="Notifications"
+          >
+            <Bell className="h-4 w-4 text-[#202520]" />
+          </button>
+
+          {/* Sign In Pill Button */}
+          <Button
+            size="sm"
+            asChild
+            className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-xs transition-colors"
+          >
+            <Link href="/auth/login">Sign In</Link>
+          </Button>
+        </div>
+
+        {/* Mobile Menu Toggle Button */}
+        <div className="flex items-center gap-2 sm:hidden">
+          <Link
+            href="/saved"
+            className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#202520]"
+            aria-label="Saved properties"
+          >
+            <Heart className={cn("h-3.5 w-3.5", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
+            {savedCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#164E3B] text-[8px] font-bold text-white">
+                {savedCount}
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-lg text-[#202520] hover:bg-[#F7F6F1]"
+            aria-label="Toggle mobile menu"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer Navigation */}
+      {mobileMenuOpen && (
+        <div className="sm:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-3 animate-in slide-in-from-top-2">
+          <nav className="flex flex-col space-y-1">
             {navLinks.map((link) => {
-              const isActive = pathname.startsWith(link.href);
+              const isActive =
+                link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors relative flex items-center gap-1.5",
-                    isActive
-                      ? "text-[#0F172A] bg-slate-100/70"
-                      : "text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50"
+                    "px-3 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center justify-between",
+                    isActive ? "text-[#164E3B] bg-[#E7F0E8] font-bold" : "text-[#6B7280] hover:text-[#202520]"
                   )}
                 >
                   <span>{link.label}</span>
-                  {link.tag && (
-                    <span className="text-[10px] font-bold text-[#EA580C] bg-orange-50 border border-orange-200/60 px-1.5 py-0.5 rounded">
-                      {link.tag}
-                    </span>
-                  )}
                 </Link>
               );
             })}
-
-            {/* Interactive True Cost Calculator Modal Button */}
-            <button
-              type="button"
-              onClick={() => setCalculatorModalOpen(true)}
-              className="px-3 py-1.5 rounded-lg text-sm font-semibold text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+            <Link
+              href="/saved"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#202520] flex items-center justify-between"
             >
-              <Calculator className="h-4 w-4 text-[#EA580C]" />
-              <span>True Cost Calculator</span>
-            </button>
+              <span>Saved Stays</span>
+              {savedCount > 0 && (
+                <span className="text-xs font-bold text-white bg-[#164E3B] px-2 py-0.5 rounded-full">
+                  {savedCount}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/safety"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#202520]"
+            >
+              Trust &amp; Safety
+            </Link>
           </nav>
 
-          {/* Action Controls */}
-          <div className="hidden sm:flex items-center gap-2.5">
-            <Button variant="ghost" size="sm" asChild className="text-xs font-bold text-[#0F172A] hover:bg-slate-100">
-              <Link href="/auth/login">Login</Link>
-            </Button>
-
-            {/* Post Property with FREE pill badge */}
+          <div className="pt-2 border-t border-[#E5E7EB] flex flex-col gap-2">
             <Button
-              size="sm"
               asChild
-              className="bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-2xs transition-colors"
+              className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 rounded-xl justify-center"
             >
-              <Link href="/owner" className="flex items-center">
-                <Plus className="mr-1 h-3.5 w-3.5 stroke-[2.5]" />
-                <span>Post Property</span>
-                <span className="ml-1.5 text-[9px] font-black bg-white text-[#EA580C] px-1.5 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
-                  FREE
-                </span>
+              <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
+                Sign In
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              className="w-full border-[#E5E7EB] text-[#202520] font-bold text-xs h-9 rounded-xl justify-center"
+            >
+              <Link href="/owner" onClick={() => setMobileMenuOpen(false)}>
+                <Plus className="mr-1 h-3.5 w-3.5 text-[#164E3B]" />
+                Post Property (Free)
               </Link>
             </Button>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#0F172A] hover:bg-slate-50"
-            aria-label="Toggle Navigation"
-          >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
         </div>
-
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-b border-[#E2E8F0] bg-white px-5 pt-3 pb-6 space-y-4">
-            <div className="space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between py-2 text-sm font-semibold text-[#0F172A]"
-                >
-                  <span>{link.label}</span>
-                  {link.tag && (
-                    <span className="text-[10px] font-bold text-[#EA580C] bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded">
-                      {link.tag}
-                    </span>
-                  )}
-                </Link>
-              ))}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setCalculatorModalOpen(true);
-                }}
-                className="w-full flex items-center justify-between py-2 text-sm font-semibold text-[#0F172A] text-left"
-              >
-                <span className="flex items-center gap-2">
-                  <Calculator className="h-4 w-4 text-[#EA580C]" />
-                  True Cost Calculator
-                </span>
-                <span className="text-[10px] font-bold text-[#059669] bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
-                  Instant
-                </span>
-              </button>
-            </div>
-
-            <div className="pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
-              <Button variant="outline" asChild className="w-full text-xs font-semibold justify-center border-[#E2E8F0]">
-                <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
-                  Login to Account
-                </Link>
-              </Button>
-              <Button asChild className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs justify-center shadow-2xs">
-                <Link href="/owner" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-center">
-                  <Plus className="mr-1 h-3.5 w-3.5 stroke-[2.5]" />
-                  <span>Post Property</span>
-                  <span className="ml-1.5 text-[9px] font-black bg-white text-[#EA580C] px-1.5 py-0.5 rounded-full uppercase tracking-wider">
-                    FREE
-                  </span>
-                </Link>
-              </Button>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Global True Cost Calculator Interactive Modal */}
-      <CostCalculatorModal
-        isOpen={calculatorModalOpen}
-        onClose={() => setCalculatorModalOpen(false)}
-      />
-    </>
+      )}
+    </header>
   );
 }

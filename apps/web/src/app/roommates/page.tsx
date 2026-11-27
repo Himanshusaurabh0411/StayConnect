@@ -64,34 +64,34 @@ function RoommateFinderContent() {
   });
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen py-8 border-b border-[#E2E8F0]">
+    <div className="bg-[#F7F6F1] min-h-screen py-8 border-b border-[#E5E7EB]">
       <div className="container-app space-y-8">
-        {/* Header Hero Banner (Solid Deep Slate with purposeful terracotta accent) */}
-        <div className="rounded-2xl bg-[#0F172A] p-6 sm:p-10 text-white shadow-sm space-y-4">
-          <div className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1 text-xs font-bold text-[#EA580C]">
+        {/* Header Hero Banner (Deep Forest Green) */}
+        <div className="rounded-2xl bg-[#103C2E] p-6 sm:p-10 text-white shadow-sm space-y-4">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#F4A261]">
             <HeartHandshake className="h-4 w-4" />
-            <span>StayConnect Roommate Engine</span>
+            <span>StayConnect Roommate Discovery</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
             Find your people. <br />
-            <span className="text-[#EA580C]">Share your space.</span>
+            <span className="text-[#F4A261]">Share your space.</span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-emerald-100/90 max-w-2xl leading-relaxed">
             Discover verified students and professionals to share an apartment, split rent costs,
             and build a peaceful home with like-minded individuals.
           </p>
 
           {/* Privacy & Safety Note + Dashboard Shortcut */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-slate-300">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-emerald-200/80">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#059669] shrink-0" />
+              <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
               <span>
-                Phone numbers remain hidden until mutual connection is accepted. Always meet in a public cafe for initial introductions.
+                Phone numbers remain hidden until mutual connection is accepted.
               </span>
             </div>
-            <Button size="sm" asChild className="bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs shrink-0 shadow-2xs">
+            <Button size="sm" asChild className="bg-[#164E3B] hover:bg-[#0D382A] text-white font-bold text-xs shrink-0 shadow-xs border border-emerald-600/30">
               <Link href="/roommates/dashboard">
                 <MessageCircle className="mr-1.5 h-3.5 w-3.5" />
                 My Requests &amp; Chats (1)
@@ -102,7 +102,7 @@ function RoommateFinderContent() {
 
         {/* 3 Core Selection Tabs */}
         <div className="space-y-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
             Select Your Intent
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -116,13 +116,13 @@ function RoommateFinderContent() {
                   onClick={() => setSelectedIntent(item.id)}
                   className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-[#0F172A] text-white border-[#0F172A] font-bold shadow-2xs"
-                      : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-slate-300"
+                      ? "bg-[#164E3B] text-white border-[#164E3B] font-bold shadow-xs"
+                      : "bg-white text-[#202520] border-[#E5E7EB] hover:border-slate-300"
                   }`}
                 >
                   <div
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                      isSelected ? "bg-white/10 text-white" : "bg-orange-50 text-[#EA580C]"
+                      isSelected ? "bg-white/10 text-white" : "bg-[#E7F0E8] text-[#164E3B]"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -164,26 +164,26 @@ function RoommateFinderContent() {
             const hasSent = requestSentIds.includes(rm.id);
 
             return (
-              <Card key={rm.id} className="rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs hover:border-slate-300 hover:shadow-md transition-all p-6 space-y-5">
+              <Card key={rm.id} className="rounded-2xl border border-[#E5E7EB] bg-white shadow-2xs hover:border-[#164E3B]/40 hover:shadow-md transition-all p-6 space-y-5">
                 {/* Profile Top Row */}
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5">
                     {/* Avatar Initials Placeholder */}
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0F172A] font-extrabold text-base border border-[#E2E8F0]">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E7F0E8] text-[#164E3B] font-extrabold text-base border border-[#C8DEC9]">
                       {rm.displayName.charAt(0)}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-extrabold text-base text-[#0F172A] tracking-[-0.02em]">
+                        <h3 className="font-extrabold text-base text-[#202520] tracking-tight">
                           {rm.displayName}
                         </h3>
-                        <span className="text-xs text-[#64748B] font-medium">({rm.age} yrs)</span>
+                        <span className="text-xs text-[#6B7280] font-medium">({rm.age} yrs)</span>
                       </div>
-                      <p className="text-xs text-[#475569] flex items-center gap-1.5 mt-0.5">
+                      <p className="text-xs text-[#6B7280] flex items-center gap-1.5 mt-0.5">
                         {rm.occupation === "professional" ? (
-                          <Briefcase className="h-3 w-3 text-[#EA580C]" />
+                          <Briefcase className="h-3 w-3 text-[#164E3B]" />
                         ) : (
-                          <GraduationCap className="h-3 w-3 text-[#EA580C]" />
+                          <GraduationCap className="h-3 w-3 text-[#164E3B]" />
                         )}
                         <span>{rm.occupationDetail}</span>
                         <span>•</span>
@@ -193,24 +193,24 @@ function RoommateFinderContent() {
                   </div>
 
                   <div className="flex flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-[#059669] border border-emerald-200/80">
-                      <ShieldCheck className="h-3 w-3 text-[#059669]" />
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#E7F0E8] px-2 py-0.5 text-[11px] font-bold text-[#164E3B] border border-[#C8DEC9]">
+                      <ShieldCheck className="h-3 w-3 text-[#164E3B]" />
                       ID Checked
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#EA580C] bg-orange-50 border border-orange-200/60 px-2 py-0.5 rounded-md tabular-nums font-mono-numbers">
-                      <Sparkles className="h-3 w-3 text-[#EA580C]" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-md tabular-nums font-mono">
+                      <Sparkles className="h-3 w-3 text-[#F4A261]" />
                       94% Match
                     </span>
                   </div>
                 </div>
 
                 {/* Intent Tag */}
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] bg-slate-100 px-2.5 py-1 rounded-md border border-[#E2E8F0]">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#164E3B] bg-[#E7F0E8] px-2.5 py-1 rounded-md border border-[#C8DEC9]">
                   <span className="capitalize">{rm.lookingFor.replace(/_/g, " ")}</span>
                 </div>
 
                 {/* Intro */}
-                <div className="bg-[#F8FAFC] p-3.5 rounded-xl border border-[#E2E8F0] text-xs text-[#475569] leading-relaxed italic">
+                <div className="bg-[#F7F6F1] p-3.5 rounded-xl border border-[#E5E7EB] text-xs text-[#6B7280] leading-relaxed italic">
                   &ldquo;{rm.introduction}&rdquo;
                 </div>
 

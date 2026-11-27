@@ -48,26 +48,26 @@ export function TrueCostWidget() {
   const inflationPercentage = Math.round(((brokerTotal - rent) / rent) * 100);
 
   return (
-    <section className="section bg-white border-b border-[#E2E8F0] py-16">
+    <section className="section bg-white border-b border-[#E5E7EB] py-16">
       <div className="container-app">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 border border-orange-200/80 px-3 py-1 text-xs font-bold text-[#EA580C]">
-            <Calculator className="h-3.5 w-3.5 text-[#EA580C]" />
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-bold text-[#164E3B]">
+            <Calculator className="h-3.5 w-3.5 text-[#164E3B]" />
             <span>TRUE COST TRANSPARENCY ENGINE</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-[-0.03em] leading-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#202520] tracking-tight leading-tight">
             Why a &ldquo;₹10,000 PG&rdquo; actually costs you <br />
             <span className="text-rose-600 line-through">₹14,000+</span> with brokers.
           </h2>
-          <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed">
             Brokers and unverified PG owners quote artificially low rent stickers, then add hidden electricity tariffs,
             mandatory maintenance surcharges, and a 1-month brokerage fee. Here is the unvarnished breakdown:
           </p>
         </div>
 
         {/* Interactive Rent Simulator Bar */}
-        <div className="max-w-2xl mx-auto mb-10 bg-[#FAF9F6] p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-2xs space-y-4">
+        <div className="max-w-2xl mx-auto mb-10 bg-[#F7F6F1] p-5 sm:p-6 rounded-2xl border border-[#E5E7EB] shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
               Select Quoted Sticker Rent:
