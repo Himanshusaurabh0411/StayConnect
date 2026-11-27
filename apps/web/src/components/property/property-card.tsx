@@ -23,6 +23,8 @@ import {
   ArrowRight,
   Sparkles,
   Flame,
+  Scale,
+  MessageCircle,
 } from "lucide-react";
 import { formatINR, PROPERTY_TYPE_LABELS, GENDER_LABELS } from "@/lib/utils";
 import type { PropertyCardData } from "@/data/types";
@@ -202,24 +204,63 @@ export function PropertyCard({
           )}
         </div>
 
-        {/* Top Right Wishlist Button with Heart Burst Animation */}
-        <button
-          type="button"
-          onClick={handleWishlistToggle}
-          className="absolute top-2.5 right-2.5 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-[#202520] shadow-xs hover:bg-white hover:text-[#F4A261] active:scale-90 transition-all cursor-pointer relative"
-          aria-label="Save to wishlist"
-        >
-          {isHeartBursting && (
-            <span className="absolute inset-0 rounded-full bg-[#F4A261]/30 animate-pulse-ring pointer-events-none" />
+        {/* Top Right Wishlist & Compare Buttons */}
+        <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+          {onCompareToggle && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onCompareToggle(property);
+              }}
+              className={`flex h-7 px-2.5 items-center gap-1 rounded-full text-[10px] font-extrabold shadow-xs backdrop-blur-md transition-all active:scale-90 cursor-pointer ${
+                isComparing
+                  ? "bg-[#164E3B] text-white ring-2 ring-white shadow-md"
+                  : "bg-white/90 text-[#202520] hover:bg-white hover:text-[#164E3B]"
+              }`}
+              aria-label={isComparing ? "Remove from comparison" : "Add to comparison"}
+            >
+              <Scale className="h-3.5 w-3.5" />
+              <span>{isComparing ? "Comparing" : "Compare"}</span>
+            </button>
           )}
-          <Heart
-            className={`h-3.5 w-3.5 transition-colors ${
-              isHeartBursting ? "animate-heart-burst" : ""
-            } ${
-              isSaved ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]"
-            }`}
-          />
-        </button>
+
+          <button
+            type="button"
+            onClick={handleWishlistToggle}
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-[#202520] shadow-xs hover:bg-white hover:text-[#F4A261] active:scale-90 transition-all cursor-pointer relative"
+            aria-label="Save to wishlist"
+          >
+            {isHeartBursting && (
+              <span className="absolute inset-0 rounded-full bg-[#F4A261]/30 animate-pulse-ring pointer-events-none" />
+            )}
+            <Heart
+              className={`h-3.5 w-3.5 transition-colors ${
+                isHeartBursting ? "animate-heart-burst" : ""
+              } ${
+                isSaved ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]"
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Bottom Left Photo Tag: Accommodation Type + Sharing */}
+        <div className="absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-md bg-black/60 backdrop-blur-md px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+            <span>
+              {property.type === "pg"
+                ? "🏠 PG"
+                : property.type === "hostel"
+                ? "🛏️ Hostel"
+                : property.type === "flat"
+                ? "🏢 Flat"
+                : "✨ Co-living"}
+            </span>
+            <span className="text-white/60">•</span>
+            <span className="capitalize">{sharingText}</span>
+          </span>
+        </div>
 
         {/* Carousel Next / Prev Controls (Visible on hover if multi-photo) */}
         {photos.length > 1 && (
@@ -293,7 +334,7 @@ export function PropertyCard({
           </div>
         </div>
 
-        {/* Row 4: Pricing & Deposit + CTA Button */}
+        {/* Row 4: Pricing & Deposit + CTA Action Buttons */}
         <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
           {/* Price */}
           <div>
@@ -301,9 +342,9 @@ export function PropertyCard({
               <span className="text-base sm:text-lg font-black text-[#164E3B] tabular-nums font-mono tracking-tight">
                 {formatINR(showTrueCost ? trueAllInCost : property.monthlyRentMin)}
               </span>
-              <span className="text-xs text-[#6B7280] font-medium">/ month</span>
+              <span className="text-xs text-[#6B7280] font-medium">/ mo</span>
               {showTrueCost && (
-                <span className="text-[9px] font-bold text-[#164E3B] bg-[#E7F0E8] px-1 rounded ml-1">
+                <span className="text-[9px] font-extrabold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-1.5 py-0.5 rounded ml-1 animate-in fade-in">
                   All-In
                 </span>
               )}
@@ -313,19 +354,37 @@ export function PropertyCard({
             </p>
           </div>
 
-          {/* View Details Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              window.location.assign(`/properties/${property.slug}`);
-            }}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#164E3B] px-3 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-[#103C2E] active:scale-95 transition-all cursor-pointer relative z-10 shrink-0"
-          >
-            <span>View Details</span>
-            <ArrowRight className="h-3 w-3" />
-          </button>
+          {/* Action Buttons: Quick Connect + View Details */}
+          <div className="flex items-center gap-1.5 relative z-10 shrink-0">
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onOpenContact(property);
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-[#C8DEC9] bg-[#E7F0E8] hover:bg-[#D8EADB] text-[#164E3B] px-2.5 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-2xs"
+                title="Connect directly with verified owner (No Brokerage)"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">Connect</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.assign(`/properties/${property.slug}`);
+              }}
+              className="inline-flex items-center gap-1 rounded-xl bg-[#164E3B] px-3 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-[#103C2E] active:scale-95 transition-all cursor-pointer"
+            >
+              <span>View Details</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          </div>
         </div>
 
         {/* Row 5: Amenities Icons Row */}

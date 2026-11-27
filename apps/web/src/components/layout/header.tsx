@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Heart, Bell, Home, Plus, ShieldCheck, Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
+import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
 import { cn } from "@/lib/utils";
 
 export function Header() {
@@ -14,6 +15,7 @@ export function Header() {
   const [savedCount, setSavedCount] = React.useState(0);
   const [aadhaarModalOpen, setAadhaarModalOpen] = React.useState(false);
   const [isAadhaarVerified, setIsAadhaarVerified] = React.useState(false);
+  const [indiaPickerOpen, setIndiaPickerOpen] = React.useState(false);
 
   // Sync Aadhaar verification status from localStorage
   React.useEffect(() => {
@@ -100,6 +102,17 @@ export function Header() {
 
         {/* Right Action Controls: Heart, Bell, Sign In */}
         <div className="hidden sm:flex items-center gap-2.5">
+          {/* All India State & District Directory Quick Button */}
+          <button
+            type="button"
+            onClick={() => setIndiaPickerOpen(true)}
+            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] hover:bg-[#D8EADB] transition-all cursor-pointer shadow-2xs active:scale-95"
+            title="Explore All 28 States & 8 UTs Districts"
+          >
+            <span className="text-sm">🇮🇳</span>
+            <span>36 States &amp; UTs</span>
+          </button>
+
           {/* Wishlist Link with dynamic counter */}
           <Link
             href="/saved"
@@ -225,6 +238,18 @@ export function Header() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
+                setIndiaPickerOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#164E3B] bg-[#E7F0E8] flex items-center justify-between"
+            >
+              <span>🇮🇳 Browse All 36 States &amp; Districts</span>
+              <span className="text-xs bg-[#164E3B] text-white px-1.5 py-0.5 rounded font-mono">780+</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
                 setAadhaarModalOpen(true);
               }}
               className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#164E3B] bg-[#E7F0E8] flex items-center justify-between"
@@ -256,6 +281,12 @@ export function Header() {
           </div>
         </div>
       )}
+
+      {/* India 28 States & 8 UTs District Navigator Modal */}
+      <IndiaStateDistrictPicker
+        isOpen={indiaPickerOpen}
+        onClose={() => setIndiaPickerOpen(false)}
+      />
 
       {/* Aadhaar Verification Modal */}
       <AadhaarVerificationModal

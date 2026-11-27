@@ -21,6 +21,8 @@ import {
   Check,
   Map as MapIcon,
   HelpCircle,
+  Zap,
+  Scale,
 } from "lucide-react";
 import { PropertyCard } from "@/components/property/property-card";
 import { PropertyMapView } from "@/components/property/property-map-view";
@@ -33,6 +35,7 @@ import { ClayHouse3D, ClayPin3D } from "@/components/ui/clay-icons-3d";
 import { DEMO_PROPERTIES } from "@/data/demo-data";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/utils";
+import { triggerToast } from "@/components/ui/toast-provider";
 import type { PropertyCardData } from "@/data/types";
 
 function PropertiesSearchContent() {
@@ -69,6 +72,7 @@ function PropertiesSearchContent() {
   const [smartFiltersOpen, setSmartFiltersOpen] = React.useState(false);
   const [indiaPickerOpen, setIndiaPickerOpen] = React.useState(false);
   const [mobileMapView, setMobileMapView] = React.useState(false);
+  const [showTrueCost, setShowTrueCost] = React.useState(false);
 
   // Map & Comparison States
   const [hoveredPropertyId, setHoveredPropertyId] = React.useState<string | null>(null);
@@ -77,6 +81,23 @@ function PropertiesSearchContent() {
 
   // Owner Connect Modal State
   const [connectModalProperty, setConnectModalProperty] = React.useState<PropertyCardData | null>(null);
+
+  // Compare Toggle Handler
+  const handleCompareToggle = (property: PropertyCardData) => {
+    setCompareProperties((prev) => {
+      const exists = prev.some((p) => p.id === property.id);
+      if (exists) {
+        triggerToast(`Removed ${property.name} from comparison`, "info");
+        return prev.filter((p) => p.id !== property.id);
+      }
+      if (prev.length >= 3) {
+        triggerToast("You can compare up to 3 stays at once", "info");
+        return prev;
+      }
+      triggerToast(`Added ${property.name} to comparison`, "success");
+      return [...prev, property];
+    });
+  };
 
   // Filter Computation
   const filteredProperties = React.useMemo(() => {
@@ -464,16 +485,33 @@ function PropertiesSearchContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column (55% - 7 cols): Property Cards List */}
           <div className={`lg:col-span-7 space-y-4 ${mobileMapView ? "hidden lg:block" : "block"}`}>
-            {/* Results Sub-header: Count + Sort + Layout Toggle */}
-            <div className="flex items-center justify-between pb-1">
-              <p className="text-sm font-extrabold text-[#202520]">
-                <span className="font-mono text-base text-[#164E3B]">{filteredProperties.length}</span> stays found
-              </p>
+            {/* Results Sub-header: Count + True Cost Toggle + Sort + Layout Toggle */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+              <div className="flex items-center gap-3">
+                <p className="text-sm font-extrabold text-[#202520]">
+                  <span className="font-mono text-base text-[#164E3B]">{filteredProperties.length}</span> stays found
+                </p>
+
+                {/* True All-In Cost Toggle Button */}
+                <button
+                  type="button"
+                  onClick={() => setShowTrueCost(!showTrueCost)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border transition-all active:scale-95 cursor-pointer shadow-2xs ${
+                    showTrueCost
+                      ? "bg-[#164E3B] text-white border-[#164E3B]"
+                      : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
+                  }`}
+                  title="Include estimated food & electricity costs in monthly rent"
+                >
+                  <Zap className={`h-3 w-3 ${showTrueCost ? "text-[#F4A261] fill-[#F4A261]" : "text-[#164E3B]"}`} />
+                  <span>True Cost</span>
+                </button>
+              </div>
 
               <div className="flex items-center gap-3">
                 {/* Sort dropdown */}
                 <div className="flex items-center gap-1 text-xs font-semibold text-[#6B7280]">
-                  <span>Sort by:</span>
+                  <span>Sort:</span>
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
@@ -513,6 +551,68 @@ function PropertiesSearchContent() {
               </div>
             </div>
 
+            {/* Active Filter Chips with Smooth Dismissal */}
+            {(searchQuery || selectedCity !== "all" || selectedType !== "all" || verifiedOnly || foodIncluded || acAvailable || wifiAvailable || girlsOnly || boysOnly || maxBudget < 35000) && (
+              <div className="flex flex-wrap items-center gap-1.5 pb-2 pt-0.5">
+                <span className="text-[11px] font-bold text-[#6B7280]">Active:</span>
+                {searchQuery && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 text-[11px] font-bold text-[#164E3B]">
+                    <span>&ldquo;{searchQuery}&rdquo;</span>
+                    <button type="button" onClick={() => setSearchQuery("")} className="hover:text-black cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedCity !== "all" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 text-[11px] font-bold text-[#164E3B] capitalize">
+                    <span>City: {selectedCity}</span>
+                    <button type="button" onClick={() => setSelectedCity("all")} className="hover:text-black cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedType !== "all" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 text-[11px] font-bold text-[#164E3B] uppercase">
+                    <span>Type: {selectedType}</span>
+                    <button type="button" onClick={() => setSelectedType("all")} className="hover:text-black cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+                {verifiedOnly && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 text-[11px] font-bold text-[#164E3B]">
+                    <span>Verified Only</span>
+                    <button type="button" onClick={() => setVerifiedOnly(false)} className="hover:text-black cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+                {foodIncluded && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 text-[11px] font-bold text-[#164E3B]">
+                    <span>🍲 Food Included</span>
+                    <button type="button" onClick={() => setFoodIncluded(false)} className="hover:text-black cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+                {maxBudget < 35000 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-0.5 text-[11px] font-bold text-[#164E3B]">
+                    <span>Under ₹{(maxBudget / 1000).toFixed(0)}k</span>
+                    <button type="button" onClick={() => setMaxBudget(35000)} className="hover:text-black cursor-pointer">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-[11px] font-bold text-[#F4A261] hover:underline ml-1 cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
             {/* Listings Grid */}
             {filteredProperties.length > 0 ? (
               <div className={cardLayout === "horizontal" ? "space-y-4" : "grid grid-cols-1 sm:grid-cols-2 gap-4"}>
@@ -521,6 +621,9 @@ function PropertiesSearchContent() {
                     <PropertyCard
                       property={property}
                       layout={cardLayout}
+                      showTrueCost={showTrueCost}
+                      isComparing={compareProperties.some((p) => p.id === property.id)}
+                      onCompareToggle={handleCompareToggle}
                       onHover={(id) => setHoveredPropertyId(id)}
                       isHoveredOnMap={hoveredPropertyId === property.id}
                       onOpenContact={(p) => setConnectModalProperty(p)}
@@ -640,6 +743,13 @@ function PropertiesSearchContent() {
           setSelectedCity("all");
           setIndiaPickerOpen(false);
         }}
+      />
+
+      {/* Multi-Stay Comparison Sticky Dock & Comparison Modal */}
+      <CompareTray
+        selectedProperties={compareProperties}
+        onRemove={(id) => setCompareProperties((prev) => prev.filter((p) => p.id !== id))}
+        onClear={() => setCompareProperties([])}
       />
 
       {/* Owner Direct Connect Modal */}
