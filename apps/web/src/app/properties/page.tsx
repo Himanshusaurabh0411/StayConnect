@@ -402,6 +402,47 @@ function PropertiesSearchContent() {
               <span>All Filters</span>
             </button>
           </div>
+
+          {/* Indian Student Localities & Campus Proximity Strip */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide text-xs pt-2 border-t border-[#E5E7EB]/70">
+            <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider shrink-0 pr-1 flex items-center gap-1">
+              <MapPin className="h-3 w-3 text-[#164E3B]" />
+              <span>Student Hubs:</span>
+            </span>
+
+            {/* City Locality chips */}
+            {[
+              { label: "All Areas", query: "" },
+              { label: "📍 Kolar Road (Bhopal)", query: "Kolar" },
+              { label: "📍 Bawadia Kalan (Bhopal)", query: "Bawadia" },
+              { label: "📍 MP Nagar (Bhopal)", query: "MP Nagar" },
+              { label: "🎓 Near MANIT Bhopal", query: "MANIT" },
+              { label: "🎓 Near Barkatullah Univ", query: "Barkatullah" },
+              { label: "📍 Koramangala (BLR)", query: "Koramangala" },
+              { label: "📍 HSR Layout (BLR)", query: "HSR" },
+              { label: "📍 BTM Layout (BLR)", query: "BTM" },
+              { label: "🎓 Near Christ University", query: "Christ" },
+              { label: "📍 Kamla Nagar (Delhi)", query: "Kamla Nagar" },
+              { label: "🎓 Near DU North Campus", query: "North Campus" },
+              { label: "📍 Viman Nagar (Pune)", query: "Viman Nagar" },
+            ].map((hub) => {
+              const isActive = hub.query === "" ? searchQuery === "" : searchQuery.toLowerCase().includes(hub.query.toLowerCase());
+              return (
+                <button
+                  key={hub.label}
+                  type="button"
+                  onClick={() => setSearchQuery(hub.query)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all shrink-0 cursor-pointer border ${
+                    isActive
+                      ? "bg-[#164E3B] text-white border-[#164E3B] shadow-2xs font-bold"
+                      : "bg-[#F7F6F1] text-[#202520] border-[#E5E7EB] hover:bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <span>{hub.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

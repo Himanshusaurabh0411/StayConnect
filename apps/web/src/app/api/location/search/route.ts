@@ -1,93 +1,195 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-// Fallback Indian student cities & top localities for instant sub-millisecond response
-const POPULAR_INDIAN_LOCALITIES = [
-  { name: "Kolar Road, Bhopal", city: "Bhopal", state: "Madhya Pradesh", lat: 23.1815, lng: 77.4241 },
-  { name: "Bawadia Kalan, Bhopal", city: "Bhopal", state: "Madhya Pradesh", lat: 23.1952, lng: 77.4475 },
-  { name: "MP Nagar Zone 1, Bhopal", city: "Bhopal", state: "Madhya Pradesh", lat: 23.2332, lng: 77.4343 },
-  { name: "Koramangala, Bangalore", city: "Bangalore", state: "Karnataka", lat: 12.9352, lng: 77.6245 },
-  { name: "HSR Layout, Bangalore", city: "Bangalore", state: "Karnataka", lat: 12.9121, lng: 77.6446 },
-  { name: "Indiranagar, Bangalore", city: "Bangalore", state: "Karnataka", lat: 12.9784, lng: 77.6408 },
-  { name: "Electronic City, Bangalore", city: "Bangalore", state: "Karnataka", lat: 12.8452, lng: 77.6602 },
-  { name: "Powai, Mumbai", city: "Mumbai", state: "Maharashtra", lat: 19.1176, lng: 72.9060 },
-  { name: "Andheri West, Mumbai", city: "Mumbai", state: "Maharashtra", lat: 19.1363, lng: 72.8277 },
-  { name: "Hauz Khas, Delhi", city: "Delhi", state: "Delhi", lat: 28.5494, lng: 77.2001 },
-  { name: "North Campus / GTB Nagar, Delhi", city: "Delhi", state: "Delhi", lat: 28.6974, lng: 77.2064 },
-  { name: "Hinjewadi, Pune", city: "Pune", state: "Maharashtra", lat: 18.5913, lng: 73.7389 },
-  { name: "Viman Nagar, Pune", city: "Pune", state: "Maharashtra", lat: 18.5679, lng: 73.9143 },
-  { name: "Madhapur / HITEC City, Hyderabad", city: "Hyderabad", state: "Telangana", lat: 17.4483, lng: 78.3915 },
-  { name: "Gachibowli, Hyderabad", city: "Hyderabad", state: "Telangana", lat: 17.4401, lng: 78.3489 },
-  { name: "OMR Thoraipakkam, Chennai", city: "Chennai", state: "Tamil Nadu", lat: 12.9348, lng: 80.2312 },
+export interface LocationItem {
+  id: string;
+  name: string;
+  type: 'city' | 'locality' | 'college' | 'transit' | 'tech_park';
+  city: string;
+  state: string;
+  lat: number;
+  lng: number;
+  subtitle: string;
+  popularFor?: string;
+  metroConnected?: boolean;
+}
+
+// Indian student & young renter hubs with colleges, transit and major student localities
+export const POPULAR_INDIAN_LOCATIONS: LocationItem[] = [
+  // Bhopal
+  { id: 'bhopal-city', name: 'Bhopal', type: 'city', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2599, lng: 77.4126, subtitle: 'City of Lakes • MP Student Capital' },
+  { id: 'bhopal-manit', name: 'MANIT Bhopal (Maulana Azad NIT)', type: 'college', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2167, lng: 77.4069, subtitle: 'Link Road No. 3 • Top Engineering Campus', popularFor: 'Engineering, B.Tech' },
+  { id: 'bhopal-bu', name: 'Barkatullah University (BU)', type: 'college', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.1996, lng: 77.4485, subtitle: 'Hoshangabad Road • Main University Campus', popularFor: 'Arts, Science, Law' },
+  { id: 'bhopal-aiims', name: 'AIIMS Bhopal', type: 'college', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2064, lng: 77.4589, subtitle: 'Saket Nagar • Medical & Nursing Institute', popularFor: 'MBBS, Medical' },
+  { id: 'bhopal-iiit', name: 'IIIT Bhopal', type: 'college', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2167, lng: 77.4069, subtitle: 'MANIT Campus Transit', popularFor: 'IT & CS' },
+  { id: 'bhopal-kolar', name: 'Kolar Road', type: 'locality', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.1785, lng: 77.4184, subtitle: 'Lalita Nagar, Sarvadhar • Student Hub with low rents', popularFor: 'Budget PGs & Food Mess' },
+  { id: 'bhopal-bawadia', name: 'Bawadia Kalan', type: 'locality', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.1895, lng: 77.4412, subtitle: 'Near BU & AIIMS • Green Residential Colony', popularFor: 'Peaceful Student Flats' },
+  { id: 'bhopal-mpnagar', name: 'MP Nagar (Zone 1 & 2)', type: 'locality', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2332, lng: 77.4343, subtitle: 'Coaching Hub • UPSC, GATE & Banking Institutes', popularFor: 'Coaching & Library Stays' },
+  { id: 'bhopal-indrapuri', name: 'Indrapuri (BHEL)', type: 'locality', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2504, lng: 77.4722, subtitle: 'Near BHEL & LNCT • High Student Density', popularFor: 'Engineering Student PGs' },
+  { id: 'bhopal-habibganj', name: 'Rani Kamlapati (Habibganj) Railway Station', type: 'transit', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2128, lng: 77.4382, subtitle: 'World-Class Station • Direct Auto & Metro Concourse' },
+
+  // Bengaluru
+  { id: 'blr-city', name: 'Bengaluru', type: 'city', city: 'Bengaluru', state: 'Karnataka', lat: 12.9716, lng: 77.5946, subtitle: 'Silicon Valley of India • Tech & University Hub' },
+  { id: 'blr-christ', name: 'Christ University (Hosur Road Campus)', type: 'college', city: 'Bengaluru', state: 'Karnataka', lat: 12.9343, lng: 77.606, subtitle: 'Hosur Road • Near Dairy Circle', popularFor: 'Commerce, Arts, Law' },
+  { id: 'blr-pes', name: 'PES University (RR Campus)', type: 'college', city: 'Bengaluru', state: 'Karnataka', lat: 12.9352, lng: 77.5348, subtitle: 'Outer Ring Road, Banashankari 3rd Stage', popularFor: 'Computer Science, Engineering' },
+  { id: 'blr-iisc', name: 'Indian Institute of Science (IISc)', type: 'college', city: 'Bengaluru', state: 'Karnataka', lat: 13.0219, lng: 77.5671, subtitle: 'Malleswaram • Premier Research Institute' },
+  { id: 'blr-koramangala', name: 'Koramangala (4th, 5th, 7th Block)', type: 'locality', city: 'Bengaluru', state: 'Karnataka', lat: 12.9352, lng: 77.6245, subtitle: 'Startups, Cafes, walking distance to Christ Univ', popularFor: 'Student PG & Flatshare' },
+  { id: 'blr-hsr', name: 'HSR Layout (Sectors 1-7)', type: 'locality', city: 'Bengaluru', state: 'Karnataka', lat: 12.9121, lng: 77.6446, subtitle: 'Safe Tree-lined avenues • Near NIFT & Agara Lake', popularFor: 'Tech Interns & Design Students' },
+  { id: 'blr-btm', name: 'BTM Layout (1st & 2nd Stage)', type: 'locality', city: 'Bengaluru', state: 'Karnataka', lat: 12.9166, lng: 77.6101, subtitle: 'Affordable Food Street, Central to Koramangala & JP Nagar', popularFor: 'Affordable Double & Triple Sharing' },
+  { id: 'blr-electronic-city', name: 'Electronic City (Phase 1 & 2)', type: 'tech_park', city: 'Bengaluru', state: 'Karnataka', lat: 12.8399, lng: 77.677, subtitle: 'Near Symbiosis, IIITB, Infosys & Wipro Campuses' },
+
+  // Delhi NCR
+  { id: 'del-city', name: 'Delhi NCR', type: 'city', city: 'Delhi', state: 'Delhi', lat: 28.6139, lng: 77.209, subtitle: 'National Capital Region • Central Student Hub' },
+  { id: 'del-du-north', name: 'Delhi University (North Campus)', type: 'college', city: 'Delhi', state: 'Delhi', lat: 28.6892, lng: 77.2106, subtitle: 'Vishwa Vidyalaya Metro • SRCC, Hindu, Miranda', popularFor: 'UG & PG Humanities/Commerce' },
+  { id: 'del-du-south', name: 'Delhi University (South Campus)', type: 'college', city: 'Delhi', state: 'Delhi', lat: 28.5861, lng: 77.1654, subtitle: 'Benito Juarez Marg, Dhaula Kuan' },
+  { id: 'del-iit', name: 'IIT Delhi', type: 'college', city: 'Delhi', state: 'Delhi', lat: 28.545, lng: 77.1926, subtitle: 'Hauz Khas • Engineering & Research' },
+  { id: 'del-kamla-nagar', name: 'Kamla Nagar & Hudson Lane', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.6813, lng: 77.2045, subtitle: 'Primary North Campus Student Colony • Student Cafes' },
+  { id: 'del-mukherjee-nagar', name: 'Mukherjee Nagar & Batra', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.7118, lng: 77.2173, subtitle: 'Civil Services & State PSC Coaching Capital' },
+  { id: 'del-satya-niketan', name: 'Satya Niketan', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.5878, lng: 77.1659, subtitle: 'Opposite South Campus • Most Popular Student Colony' },
+
+  // Pune
+  { id: 'pun-city', name: 'Pune', type: 'city', city: 'Pune', state: 'Maharashtra', lat: 18.5204, lng: 73.8567, subtitle: 'Oxford of the East • Student & IT City' },
+  { id: 'pun-symbiosis', name: 'Symbiosis International (Viman Nagar)', type: 'college', city: 'Pune', state: 'Maharashtra', lat: 18.5642, lng: 73.9135, subtitle: 'Viman Nagar • SCMS, SLS & SID' },
+  { id: 'pun-coep', name: 'COEP Technological University', type: 'college', city: 'Pune', state: 'Maharashtra', lat: 18.5293, lng: 73.8565, subtitle: 'Shivajinagar • Historic Engineering College' },
+  { id: 'pun-fc-road', name: 'FC Road & Fergusson College Area', type: 'locality', city: 'Pune', state: 'Maharashtra', lat: 18.5246, lng: 73.8415, subtitle: 'Deccan Gymkhana • Cultural & Student Heartland' },
+  { id: 'pun-viman-nagar', name: 'Viman Nagar & Dutta Mandir', type: 'locality', city: 'Pune', state: 'Maharashtra', lat: 18.5679, lng: 73.9143, subtitle: 'Walking distance to Symbiosis • Safe night environment' },
+  { id: 'pun-hinjewadi', name: 'Hinjewadi (Phase 1, 2, 3)', type: 'tech_park', city: 'Pune', state: 'Maharashtra', lat: 18.5913, lng: 73.7389, subtitle: 'Rajiv Gandhi Infotech Park • IIMS, Symbiosis Infotech' },
+
+  // Hyderabad
+  { id: 'hyd-city', name: 'Hyderabad', type: 'city', city: 'Hyderabad', state: 'Telangana', lat: 17.385, lng: 78.4867, subtitle: 'Cyberabad • IT & Central Universities' },
+  { id: 'hyd-uoh', name: 'University of Hyderabad (HCU)', type: 'college', city: 'Hyderabad', state: 'Telangana', lat: 17.46, lng: 78.3312, subtitle: 'Gachibowli • Central University' },
+  { id: 'hyd-madhapur', name: 'Madhapur & Ayyappa Society', type: 'locality', city: 'Hyderabad', state: 'Telangana', lat: 17.4483, lng: 78.3915, subtitle: 'HITEC City • Huge density of food courts & PGs' },
+  { id: 'hyd-gachibowli', name: 'Gachibowli & Telecom Nagar', type: 'locality', city: 'Hyderabad', state: 'Telangana', lat: 17.4401, lng: 78.3489, subtitle: 'Near IIITH, ISB, HCU & Financial District' },
+
+  // Mumbai
+  { id: 'mum-city', name: 'Mumbai', type: 'city', city: 'Mumbai', state: 'Maharashtra', lat: 19.076, lng: 72.8777, subtitle: 'Financial Capital • Top Colleges & Institutes' },
+  { id: 'mum-iitb', name: 'IIT Bombay', type: 'college', city: 'Mumbai', state: 'Maharashtra', lat: 19.1334, lng: 72.9133, subtitle: 'Powai • Engineering & Research Hub' },
+  { id: 'mum-powai', name: 'Powai (Hiranandani & IIT Market)', type: 'locality', city: 'Mumbai', state: 'Maharashtra', lat: 19.1176, lng: 72.906, subtitle: 'Student friendly around IIT Main Gate & Lake' }
 ];
 
+// Calculate Haversine direct distance in kilometers
+function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371; // Earth's radius in km
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 10) / 10;
+}
+
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const query = (searchParams.get("q") || "").trim().toLowerCase();
-
-  if (!query || query.length < 2) {
-    return NextResponse.json({
-      success: true,
-      source: "popular_defaults",
-      results: POPULAR_INDIAN_LOCALITIES.slice(0, 6),
-    });
-  }
-
-  // 1. First check popular local cache
-  const localMatches = POPULAR_INDIAN_LOCALITIES.filter(
-    (loc) =>
-      loc.name.toLowerCase().includes(query) ||
-      loc.city.toLowerCase().includes(query) ||
-      loc.state.toLowerCase().includes(query)
-  );
-
-  // 2. Query free OpenStreetMap Nominatim API (100% Free, zero keys, country bounded to India)
   try {
-    const osmUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-      query
-    )}&format=json&addressdetails=1&countrycodes=in&limit=6`;
+    const { searchParams } = new URL(request.url);
+    const query = (searchParams.get('q') || '').trim().toLowerCase();
+    const city = (searchParams.get('city') || '').trim().toLowerCase();
+    const latStr = searchParams.get('lat');
+    const lngStr = searchParams.get('lng');
+    const userLat = latStr ? parseFloat(latStr) : null;
+    const userLng = lngStr ? parseFloat(lngStr) : null;
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000); // 2s timeout
+    // 1. City Locality Query: return all localities & colleges for a specific city
+    if (city && !query) {
+      const cityItems = POPULAR_INDIAN_LOCATIONS.filter(item => 
+        item.city.toLowerCase() === city || item.name.toLowerCase().includes(city)
+      );
+      return NextResponse.json({
+        success: true,
+        source: 'city_index',
+        city,
+        results: cityItems
+      });
+    }
 
-    const res = await fetch(osmUrl, {
-      headers: {
-        "User-Agent": "StayConnect-OpenSource/1.0 (contact@stayconnect.in)",
-        Accept: "application/json",
-      },
-      signal: controller.signal,
+    // 2. Query search across curated Indian colleges, localities, and transit points
+    let localMatches = POPULAR_INDIAN_LOCATIONS.filter(item => {
+      if (!query) return true;
+      return (
+        item.name.toLowerCase().includes(query) ||
+        item.city.toLowerCase().includes(query) ||
+        item.subtitle.toLowerCase().includes(query) ||
+        (item.popularFor && item.popularFor.toLowerCase().includes(query))
+      );
     });
-    clearTimeout(timeoutId);
 
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        const osmResults = data.map((item: any) => ({
-          name: item.display_name.split(",").slice(0, 3).join(","),
-          city: item.address?.city || item.address?.town || item.address?.county || query,
-          state: item.address?.state || "India",
-          lat: parseFloat(item.lat),
-          lng: parseFloat(item.lon),
-        }));
+    // If user passed coordinates, calculate distance for all matches
+    if (userLat !== null && userLng !== null && !isNaN(userLat) && !isNaN(userLng)) {
+      localMatches = localMatches.map(item => ({
+        ...item,
+        distanceKm: getDistanceKm(userLat, userLng, item.lat, item.lng)
+      })).sort((a: any, b: any) => a.distanceKm - b.distanceKm);
+    }
 
-        // Deduplicate and combine with local matches
-        const combined = [...localMatches, ...osmResults].filter(
-          (v, i, a) => a.findIndex((t) => t.name === v.name) === i
-        );
+    // If we have strong local matches, return them immediately (super fast, 0ms latency)
+    if (localMatches.length > 0) {
+      return NextResponse.json({
+        success: true,
+        source: 'curated_indian_directory',
+        total: localMatches.length,
+        results: localMatches.slice(0, 10)
+      });
+    }
 
-        return NextResponse.json({
-          success: true,
-          source: "openstreetmap_nominatim_free",
-          results: combined.slice(0, 8),
+    // 3. Fallback to OpenStreetMap Nominatim for any specific colony, gali, or unlisted landmark in India
+    if (query && query.length >= 3) {
+      const osmUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        query + ', India'
+      )}&format=json&addressdetails=1&limit=6&countrycodes=in`;
+
+      try {
+        const osmRes = await fetch(osmUrl, {
+          headers: {
+            'User-Agent': 'StayConnect-StudentHousing/1.0 (contact@stayconnect.in)'
+          },
+          next: { revalidate: 3600 } // cache for 1 hr
         });
+
+        if (osmRes.ok) {
+          const data = await osmRes.json();
+          const osmResults: LocationItem[] = data.map((item: any) => {
+            const addr = item.address || {};
+            const cityName = addr.city || addr.town || addr.state_district || 'India';
+            const stateName = addr.state || '';
+            const lat = parseFloat(item.lat);
+            const lon = parseFloat(item.lon);
+            const dist = (userLat && userLng) ? getDistanceKm(userLat, userLng, lat, lon) : undefined;
+
+            return {
+              id: `osm-${item.place_id}`,
+              name: item.name || item.display_name.split(',')[0],
+              type: (item.type === 'university' || item.type === 'college') ? 'college' : 'locality',
+              city: cityName,
+              state: stateName,
+              lat,
+              lng: lon,
+              subtitle: item.display_name.split(',').slice(1, 4).join(', ').trim(),
+              distanceKm: dist
+            };
+          });
+
+          return NextResponse.json({
+            success: true,
+            source: 'openstreetmap_nominatim_free',
+            total: osmResults.length,
+            results: osmResults
+          });
+        }
+      } catch (osmErr) {
+        // Fallback to top Indian hubs if external network fails
       }
     }
-  } catch {
-    // If external OSM times out or is offline, seamlessly fall back to local database
-  }
 
-  return NextResponse.json({
-    success: true,
-    source: "local_cache_fallback",
-    results: localMatches.length > 0 ? localMatches : POPULAR_INDIAN_LOCALITIES.slice(0, 5),
-  });
+    // Default fallback
+    return NextResponse.json({
+      success: true,
+      source: 'fallback',
+      results: POPULAR_INDIAN_LOCATIONS.slice(0, 6)
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, error: 'Failed to process location search' },
+      { status: 500 }
+    );
+  }
 }

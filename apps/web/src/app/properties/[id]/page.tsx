@@ -236,6 +236,79 @@ function PropertyDetailContent() {
     triggerToast("Link copied to clipboard!", "success");
   };
 
+  // Hyperlocal Commute & Landmark Simulator
+  const [activeCommuteMode, setActiveCommuteMode] = React.useState<"walk" | "bike" | "auto" | "bus">("bike");
+  const [selectedLandmarkIndex, setSelectedLandmarkIndex] = React.useState<number>(0);
+
+  const cityLandmarks = React.useMemo(() => {
+    const c = (property.city || "").toLowerCase();
+    if (c.includes("bhopal")) {
+      return [
+        { name: "MANIT Bhopal", category: "College", subtitle: "Link Road No. 3 Main Gate", distKm: 2.1 },
+        { name: "Barkatullah University (BU)", category: "College", subtitle: "Hoshangabad Rd Campus", distKm: 3.4 },
+        { name: "AIIMS Bhopal", category: "Medical", subtitle: "Saket Nagar OPD Gate", distKm: 4.2 },
+        { name: "Rani Kamlapati Station", category: "Transit", subtitle: "Direct Concourse Platform 1", distKm: 2.8 },
+        { name: "MP Nagar Zone 2 Coaching Hub", category: "Coaching", subtitle: "Libraries & Institutes", distKm: 3.9 },
+        { name: "Bhopal Junction (Platform 6)", category: "Transit", subtitle: "Main Railway Station", distKm: 6.2 },
+      ];
+    }
+    if (c.includes("delhi")) {
+      return [
+        { name: "Delhi University (North Campus)", category: "College", subtitle: "Vishwa Vidyalaya Metro Gate 3", distKm: 1.8 },
+        { name: "SRCC & Hindu College", category: "College", subtitle: "University Enclave", distKm: 2.2 },
+        { name: "Kamla Nagar Market", category: "Student Hub", subtitle: "Bungalow Road & Cafes", distKm: 0.8 },
+        { name: "Mukherjee Nagar Batra", category: "Coaching", subtitle: "UPSC & SSC Institutes", distKm: 2.9 },
+        { name: "Kashmere Gate ISBT / Metro", category: "Transit", subtitle: "Red & Yellow Line Interchange", distKm: 4.1 },
+        { name: "IIT Delhi (Hauz Khas)", category: "College", subtitle: "Main Institutional Area", distKm: 8.5 },
+      ];
+    }
+    if (c.includes("pune")) {
+      return [
+        { name: "Symbiosis Viman Nagar", category: "College", subtitle: "SCMS & SLS Campus", distKm: 1.2 },
+        { name: "COEP Technological University", category: "College", subtitle: "Wellesley Road, Shivajinagar", distKm: 4.5 },
+        { name: "FC Road & Deccan", category: "Student Hub", subtitle: "Fergusson College Main Gate", distKm: 5.1 },
+        { name: "Hinjewadi Phase 1", category: "Tech Park", subtitle: "Rajiv Gandhi Infotech Park", distKm: 9.2 },
+        { name: "Pune Junction Railway Station", category: "Transit", subtitle: "Platform 1 Concourse", distKm: 3.8 },
+      ];
+    }
+    // Default: Bengaluru
+    return [
+      { name: "Christ University (Hosur Road)", category: "College", subtitle: "Main Gate & Central Campus", distKm: 1.8 },
+      { name: "Embassy GolfLinks (EGL)", category: "Tech Park", subtitle: "Intermediate Ring Road", distKm: 3.2 },
+      { name: "Sony World Signal Bus Stop", category: "Transit", subtitle: "Direct BMTC Feeder Routes", distKm: 0.4 },
+      { name: "Indiranagar 100ft Road", category: "Student Hub", subtitle: "Cafes, Bookstores & Metro", distKm: 2.9 },
+      { name: "Trinity Metro Station", category: "Transit", subtitle: "Purple Line Metro", distKm: 3.5 },
+      { name: "PES University (RR Campus)", category: "College", subtitle: "Outer Ring Road", distKm: 6.8 },
+    ];
+  }, [property.city]);
+
+  const selectedLandmark = cityLandmarks[selectedLandmarkIndex] || cityLandmarks[0];
+
+  const getCommuteEstimate = (distKm: number, mode: "walk" | "bike" | "auto" | "bus") => {
+    switch (mode) {
+      case "walk":
+        return {
+          timeMins: Math.round(distKm * 12),
+          estCost: "₹0 (Free walk)"
+        };
+      case "bike":
+        return {
+          timeMins: Math.max(3, Math.round(distKm * 2.4 + 2)),
+          estCost: `~₹${Math.round(distKm * 2.5)} fuel`
+        };
+      case "auto":
+        return {
+          timeMins: Math.max(4, Math.round(distKm * 3 + 3)),
+          estCost: `~₹${Math.round(30 + distKm * 12)}`
+        };
+      case "bus":
+        return {
+          timeMins: Math.max(8, Math.round(distKm * 4 + 6)),
+          estCost: `~₹${Math.min(25, Math.round(10 + distKm * 2))}`
+        };
+    }
+  };
+
   // Lightbox Modal state
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [lightboxIndex, setLightboxIndex] = React.useState(0);
@@ -979,71 +1052,222 @@ function PropertyDetailContent() {
               </section>
             )}
 
-            {/* 5. Hyperlocal Commute & Landmarks Card */}
-            <section id="location" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4 scroll-mt-24">
-              <div className="flex items-center justify-between">
+            {/* 5. Hyperlocal Commute & Student Campus Explorer */}
+            <section id="location" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-6 scroll-mt-24">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E5E7EB]">
                 <div>
-                  <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
-                    Commute &amp; Hyperlocal Landmarks
-                  </h2>
-                  <p className="text-xs text-[#6B7280]">
-                    Walking and driving times to key colleges, IT parks, and transit stations.
+                  <div className="flex items-center gap-2">
+                    <div className="h-8 w-8 rounded-lg bg-[#E7F0E8] text-[#164E3B] flex items-center justify-center">
+                      <Navigation className="h-4 w-4" />
+                    </div>
+                    <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
+                      Hyperlocal Commute &amp; Campus Proximity
+                    </h2>
+                  </div>
+                  <p className="text-xs text-[#6B7280] mt-1">
+                    Calculate walking, auto, and bus commute times from {property.locality}, {property.city} to your college.
                   </p>
                 </div>
-                <Navigation className="h-5 w-5 text-[#164E3B]" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] text-[#164E3B] text-xs font-bold self-start sm:self-auto">
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>{property.locality}, {property.city}</span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Train className="h-4 w-4 text-[#164E3B] shrink-0" />
-                    <div>
-                      <span className="font-bold text-[#202520] block">Trinity / Indiranagar Metro</span>
-                      <span className="text-[11px] text-[#6B7280]">Purple Line Metro Station</span>
-                    </div>
+              {/* Student Commute Simulator */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">
+                      Select Destination Campus / Hub
+                    </span>
+                    <h3 className="text-sm font-extrabold text-[#202520]">
+                      Where is your daily study or workplace?
+                    </h3>
                   </div>
-                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
-                    7 mins
+                  <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#E5E7EB] shadow-2xs">
+                    {[
+                      { id: "walk", label: "Walk", icon: "🚶" },
+                      { id: "bike", label: "Scooty", icon: "🛵" },
+                      { id: "auto", label: "Auto", icon: "🛺" },
+                      { id: "bus", label: "Bus", icon: "🚌" },
+                    ].map((mode) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => setActiveCommuteMode(mode.id as any)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                          activeCommuteMode === mode.id
+                            ? "bg-[#164E3B] text-white shadow-2xs"
+                            : "text-[#6B7280] hover:text-[#202520] hover:bg-slate-50"
+                        }`}
+                      >
+                        <span>{mode.icon}</span>
+                        <span>{mode.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Popular Campuses & Transit Landmarks for this city */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {cityLandmarks.map((landmark, idx) => {
+                    const isSelected = selectedLandmarkIndex === idx;
+                    const travelData = getCommuteEstimate(landmark.distKm, activeCommuteMode);
+                    return (
+                      <div
+                        key={landmark.name}
+                        onClick={() => setSelectedLandmarkIndex(idx)}
+                        className={`p-3 rounded-xl border cursor-pointer transition-all duration-150 ${
+                          isSelected
+                            ? "bg-white border-[#164E3B] shadow-sm ring-1 ring-[#164E3B]"
+                            : "bg-white/80 border-[#E5E7EB] hover:bg-white hover:border-slate-300"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#164E3B] block truncate">
+                              {landmark.category}
+                            </span>
+                            <h4 className="font-bold text-xs text-[#202520] truncate">
+                              {landmark.name}
+                            </h4>
+                            <p className="text-[11px] text-[#6B7280] truncate mt-0.5">
+                              {landmark.subtitle}
+                            </p>
+                          </div>
+                          <span className="text-[11px] font-bold text-[#202520] bg-[#F7F6F1] px-2 py-0.5 rounded font-mono shrink-0">
+                            {landmark.distKm} km
+                          </span>
+                        </div>
+
+                        {/* Commute summary pill */}
+                        <div className="mt-2.5 pt-2 border-t border-[#E5E7EB]/60 flex items-center justify-between text-[11px]">
+                          <span className="font-extrabold text-[#164E3B] flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            <span>{travelData.timeMins} mins</span>
+                          </span>
+                          <span className="text-[#6B7280] font-medium">
+                            Est. {travelData.estCost}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Selected Route Live Directions CTA */}
+                {selectedLandmark && (
+                  <div className="p-3.5 bg-white rounded-xl border border-[#C8DEC9] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                    <div className="flex items-center gap-3">
+                      <div className="h-8 w-8 rounded-lg bg-emerald-50 text-[#164E3B] flex items-center justify-center shrink-0">
+                        <GraduationCap className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-[#202520] flex items-center gap-1.5">
+                          <span>Route to {selectedLandmark.name}:</span>
+                          <span className="text-[#164E3B] font-mono">{selectedLandmark.distKm} km away</span>
+                        </div>
+                        <p className="text-[11px] text-[#6B7280]">
+                          Via main colony road • {getCommuteEstimate(selectedLandmark.distKm, activeCommuteMode).timeMins} mins by {activeCommuteMode} ({getCommuteEstimate(selectedLandmark.distKm, activeCommuteMode).estCost})
+                        </p>
+                      </div>
+                    </div>
+
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+                        `${property.name}, ${property.locality}, ${property.city}`
+                      )}&destination=${encodeURIComponent(
+                        `${selectedLandmark.name}, ${property.city}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#164E3B] hover:bg-[#103C2E] text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all shrink-0"
+                    >
+                      <span>Open Live GPS Directions</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {/* Student Livability & Neighborhood Safety Audit */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-extrabold text-[#202520]">
+                    Colony Livability &amp; Student Essentials
+                  </h3>
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
+                    Verified Safe Zone (Score: 4.8 / 5.0)
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <GraduationCap className="h-4 w-4 text-[#164E3B] shrink-0" />
-                    <div>
-                      <span className="font-bold text-[#202520] block">Christ University / St. Joseph&apos;s</span>
-                      <span className="text-[11px] text-[#6B7280]">Main Campus Entrance</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-[#202520]">
+                      <span className="text-emerald-700">💡</span>
+                      <span>Street Lighting &amp; Safety</span>
                     </div>
+                    <p className="text-[#6B7280]">
+                      High night illumination with functional LED street lamps &amp; active residential CCTV.
+                    </p>
+                    <span className="text-[10px] font-bold text-[#164E3B] block">4.9 / 5.0 Night Safety</span>
                   </div>
-                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
-                    12 mins
-                  </span>
-                </div>
 
-                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Briefcase className="h-4 w-4 text-[#202520] shrink-0" />
-                    <div>
-                      <span className="font-bold text-[#202520] block">Embassy GolfLinks (EGL)</span>
-                      <span className="text-[11px] text-[#6B7280]">Tech &amp; IT Corridor</span>
+                  <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-[#202520]">
+                      <span className="text-emerald-700">💊</span>
+                      <span>24/7 Medical &amp; Chemist</span>
                     </div>
+                    <p className="text-[#6B7280]">
+                      Apollo Pharmacy &amp; local medical store located within easy walking distance.
+                    </p>
+                    <span className="text-[10px] font-bold text-[#164E3B] block">180m • 2 mins walk</span>
                   </div>
-                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
-                    15 mins
-                  </span>
-                </div>
 
-                <div className="p-3.5 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Bus className="h-4 w-4 text-[#164E3B] shrink-0" />
-                    <div>
-                      <span className="font-bold text-[#202520] block">Koramangala Sony World Bus Stop</span>
-                      <span className="text-[11px] text-[#6B7280]">Direct BMTC feeder routes</span>
+                  <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-[#202520]">
+                      <span className="text-emerald-700">🍛</span>
+                      <span>Budget Student Mess</span>
                     </div>
+                    <p className="text-[#6B7280]">
+                      Multiple hygienic vegetarian &amp; non-veg tiffin centers starting ₹60 per thali.
+                    </p>
+                    <span className="text-[10px] font-bold text-[#164E3B] block">120m • 1 min walk</span>
                   </div>
-                  <span className="font-bold text-[#202520] bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums font-mono">
-                    3 mins walk
-                  </span>
+
+                  <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-[#202520]">
+                      <span className="text-emerald-700">🛺</span>
+                      <span>Shared Auto / E-Rickshaw</span>
+                    </div>
+                    <p className="text-[#6B7280]">
+                      Frequent shared e-rickshaws available every 2-3 mins to nearest metro / bus stop.
+                    </p>
+                    <span className="text-[10px] font-bold text-[#164E3B] block">250m • ₹10-15 fixed fare</span>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-[#202520]">
+                      <span className="text-emerald-700">🏧</span>
+                      <span>ATM &amp; Banking</span>
+                    </div>
+                    <p className="text-[#6B7280]">
+                      24/7 SBI &amp; HDFC ATMs with Cash Deposit Machines (CDM) on colony main road.
+                    </p>
+                    <span className="text-[10px] font-bold text-[#164E3B] block">300m • 4 mins walk</span>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-[#202520]">
+                      <span className="text-emerald-700">📶</span>
+                      <span>Fiber High-Speed ISP</span>
+                    </div>
+                    <p className="text-[#6B7280]">
+                      Dual fiber optic broadband (JioFiber &amp; Airtel Xstream) wired up to building.
+                    </p>
+                    <span className="text-[10px] font-bold text-[#164E3B] block">Up to 300 Mbps speed</span>
+                  </div>
                 </div>
               </div>
             </section>

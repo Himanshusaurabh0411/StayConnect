@@ -160,13 +160,22 @@ export function HeroSection() {
                           }
                           setShowSuggestions(false);
                         }}
-                        className="w-full text-left p-2.5 hover:bg-[#F7F6F1] flex items-center gap-2 text-xs transition-colors cursor-pointer"
+                        className="w-full text-left p-2.5 hover:bg-[#F7F6F1] flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
                       >
-                        <MapPin className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
-                        <div className="truncate">
-                          <span className="font-bold text-[#202520] block truncate">{loc.name}</span>
-                          <span className="text-[10px] text-[#6B7280]">{loc.city}, {loc.state}</span>
+                        <div className="flex items-center gap-2 truncate">
+                          <span className="text-sm shrink-0">
+                            {loc.type === "college" ? "🎓" : loc.type === "transit" ? "🚇" : "📍"}
+                          </span>
+                          <div className="truncate">
+                            <span className="font-bold text-[#202520] block truncate">{loc.name}</span>
+                            <span className="text-[10px] text-[#6B7280]">{loc.subtitle || `${loc.city}, ${loc.state}`}</span>
+                          </div>
                         </div>
+                        {loc.popularFor && (
+                          <span className="text-[9px] font-bold text-[#164E3B] bg-[#E7F0E8] px-1.5 py-0.5 rounded shrink-0 hidden sm:inline">
+                            {loc.popularFor}
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>

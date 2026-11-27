@@ -260,13 +260,15 @@ export function PropertyCard({
             </span>
           </div>
 
-          {/* Row 2: Location + Distance */}
-          <div className="flex items-center gap-1 text-xs text-[#6B7280] mt-1 truncate">
-            <MapPin className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
-            <span className="font-medium text-[#202520] truncate">{property.locality}, {property.city}</span>
+          {/* Row 2: Location + Distance + Student Proximity Badge */}
+          <div className="flex items-center flex-wrap gap-1.5 text-xs text-[#6B7280] mt-1">
+            <div className="flex items-center gap-1 truncate">
+              <MapPin className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
+              <span className="font-semibold text-[#202520]">{property.locality}, {property.city}</span>
+            </div>
             {property.landmarkDistance && (
-              <span className="truncate text-[11px] text-[#6B7280] hidden sm:inline">
-                • {property.landmarkDistance.replace("from ", "").slice(0, 32)}
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-md shrink-0">
+                <span>📍 {property.landmarkDistance.replace("from ", "").slice(0, 30)}</span>
               </span>
             )}
           </div>
