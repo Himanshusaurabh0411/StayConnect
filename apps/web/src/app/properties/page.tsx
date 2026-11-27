@@ -30,6 +30,7 @@ import { PropertySkeleton } from "@/components/property/property-skeleton";
 import { SmartFiltersModal } from "@/components/property/smart-filters-modal";
 import { CompareTray } from "@/components/property/compare-tray";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
+import { StayQuickViewModal } from "@/components/property/stay-quick-view-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
 import { ClayHouse3D, ClayPin3D } from "@/components/ui/clay-icons-3d";
 import { DEMO_PROPERTIES } from "@/data/demo-data";
@@ -79,8 +80,9 @@ function PropertiesSearchContent() {
   const [selectedPropertyId, setSelectedPropertyId] = React.useState<string | null>(null);
   const [compareProperties, setCompareProperties] = React.useState<PropertyCardData[]>([]);
 
-  // Owner Connect Modal State
+  // Owner Connect & Quick View Modal States
   const [connectModalProperty, setConnectModalProperty] = React.useState<PropertyCardData | null>(null);
+  const [quickViewProperty, setQuickViewProperty] = React.useState<PropertyCardData | null>(null);
 
   // Compare Toggle Handler
   const handleCompareToggle = (property: PropertyCardData) => {
@@ -627,29 +629,60 @@ function PropertiesSearchContent() {
                       onHover={(id) => setHoveredPropertyId(id)}
                       isHoveredOnMap={hoveredPropertyId === property.id}
                       onOpenContact={(p) => setConnectModalProperty(p)}
+                      onQuickView={(p) => setQuickViewProperty(p)}
                     />
                   </div>
                 ))}
               </div>
             ) : (
-              /* Custom Empty State matching Section 12 */
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-12 text-center space-y-4 shadow-sm">
+              /* Custom Empty State matching Section 12 with quick suggestions */
+              <div className="rounded-3xl border border-[#E5E7EB] bg-white p-8 sm:p-12 text-center space-y-5 shadow-xs">
                 <div className="flex justify-center">
-                  <ClayHouse3D size={64} />
+                  <div className="p-4 rounded-3xl bg-[#FAF9F6] border border-[#E5E7EB]">
+                    <ClayHouse3D size={64} />
+                  </div>
                 </div>
-                <div className="space-y-1.5 max-w-sm mx-auto">
-                  <h3 className="text-base font-extrabold text-[#202520]">No stays found in this area</h3>
-                  <p className="text-xs text-[#6B7280] leading-relaxed">
-                    Try changing your budget, clearing gender filters, or exploring nearby student localities.
+                <div className="space-y-1.5 max-w-md mx-auto">
+                  <h3 className="text-lg font-black text-[#202520]">No stays matched your current filters</h3>
+                  <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
+                    We couldn&apos;t find an exact match for your selection. Try clearing specific amenity or gender filters, or jump to popular student hubs below:
                   </p>
                 </div>
-                <Button
-                  onClick={handleResetFilters}
-                  className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-4 rounded-xl"
-                >
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-                  Adjust Filters
-                </Button>
+
+                {/* Quick Hub Jump Tags */}
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1 max-w-lg mx-auto">
+                  {[
+                    { label: "Bhopal (All)", city: "bhopal", q: "" },
+                    { label: "Bangalore", city: "bangalore", q: "" },
+                    { label: "Delhi (Kamla Nagar)", city: "delhi", q: "Kamla Nagar" },
+                    { label: "Pune (Viman Nagar)", city: "pune", q: "Viman Nagar" },
+                  ].map((hub) => (
+                    <button
+                      key={hub.label}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCity(hub.city);
+                        setSearchQuery(hub.q);
+                        setSelectedType("all");
+                        setVerifiedOnly(false);
+                        setMaxBudget(35000);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-[#E7F0E8] border border-[#E5E7EB] hover:border-[#C8DEC9] text-xs font-bold text-[#164E3B] transition-colors cursor-pointer"
+                    >
+                      📍 {hub.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="pt-2 flex justify-center">
+                  <Button
+                    onClick={handleResetFilters}
+                    className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-xs"
+                  >
+                    <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                    Reset All Filters
+                  </Button>
+                </div>
               </div>
             )}
           </div>
@@ -751,6 +784,16 @@ function PropertiesSearchContent() {
         onRemove={(id) => setCompareProperties((prev) => prev.filter((p) => p.id !== id))}
         onClear={() => setCompareProperties([])}
       />
+
+      {/* Rich Stay Detail Quick View Modal */}
+      {quickViewProperty && (
+        <StayQuickViewModal
+          isOpen={Boolean(quickViewProperty)}
+          property={quickViewProperty}
+          onClose={() => setQuickViewProperty(null)}
+          onOpenContact={(p) => setConnectModalProperty(p)}
+        />
+      )}
 
       {/* Owner Direct Connect Modal */}
       {connectModalProperty && (

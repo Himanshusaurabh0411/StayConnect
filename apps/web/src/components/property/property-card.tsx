@@ -25,6 +25,7 @@ import {
   Flame,
   Scale,
   MessageCircle,
+  Eye,
 } from "lucide-react";
 import { formatINR, PROPERTY_TYPE_LABELS, GENDER_LABELS } from "@/lib/utils";
 import type { PropertyCardData } from "@/data/types";
@@ -37,6 +38,7 @@ interface PropertyCardProps {
   isComparing?: boolean;
   onCompareToggle?: (property: PropertyCardData) => void;
   onOpenContact?: (property: PropertyCardData) => void;
+  onQuickView?: (property: PropertyCardData) => void;
   onHover?: (id: string | null) => void;
   isHoveredOnMap?: boolean;
 }
@@ -66,6 +68,7 @@ export function PropertyCard({
   isComparing = false,
   onCompareToggle,
   onOpenContact,
+  onQuickView,
   onHover,
   isHoveredOnMap = false,
 }: PropertyCardProps) {
@@ -262,6 +265,25 @@ export function PropertyCard({
           </span>
         </div>
 
+        {/* Quick View Floating Pill on Image (Visible on hover) */}
+        {onQuickView && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onQuickView(property);
+              }}
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#164E3B] text-xs font-extrabold shadow-lg hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer border border-[#C8DEC9]"
+              aria-label={`Quick view ${property.name}`}
+            >
+              <Eye className="h-3.5 w-3.5 text-[#164E3B]" />
+              <span>Quick View</span>
+            </button>
+          </div>
+        )}
+
         {/* Carousel Next / Prev Controls (Visible on hover if multi-photo) */}
         {photos.length > 1 && (
           <>
@@ -369,6 +391,22 @@ export function PropertyCard({
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Connect</span>
+              </button>
+            )}
+
+            {onQuickView && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onQuickView(property);
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#FAF9F6] text-[#202520] px-2.5 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-2xs"
+                title="Quick preview stay details"
+              >
+                <Eye className="h-3.5 w-3.5 text-[#164E3B]" />
+                <span className="hidden sm:inline">Quick View</span>
               </button>
             )}
 

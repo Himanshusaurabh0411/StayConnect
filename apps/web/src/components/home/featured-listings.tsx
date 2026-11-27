@@ -4,8 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Flame, Sparkles } from "lucide-react";
 import { PropertyCard } from "@/components/property/property-card";
+import { StayQuickViewModal } from "@/components/property/stay-quick-view-modal";
+import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
 import { DEMO_PROPERTIES } from "@/data/demo-data";
 import { Button } from "@/components/ui/button";
+import type { PropertyCardData } from "@/data/types";
 
 const TABS = [
   { id: "all", label: "All Stays" },
@@ -16,6 +19,8 @@ const TABS = [
 
 export function FeaturedListings() {
   const [activeTab, setActiveTab] = React.useState("all");
+  const [quickViewProperty, setQuickViewProperty] = React.useState<PropertyCardData | null>(null);
+  const [connectModalProperty, setConnectModalProperty] = React.useState<PropertyCardData | null>(null);
 
   const filteredProperties = React.useMemo(() => {
     if (activeTab === "all") return DEMO_PROPERTIES.slice(0, 6);
@@ -91,7 +96,13 @@ export function FeaturedListings() {
         {/* 3-column Grid with Production Quality Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} layout="vertical" />
+            <PropertyCard
+              key={property.id}
+              property={property}
+              layout="vertical"
+              onQuickView={(p) => setQuickViewProperty(p)}
+              onOpenContact={(p) => setConnectModalProperty(p)}
+            />
           ))}
         </div>
 
@@ -109,6 +120,27 @@ export function FeaturedListings() {
           </Button>
         </div>
       </div>
+
+      {/* Rich Stay Detail Quick View Modal */}
+      {quickViewProperty && (
+        <StayQuickViewModal
+          isOpen={Boolean(quickViewProperty)}
+          property={quickViewProperty}
+          onClose={() => setQuickViewProperty(null)}
+          onOpenContact={(p) => setConnectModalProperty(p)}
+        />
+      )}
+
+      {/* Owner Direct Connect Modal */}
+      {connectModalProperty && (
+        <OwnerConnectModal
+          isOpen={Boolean(connectModalProperty)}
+          onClose={() => setConnectModalProperty(null)}
+          propertyName={connectModalProperty.name}
+          propertyLocality={connectModalProperty.locality}
+          propertyCity={connectModalProperty.city}
+        />
+      )}
     </section>
   );
 }

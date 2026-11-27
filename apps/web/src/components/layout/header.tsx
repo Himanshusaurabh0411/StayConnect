@@ -170,15 +170,15 @@ export function Header() {
         </div>
 
         {/* Mobile Menu Toggle Button */}
-        <div className="flex items-center gap-2 sm:hidden">
+        <div className="flex items-center gap-1 sm:hidden">
           <Link
             href="/saved"
-            className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#202520]"
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] active:scale-95 transition-transform"
             aria-label="Saved properties"
           >
-            <Heart className={cn("h-3.5 w-3.5", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
+            <Heart className={cn("h-4 w-4", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
             {savedCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#164E3B] text-[8px] font-bold text-white">
+              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white shadow-2xs">
                 {savedCount}
               </span>
             )}
@@ -186,8 +186,9 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-[#202520] hover:bg-[#F7F6F1]"
+            className="h-11 w-11 flex items-center justify-center rounded-xl text-[#202520] hover:bg-[#F7F6F1] active:scale-95 transition-transform cursor-pointer"
             aria-label="Toggle mobile menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
