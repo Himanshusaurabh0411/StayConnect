@@ -16,11 +16,31 @@ import {
   Calendar,
   IndianRupee,
   Sparkles,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClayHouse3D, ClayBackpack3D, ClayKeys3D } from "@/components/ui/clay-icons-3d";
 import { HeroMotionVisual } from "@/components/home/hero-motion-visual";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
+
+const RESIDENT_AVATARS = [
+  {
+    name: "Aarav Sharma",
+    url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80",
+  },
+  {
+    name: "Pooja Hegde",
+    url: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80",
+  },
+  {
+    name: "Rohan Varma",
+    url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+  },
+  {
+    name: "Ananya Iyer",
+    url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
+  },
+];
 
 export function HeroSection() {
   const router = useRouter();
@@ -94,18 +114,33 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative bg-[#F7F6F1] pt-10 pb-16 md:pt-16 md:pb-20 border-b border-[#E5E7EB]">
-      <div className="container-app">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <section className="relative bg-[#F7F6F1] pt-8 pb-16 md:pt-14 md:pb-22 border-b border-[#E5E7EB] overflow-hidden">
+      {/* ── Ambient Radial Mesh Gradient & Faint Architectural Grid Backdrop ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
+        {/* Faint Architectural Grid with crisp 64px rhythm */}
+        <div
+          className="absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage: `radial-gradient(#164E3B 1px, transparent 1px), linear-gradient(to right, #164E3B 1px, transparent 1px), linear-gradient(to bottom, #164E3B 1px, transparent 1px)`,
+            backgroundSize: "32px 32px, 64px 64px, 64px 64px",
+          }}
+        />
+        {/* Radial Warm/Forest Mesh Spotlight */}
+        <div className="absolute -top-32 -left-20 w-[620px] h-[620px] bg-gradient-to-br from-[#164E3B]/10 via-[#F4A261]/12 to-transparent rounded-full blur-3xl opacity-75" />
+        <div className="absolute top-1/3 -right-24 w-[540px] h-[540px] bg-gradient-to-tl from-[#164E3B]/8 via-[#E7F0E8]/70 to-transparent rounded-full blur-3xl opacity-70" />
+      </div>
+
+      <div className="container-app relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Headlines + CTAs + Search Bar */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-5">
             {/* Student Trust Badge & Live Student Activity */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-extrabold text-[#164E3B] shadow-2xs">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3.5 py-1 text-xs font-extrabold text-[#164E3B] shadow-2xs">
                 <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
                 <span>Student-First Housing Platform • 100% Zero Brokerage</span>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#E5E7EB] px-3 py-1 text-xs font-bold text-[#202520] shadow-2xs">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/90 backdrop-blur-xs border border-[#E5E7EB] px-3 py-1 text-xs font-bold text-[#202520] shadow-2xs">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -116,7 +151,7 @@ export function HeroSection() {
               </div>
             </div>
 
-            {/* Exact Required Headline & Subheadline */}
+            {/* Exact Required Headline & Subheadline with Refined Typographic Leading */}
             <div className="space-y-3">
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-[#202520] tracking-tight leading-[1.12]">
                 Find a place that <br className="hidden sm:inline" />
@@ -125,25 +160,25 @@ export function HeroSection() {
                 </span>
               </h1>
               <p className="text-base sm:text-lg text-[#6B7280] max-w-xl font-normal leading-relaxed">
-                Discover verified PGs, hostels and affordable stays near your college or workplace.
+                Discover verified PGs, hostels and affordable stays near your college or workplace with transparent True Cost pricing.
               </p>
             </div>
 
-            {/* Primary Action Buttons (CTAs with Spring Motion & Hover Lift) */}
+            {/* Primary Action Buttons (CTAs with Spring Motion & Magnetic Hover Lift) */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button
                 asChild
-                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-sm h-11 px-6 rounded-xl shadow-md hover:-translate-y-0.5 active-press transition-all duration-200 ease-spring group"
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-sm h-11 px-6 rounded-xl shadow-md hover:-translate-y-1 hover:shadow-lg active-press transition-all duration-300 ease-spring group cursor-pointer"
               >
                 <Link href="/properties">
-                  <span>Find a Stay</span>
-                  <ArrowRight className="ml-1.5 h-4 w-4 transition-transform duration-200 ease-spring group-hover:translate-x-1" />
+                  <span>Explore Stays</span>
+                  <ArrowRight className="ml-1.5 h-4 w-4 transition-transform duration-300 ease-spring group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button
                 asChild
                 variant="outline"
-                className="border-[#E5E7EB] bg-white text-[#202520] hover:bg-[#FAF9F6] font-bold text-sm h-11 px-6 rounded-xl shadow-xs hover:-translate-y-0.5 active-press transition-all duration-200 ease-spring group"
+                className="border-[#E5E7EB] bg-white text-[#202520] hover:bg-[#FAF9F6] font-bold text-sm h-11 px-6 rounded-xl shadow-xs hover:-translate-y-0.5 active-press transition-all duration-200 ease-spring group cursor-pointer"
               >
                 <Link href="/roommates">
                   <Users className="mr-1.5 h-4 w-4 text-[#164E3B] transition-transform duration-200 ease-spring group-hover:scale-110" />
@@ -181,13 +216,13 @@ export function HeroSection() {
               </div>
             </div>
 
-            {/* Integrated Functional Search Command Bar with Smooth Focus Expansion */}
+            {/* Refined Glassmorphic Search Bar Capsule with Tactile Inner Focus Rings */}
             <form
               onSubmit={handleSearchSubmit}
-              className={`mt-4 rounded-2xl border transition-all duration-300 ease-spring bg-white p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl ${
+              className={`mt-3 rounded-2xl border transition-all duration-300 ease-spring backdrop-blur-md bg-white/95 p-2 sm:p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl ${
                 isInputFocused
-                  ? "border-[#164E3B] ring-4 ring-[#164E3B]/10 shadow-xl"
-                  : "border-[#E5E7EB] shadow-[0_4px_24px_-4px_rgba(22,78,59,0.08)]"
+                  ? "border-[#164E3B] ring-4 ring-[#164E3B]/10 shadow-[0_12px_32px_rgba(22,78,59,0.12)] bg-white"
+                  : "border-[#E5E7EB] hover:border-[#C8DEC9] shadow-[0_8px_28px_rgba(22,78,59,0.06)]"
               }`}
             >
               {/* City selector */}
@@ -213,7 +248,7 @@ export function HeroSection() {
               <div className="flex-1 relative">
                 <div
                   className={`flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border transition-colors duration-200 ${
-                    isInputFocused ? "border-[#164E3B] bg-white" : "border-[#E5E7EB]"
+                    isInputFocused ? "border-[#164E3B] bg-white ring-2 ring-[#164E3B]/10" : "border-[#E5E7EB]"
                   }`}
                 >
                   <input
@@ -288,12 +323,48 @@ export function HeroSection() {
               {/* Search button with spring feedback */}
               <Button
                 type="submit"
-                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-10 px-5 rounded-xl shrink-0 active-press shadow-xs"
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-10 px-5 rounded-xl shrink-0 active-press shadow-xs hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
               >
                 <Search className="mr-1.5 h-3.5 w-3.5" />
                 <span>Search</span>
               </Button>
             </form>
+
+            {/* ── Live Social Proof Strip: Overlapping avatars + Rating + Zero Brokerage ── */}
+            <div className="flex flex-wrap items-center gap-3 pt-1.5">
+              <div className="flex items-center -space-x-2">
+                {RESIDENT_AVATARS.map((avatar, idx) => (
+                  <div
+                    key={idx}
+                    className="relative inline-block h-8 w-8 rounded-full ring-2 ring-white overflow-hidden shrink-0 shadow-2xs"
+                  >
+                    <Image
+                      src={avatar.url}
+                      alt={avatar.name}
+                      width={32}
+                      height={32}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#164E3B] text-[10px] font-extrabold text-white ring-2 ring-white shadow-2xs shrink-0">
+                  +1.2k
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#202520]">
+                <div className="flex items-center text-amber-500">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                </div>
+                <span>4.8/5</span>
+                <span className="text-[#6B7280] font-normal">across 1,200+ verified stays</span>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 rounded-full shadow-2xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#164E3B]" />
+                <span>Zero Brokerage • Instant Visits</span>
+              </div>
+            </div>
 
             {/* All India State & District Quick Pill */}
             <div className="flex items-center gap-2 pt-0.5">
@@ -308,7 +379,7 @@ export function HeroSection() {
               </button>
             </div>
 
-            {/* Meaningful Trust Indicators (Section 6) */}
+            {/* Meaningful Trust Indicators */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />

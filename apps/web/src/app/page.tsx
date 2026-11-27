@@ -6,17 +6,26 @@ import { CommunityTrustSection } from "@/components/home/community-trust-section
 import { TrueCostWidget } from "@/components/home/true-cost-widget";
 import { RoommateCta } from "@/components/home/roommate-cta";
 import { PopularCities } from "@/components/home/popular-cities";
+import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
 
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen bg-[#FAF9F6]">
       <HeroSection />
       <CategoriesSection />
-      <FeaturedListings />
+      <RevealOnScroll direction="up">
+        <FeaturedListings />
+      </RevealOnScroll>
       <CommunityTrustSection />
-      <TrueCostWidget />
-      <RoommateCta />
-      <PopularCities />
+      <RevealOnScroll direction="up">
+        <TrueCostWidget />
+      </RevealOnScroll>
+      <RevealOnScroll direction="up">
+        <RoommateCta />
+      </RevealOnScroll>
+      <RevealOnScroll direction="up">
+        <PopularCities />
+      </RevealOnScroll>
     </div>
   );
 }

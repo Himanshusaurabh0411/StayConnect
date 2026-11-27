@@ -19,6 +19,17 @@ export function Header() {
   const [isAadhaarVerified, setIsAadhaarVerified] = React.useState(false);
   const [indiaPickerOpen, setIndiaPickerOpen] = React.useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = React.useState(false);
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  // Smooth scroll listener for frosted-glass header transition past 40px
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Global Cmd+K / Ctrl+K keyboard shortcut listener
   React.useEffect(() => {
@@ -52,7 +63,14 @@ export function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
+    <header
+      className={cn(
+        "sticky top-0 z-40 w-full transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300",
+        isScrolled
+          ? "border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md shadow-xs"
+          : "border-b border-transparent bg-[#F7F6F1]/85 backdrop-blur-xs"
+      )}
+    >
       <div className="container-app flex h-16 items-center justify-between">
         {/* Brand Logo with Forest Green House Icon */}
         <Link href="/" className="flex items-center gap-2.5 group">
