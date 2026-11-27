@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -32,6 +33,12 @@ export function ShortlistDrawer() {
     openBookingModal,
   } = useShortlist();
 
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Handle escape key and lock scroll
   React.useEffect(() => {
     if (!isDrawerOpen) return;
@@ -46,7 +53,7 @@ export function ShortlistDrawer() {
     };
   }, [isDrawerOpen, closeDrawer]);
 
-  if (!isDrawerOpen) return null;
+  if (!isDrawerOpen || !mounted) return null;
 
   // Comparison metrics across shortlisted stays
   const rents = shortlist.map((p) => p.monthlyRentMin);
@@ -55,12 +62,12 @@ export function ShortlistDrawer() {
   const deposits = shortlist.map((p) => p.securityDeposit);
   const minDeposit = deposits.length > 0 ? Math.min(...deposits) : 0;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="shortlist-drawer-title"
-      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={closeDrawer}
     >
       {/* Drawer Container: Full slide-over on desktop, bottom-sheet on mobile (< 640px) */}
@@ -277,6 +284,7 @@ export function ShortlistDrawer() {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

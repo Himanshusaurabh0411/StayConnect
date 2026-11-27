@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   MapPin,
@@ -30,13 +31,18 @@ export function IndiaStateDistrictPicker({
   onSelectDistrict
 }: IndiaStateDistrictPickerProps) {
   const router = useRouter();
+  const [mounted, setMounted] = React.useState(false);
   const [selectedState, setSelectedState] = React.useState<StateDistrictData>(
     INDIA_STATES_AND_DISTRICTS.find((s) => s.state === "Madhya Pradesh") || INDIA_STATES_AND_DISTRICTS[0]
   );
   const [districtSearch, setDistrictSearch] = React.useState("");
   const [stateSearch, setStateSearch] = React.useState("");
 
-  // Close on ESC
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Close on ESC and lock body scroll
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -53,7 +59,7 @@ export function IndiaStateDistrictPicker({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   // Filter states
   const filteredStates = INDIA_STATES_AND_DISTRICTS.filter((s) =>
@@ -76,24 +82,33 @@ export function IndiaStateDistrictPicker({
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  const modalContent = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="india-navigator-title"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/75 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0F172A]/75 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 -z-10"
         onClick={onClose}
+        aria-hidden="true"
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-3xl rounded-3xl border border-[#E5E7EB] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-8 duration-300 ease-spring flex flex-col max-h-[88vh]">
+      <div
+        className="relative w-full max-w-3xl rounded-3xl border border-[#E5E7EB] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 ease-spring flex flex-col max-h-[88vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-[#E5E7EB] bg-[#FAF9F6] flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-[#E5E7EB] bg-[#FAF9F6] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-[#164E3B] text-white flex items-center justify-center shadow-xs">
+            <div className="h-10 w-10 rounded-2xl bg-[#164E3B] text-white flex items-center justify-center shadow-xs shrink-0">
               <span className="text-lg">🇮🇳</span>
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-[#202520] tracking-tight">
+              <h2 id="india-navigator-title" className="text-base sm:text-lg font-black text-[#202520] tracking-tight">
                 All India State &amp; District Navigator
               </h2>
               <p className="text-xs text-[#6B7280]">
@@ -104,7 +119,7 @@ export function IndiaStateDistrictPicker({
           <button
             type="button"
             onClick={onClose}
-            className="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-[#202520] flex items-center justify-center transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-[#202520] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -112,11 +127,11 @@ export function IndiaStateDistrictPicker({
         </div>
 
         {/* 2-Column Split: Left = States/UTs, Right = Districts & Student Hubs */}
-        <div className="grid grid-cols-1 md:grid-cols-12 flex-1 overflow-hidden divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB]">
+        <div className="grid grid-cols-1 md:grid-cols-12 flex-1 overflow-hidden divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB] min-h-0">
           {/* Left Column (5 cols): 36 States & UTs List */}
-          <div className="md:col-span-5 flex flex-col p-3 sm:p-4 bg-[#F7F6F1] max-h-[350px] md:max-h-none overflow-hidden">
+          <div className="md:col-span-5 flex flex-col p-3 sm:p-4 bg-[#F7F6F1] max-h-[260px] md:max-h-none overflow-hidden">
             {/* State Search Bar */}
-            <div className="relative mb-3">
+            <div className="relative mb-3 shrink-0">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B7280]" />
               <input
                 type="text"
@@ -159,9 +174,9 @@ export function IndiaStateDistrictPicker({
           </div>
 
           {/* Right Column (7 cols): Districts for Selected State */}
-          <div className="md:col-span-7 flex flex-col p-4 sm:p-5 bg-white overflow-hidden">
+          <div className="md:col-span-7 flex flex-col p-4 sm:p-5 bg-white overflow-hidden min-h-0">
             {/* Header info of selected state */}
-            <div className="pb-3 border-b border-[#E5E7EB] space-y-1">
+            <div className="pb-3 border-b border-[#E5E7EB] space-y-1 shrink-0">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#164E3B]">
                   {selectedState.type === "state" ? "State" : "Union Territory"} • {selectedState.districts.length} Districts
@@ -189,7 +204,7 @@ export function IndiaStateDistrictPicker({
             </div>
 
             {/* District Search input */}
-            <div className="relative my-3">
+            <div className="relative my-3 shrink-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B7280]" />
               <input
                 type="text"
@@ -226,13 +241,13 @@ export function IndiaStateDistrictPicker({
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-[#FAF9F6] border-t border-[#E5E7EB] flex items-center justify-between text-xs text-[#6B7280]">
+        <div className="p-3 bg-[#FAF9F6] border-t border-[#E5E7EB] flex items-center justify-between text-xs text-[#6B7280] shrink-0">
           <span>Select any district to discover student PGs &amp; verified stays</span>
           <Button
             size="sm"
             variant="outline"
             onClick={onClose}
-            className="text-xs font-bold border-[#E5E7EB] bg-white hover:bg-[#F7F6F1]"
+            className="text-xs font-bold border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] cursor-pointer"
           >
             Close
           </Button>
@@ -240,4 +255,6 @@ export function IndiaStateDistrictPicker({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   ShieldCheck,
@@ -41,6 +42,11 @@ export function AadhaarVerificationModal({
   const [maskedUid, setMaskedUid] = React.useState("");
   const [verifiedDate, setVerifiedDate] = React.useState("");
   const [resendTimer, setResendTimer] = React.useState(30);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Check if user is already verified from localStorage
   React.useEffect(() => {
@@ -239,10 +245,10 @@ export function AadhaarVerificationModal({
     triggerToast("Verification reset. You can verify again.", "info");
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity animate-in fade-in"
@@ -531,6 +537,7 @@ export function AadhaarVerificationModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

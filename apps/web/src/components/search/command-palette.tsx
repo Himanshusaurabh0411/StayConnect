@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   Search,
@@ -38,7 +39,12 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const { savedCount, openDrawer } = useShortlist();
   const [query, setQuery] = React.useState("");
   const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const [mounted, setMounted] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Command items dictionary
   const items: CommandItem[] = React.useMemo(
@@ -61,115 +67,45 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         category: "Quick Actions",
         icon: Users,
         title: "Find Compatible Roommates",
-        subtitle: "Verified student and professional flatmate profiles",
+        subtitle: "Match by study hours, dietary preference, and budget",
+        badge: "Roommates",
         onSelect: () => {
           onClose();
           router.push("/roommates");
         },
       },
       {
-        id: "dashboard",
+        id: "owner-portal",
         category: "Quick Actions",
         icon: Building,
-        title: "Property Owner / Host Dashboard",
-        subtitle: "Manage occupancy, review visit requests & track revenue",
-        badge: "Host Portal",
+        title: "Host Dashboard",
+        subtitle: "Manage listings, view tour requests, and occupancy analytics",
+        badge: "Host",
         onSelect: () => {
           onClose();
           router.push("/dashboard");
         },
       },
       {
-        id: "list-property",
+        id: "post-stay",
         category: "Quick Actions",
         icon: Home,
-        title: "List Property for Free (Zero Brokerage)",
-        subtitle: "Direct landlord onboarding across all Indian cities",
-        badge: "Free",
+        title: "List a Property (Direct Owner)",
+        subtitle: "Publish student PG or apartment with zero brokerage",
+        badge: "Host",
         onSelect: () => {
           onClose();
           router.push("/owner");
         },
       },
 
-      // Budget & Filter Shortcuts
-      {
-        id: "budget-10k",
-        category: "Budget & Filters",
-        icon: IndianRupee,
-        title: "Affordable Stays Under ₹10,000 /mo",
-        subtitle: "Budget student rooms and shared colony flats",
-        badge: "Budget",
-        onSelect: () => {
-          onClose();
-          router.push("/properties?maxBudget=10000");
-        },
-      },
-      {
-        id: "budget-15k",
-        category: "Budget & Filters",
-        icon: IndianRupee,
-        title: "Stays Between ₹10,000 – ₹15,000 /mo",
-        subtitle: "Private rooms, attached washrooms, and food included",
-        onSelect: () => {
-          onClose();
-          router.push("/properties?maxBudget=15000");
-        },
-      },
-      {
-        id: "filter-pg",
-        category: "Budget & Filters",
-        icon: Home,
-        title: "Student PGs & Hostels with Meals",
-        subtitle: "3 daily home meals, Wi-Fi, laundry & housekeeping",
-        badge: "Most Popular",
-        onSelect: () => {
-          onClose();
-          router.push("/properties?type=pg");
-        },
-      },
-      {
-        id: "filter-coliving",
-        category: "Budget & Filters",
-        icon: Sparkles,
-        title: "Managed Co-Living Studios",
-        subtitle: "Coworking spaces, gym access & flexible leases",
-        onSelect: () => {
-          onClose();
-          router.push("/properties?type=coliving");
-        },
-      },
-      {
-        id: "filter-flats",
-        category: "Budget & Filters",
-        icon: Home,
-        title: "1BHK / 2BHK Direct Owner Flats",
-        subtitle: "Gated societies with zero broker commissions",
-        onSelect: () => {
-          onClose();
-          router.push("/properties?type=flat");
-        },
-      },
-
-      // Localities & Student Hubs
-      {
-        id: "loc-bhopal-manit",
-        category: "Localities & Hubs",
-        icon: MapPin,
-        title: "Kolar Road & Near MANIT",
-        subtitle: "Bhopal • Student colony houses and hostels",
-        badge: "Bhopal",
-        onSelect: () => {
-          onClose();
-          router.push("/properties?city=bhopal&q=Kolar");
-        },
-      },
+      // Popular Localities & Education Hubs
       {
         id: "loc-bhopal-mpnagar",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "MP Nagar & Shivaji Nagar",
-        subtitle: "Bhopal • Central coaching and transit hub",
+        title: "MP Nagar Zone 2, Bhopal",
+        subtitle: "Near Coaching Hubs, MANIT & Bansal College • 120+ Stays",
         badge: "Bhopal",
         onSelect: () => {
           onClose();
@@ -177,11 +113,35 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         },
       },
       {
+        id: "loc-bhopal-kolar",
+        category: "Localities & Hubs",
+        icon: MapPin,
+        title: "Kolar Road & Danish Kunj, Bhopal",
+        subtitle: "LNCT, Sagar Group campus corridor • 85+ Stays",
+        badge: "Bhopal",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?city=bhopal&q=Kolar+Road");
+        },
+      },
+      {
+        id: "loc-bhopal-indrapuri",
+        category: "Localities & Hubs",
+        icon: MapPin,
+        title: "Indrapuri Sector C, Bhopal",
+        subtitle: "BHEL & engineering students hub • 95+ Stays",
+        badge: "Bhopal",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?city=bhopal&q=Indrapuri");
+        },
+      },
+      {
         id: "loc-blr-koramangala",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "Koramangala & Christ University",
-        subtitle: "Bangalore • Startups, cafes, and coliving spaces",
+        title: "Koramangala 4th Block, Bangalore",
+        subtitle: "Christ University & Startup corridor • 140+ Stays",
         badge: "Bangalore",
         onSelect: () => {
           onClose();
@@ -189,49 +149,135 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         },
       },
       {
-        id: "loc-blr-hsr",
+        id: "loc-blr-hbr",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "HSR Layout & BTM Layout",
-        subtitle: "Bangalore • Tech hubs, studios & 1BHKs",
+        title: "HSR Layout Sector 1, Bangalore",
+        subtitle: "NIFT & Manyata connectivity • 110+ Stays",
         badge: "Bangalore",
         onSelect: () => {
           onClose();
-          router.push("/properties?city=bangalore&q=HSR");
+          router.push("/properties?city=bangalore&q=HSR+Layout");
         },
       },
       {
-        id: "loc-delhi-kamlanagar",
+        id: "loc-del-north-campus",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "Kamla Nagar & DU North Campus",
-        subtitle: "Delhi • University student hostels and PG rooms",
-        badge: "Delhi NCR",
+        title: "Kamla Nagar & Hudson Lane, Delhi",
+        subtitle: "DU North Campus (SRCC, Hansraj, Miranda) • 160+ Stays",
+        badge: "Delhi",
         onSelect: () => {
           onClose();
-          router.push("/properties?city=delhi&q=Kamla+Nagar");
+          router.push("/properties?city=delhi&q=North+Campus");
         },
       },
       {
-        id: "loc-pune-vimannagar",
+        id: "loc-del-south-campus",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "Viman Nagar & Symbiosis Hub",
-        subtitle: "Pune • Student apartments and modern coliving",
+        title: "Satya Niketan & South Extension, Delhi",
+        subtitle: "DU South Campus, Venky, LSR • 130+ Stays",
+        badge: "Delhi",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?city=delhi&q=Satya+Niketan");
+        },
+      },
+      {
+        id: "loc-pune-viman",
+        category: "Localities & Hubs",
+        icon: MapPin,
+        title: "Viman Nagar & Phoenix Hub, Pune",
+        subtitle: "Symbiosis International, IT park • 90+ Stays",
         badge: "Pune",
         onSelect: () => {
           onClose();
           router.push("/properties?city=pune&q=Viman+Nagar");
         },
       },
+      {
+        id: "loc-pune-kothrud",
+        category: "Localities & Hubs",
+        icon: MapPin,
+        title: "Kothrud & Karve Nagar, Pune",
+        subtitle: "MIT World Peace University, Cummins • 115+ Stays",
+        badge: "Pune",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?city=pune&q=Kothrud");
+        },
+      },
+
+      // Budget & Quick Filters
+      {
+        id: "budget-under-8k",
+        category: "Budget & Filters",
+        icon: IndianRupee,
+        title: "Budget Stays: Under ₹8,000/month",
+        subtitle: "Triple & Double sharing student rooms with meals",
+        badge: "Under 8k",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?maxPrice=8000");
+        },
+      },
+      {
+        id: "budget-under-12k",
+        category: "Budget & Filters",
+        icon: IndianRupee,
+        title: "Comfort Stays: Under ₹12,000/month",
+        subtitle: "Double sharing with AC, Wi-Fi, and 3 home-style meals",
+        badge: "Under 12k",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?maxPrice=12000");
+        },
+      },
+      {
+        id: "filter-single-rooms",
+        category: "Budget & Filters",
+        icon: Sparkles,
+        title: "Private Single Rooms Only",
+        subtitle: "Attached washroom, private desk, zero roommate lock-in",
+        badge: "Single",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?room=single");
+        },
+      },
+      {
+        id: "filter-zero-deposit",
+        category: "Budget & Filters",
+        icon: ShieldCheck,
+        title: "Zero-Deposit Stays Only",
+        subtitle: "Move in with 1st month rent only; no hefty security advance",
+        badge: "Zero Deposit",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?deposit=zero");
+        },
+      },
+      {
+        id: "filter-coliving-studios",
+        category: "Budget & Filters",
+        icon: Building,
+        title: "Managed Co-Living Studios",
+        subtitle: "Furnished for tech professionals with coworking & gym access",
+        badge: "Co-Living",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?type=coliving");
+        },
+      },
     ],
-    [savedCount, onClose, openDrawer, router]
+    [onClose, openDrawer, router, savedCount]
   );
 
-  // Filter items matching query
+  // Filter items based on user query
   const filtered = React.useMemo(() => {
-    if (!query.trim()) return items;
-    const q = query.toLowerCase().trim();
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
     return items.filter(
       (item) =>
         item.title.toLowerCase().includes(q) ||
@@ -274,14 +320,14 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     };
   }, [isOpen, onClose, filtered, selectedIndex]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
+  const content = (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="cmd-search-input"
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -303,103 +349,119 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
             }}
             className="w-full bg-transparent text-sm font-bold text-[#202520] placeholder:text-[#6B7280] placeholder:font-normal focus:outline-none"
           />
-          <div className="flex items-center gap-1.5 shrink-0">
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-bold text-[#6B7280] bg-white border border-[#E5E7EB] rounded-lg shadow-2xs">
-              ESC
-            </kbd>
+          {query ? (
             <button
               type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-[#6B7280] hover:text-[#202520] hover:bg-white transition-colors cursor-pointer"
-              aria-label="Close command search"
+              onClick={() => setQuery("")}
+              className="p-1 rounded-md text-[#6B7280] hover:text-[#202520]"
+              aria-label="Clear search"
             >
               <X className="h-4 w-4" />
             </button>
-          </div>
+          ) : (
+            <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-white border border-[#E5E7EB] text-[#6B7280]">
+              ESC
+            </kbd>
+          )}
         </div>
 
         {/* Results List */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-1">
-          {filtered.length > 0 ? (
-            filtered.map((item, index) => {
-              const Icon = item.icon;
-              const isSelected = index === selectedIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={item.onSelect}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                  className={`w-full flex items-center justify-between p-3 rounded-2xl text-left transition-all cursor-pointer min-h-[44px] ${
-                    isSelected
-                      ? "bg-[#E7F0E8] text-[#164E3B] shadow-2xs"
-                      : "hover:bg-[#FAF9F6] text-[#202520]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0 pr-2">
-                    <div
-                      className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
-                        isSelected
-                          ? "bg-[#164E3B] text-white border-[#164E3B]"
-                          : "bg-white text-[#164E3B] border-[#E5E7EB]"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
+        <div className="flex-1 overflow-y-auto p-2 divide-y divide-[#E5E7EB]/50">
+          {filtered.length === 0 ? (
+            <div className="p-8 text-center space-y-2">
+              <Search className="h-8 w-8 text-[#9CA3AF] mx-auto" />
+              <p className="text-sm font-bold text-[#202520]">No matching locations or shortcuts</p>
+              <p className="text-xs text-[#6B7280]">
+                Try typing &ldquo;Bhopal&rdquo;, &ldquo;Koramangala&rdquo;, &ldquo;Under 8k&rdquo;, or &ldquo;Single&rdquo;
+              </p>
+            </div>
+          ) : (
+            <div>
+              {/* Group items by category */}
+              {(["Quick Actions", "Localities & Hubs", "Budget & Filters"] as const).map((cat) => {
+                const groupItems = filtered.filter((i) => i.category === cat);
+                if (groupItems.length === 0) return null;
+                return (
+                  <div key={cat} className="py-2">
+                    <div className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#6B7280]">
+                      {cat}
                     </div>
-
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs sm:text-sm font-extrabold truncate">
-                          {item.title}
-                        </span>
-                        {item.badge && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-white border border-[#C8DEC9] text-[#164E3B] shrink-0">
-                            {item.badge}
-                          </span>
-                        )}
-                      </div>
-                      {item.subtitle && (
-                        <p className="text-[11px] text-[#6B7280] truncate mt-0.5">
-                          {item.subtitle}
-                        </p>
-                      )}
+                    <div className="space-y-1 mt-1">
+                      {groupItems.map((item) => {
+                        const globalIdx = filtered.indexOf(item);
+                        const isSelected = globalIdx === selectedIndex;
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={item.onSelect}
+                            onMouseEnter={() => setSelectedIndex(globalIdx)}
+                            className={`w-full flex items-center justify-between p-3 rounded-2xl text-left transition-all cursor-pointer ${
+                              isSelected
+                                ? "bg-[#E7F0E8] text-[#164E3B] font-bold"
+                                : "hover:bg-[#FAF9F6] text-[#202520]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div
+                                className={`flex h-8 w-8 items-center justify-center rounded-xl shrink-0 ${
+                                  isSelected
+                                    ? "bg-[#164E3B] text-white"
+                                    : "bg-[#F7F6F1] text-[#6B7280]"
+                                }`}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold truncate flex items-center gap-2">
+                                  <span>{item.title}</span>
+                                  {item.badge && (
+                                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white border border-[#E5E7EB] text-[#6B7280]">
+                                      {item.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                {item.subtitle && (
+                                  <div className="text-[11px] text-[#6B7280] truncate font-normal">
+                                    {item.subtitle}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <ArrowRight
+                              className={`h-4 w-4 shrink-0 transition-transform ${
+                                isSelected ? "translate-x-0.5 text-[#164E3B]" : "opacity-0"
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-
-                  <ArrowRight
-                    className={`h-4 w-4 shrink-0 transition-transform ${
-                      isSelected ? "translate-x-0.5 text-[#164E3B]" : "text-[#9CA3AF]"
-                    }`}
-                  />
-                </button>
-              );
-            })
-          ) : (
-            <div className="py-12 text-center space-y-2">
-              <p className="text-xs font-bold text-[#202520]">
-                No matching results for &ldquo;{query}&rdquo;
-              </p>
-              <p className="text-[11px] text-[#6B7280]">
-                Try searching for a city like &ldquo;Bhopal&rdquo;, &ldquo;Bangalore&rdquo;, or &ldquo;PG&rdquo;
-              </p>
+                );
+              })}
             </div>
           )}
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="px-4 py-2.5 border-t border-[#E5E7EB] bg-[#FAF9F6] text-[11px] text-[#6B7280] flex items-center justify-between shrink-0">
+        <div className="p-3 bg-[#FAF9F6] border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280] shrink-0">
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white border rounded text-[10px] font-mono">↑</kbd>
-              <kbd className="px-1.5 py-0.5 bg-white border rounded text-[10px] font-mono">↓</kbd> to navigate
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white border border-[#E5E7EB]">↑↓</kbd>
+              <span>to navigate</span>
             </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white border rounded text-[10px] font-mono">↵</kbd> to select
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white border border-[#E5E7EB]">↵</kbd>
+              <span>to select</span>
             </span>
           </div>
-          <span>StayConnect Quick Jump</span>
+          <span className="font-semibold text-[#164E3B]">StayConnect Search</span>
         </div>
       </div>
     </div>
   );
+
+  return createPortal(content, document.body);
 }

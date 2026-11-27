@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   X,
@@ -41,6 +42,11 @@ export function ScheduleVisitModal({
   // Step 1 = Visit & Slot Selection, Step 2 = Contact & Confirmation
   const [step, setStep] = React.useState<1 | 2>(1);
   const [isConfirmed, setIsConfirmed] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Step 1 Form States
   const [visitType, setVisitType] = React.useState<"in_person" | "video">(defaultVisitType);
@@ -145,12 +151,14 @@ export function ScheduleVisitModal({
   );
   const whatsappUrl = `https://wa.me/919876543210?text=${whatsappText}`;
 
-  return (
+  if (!isOpen || !mounted) return null;
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="schedule-visit-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -561,6 +569,7 @@ export function ScheduleVisitModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

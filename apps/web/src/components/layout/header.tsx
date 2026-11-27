@@ -63,14 +63,15 @@ export function Header() {
   ];
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300",
-        isScrolled
-          ? "border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md shadow-xs"
-          : "border-b border-transparent bg-[#F7F6F1]/85 backdrop-blur-xs"
-      )}
-    >
+    <>
+      <header
+        className={cn(
+          "sticky top-0 z-40 w-full transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300",
+          isScrolled
+            ? "border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md shadow-xs"
+            : "border-b border-transparent bg-[#F7F6F1]/85 backdrop-blur-xs"
+        )}
+      >
       <div className="container-app flex h-16 items-center justify-between">
         {/* Brand Logo with Forest Green House Icon */}
         <Link href="/" className="flex items-center gap-2.5 group">
@@ -330,6 +331,8 @@ export function Header() {
         </div>
       )}
 
+      </header>
+
       {/* India 28 States & 8 UTs District Navigator Modal */}
       <IndiaStateDistrictPicker
         isOpen={indiaPickerOpen}
@@ -346,6 +349,6 @@ export function Header() {
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
       />
-    </header>
+    </>
   );
 }
