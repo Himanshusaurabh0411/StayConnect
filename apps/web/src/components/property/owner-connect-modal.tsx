@@ -181,8 +181,8 @@ export function OwnerConnectModal({
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-xl rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
+      {/* Modal Dialog with Spring Slide-Up Motion */}
+      <div className="relative w-full max-w-xl rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-300 ease-spring flex flex-col max-h-[92vh]">
         {/* Modal Header: Verified Owner Summary */}
         <div className="p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#FAF9F6]">
           <div className="flex items-start justify-between gap-3">
@@ -634,15 +634,24 @@ export function OwnerConnectModal({
                   </Button>
                 </form>
               ) : (
-                /* Confirmed Visit Pass Card */
-                <div className="space-y-4 animate-in zoom-in-95">
+                /* Confirmed Visit Pass Card with Animated Checkmark */
+                <div className="space-y-4 animate-in fade-in zoom-in-95 duration-300">
                   <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500/80 space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-emerald-200">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-5 w-5 text-[#059669]" />
-                        <span className="font-extrabold text-sm text-[#059669]">
-                          Visit Pass Confirmed
-                        </span>
+                    <div className="flex items-center justify-between pb-3 border-b border-emerald-200">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                          <svg className="h-5 w-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="20 6 9 17 4 12" className="animate-checkmark" />
+                          </svg>
+                        </div>
+                        <div>
+                          <span className="font-extrabold text-sm text-[#059669] block leading-tight">
+                            Visit Pass Confirmed
+                          </span>
+                          <span className="text-[10px] text-emerald-700 font-medium">
+                            SMS sent to your phone
+                          </span>
+                        </div>
                       </div>
                       <span className="text-[11px] font-mono-numbers font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-300">
                         Pass #{bookingRefId}

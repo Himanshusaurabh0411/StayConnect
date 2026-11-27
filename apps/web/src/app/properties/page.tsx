@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { PropertyCard } from "@/components/property/property-card";
 import { PropertyMapView } from "@/components/property/property-map-view";
+import { PropertySkeleton } from "@/components/property/property-skeleton";
 import { SmartFiltersModal } from "@/components/property/smart-filters-modal";
 import { CompareTray } from "@/components/property/compare-tray";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
@@ -265,13 +266,13 @@ function PropertiesSearchContent() {
             </Button>
           </div>
 
-          {/* Quick-Filter Chips Bar (Horizontally Scrollable) */}
+          {/* Quick-Filter Chips Bar (Horizontally Scrollable with tactile feedback) */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide text-xs pt-1">
             {/* Verified Only Chip */}
             <button
               type="button"
               onClick={() => setVerifiedOnly(!verifiedOnly)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 verifiedOnly
                   ? "bg-[#164E3B] text-white border-[#164E3B] shadow-xs"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -285,7 +286,7 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setSelectedType(selectedType === "pg" ? "all" : "pg")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 selectedType === "pg"
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -299,7 +300,7 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setSelectedType(selectedType === "hostel" ? "all" : "hostel")}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 selectedType === "hostel"
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -312,7 +313,7 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setSelectedType(selectedType === "flat" ? "all" : "flat")}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 selectedType === "flat"
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -325,7 +326,7 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setFoodIncluded(!foodIncluded)}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 foodIncluded
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -338,7 +339,7 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setAcAvailable(!acAvailable)}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 acAvailable
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -351,7 +352,7 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setWifiAvailable(!wifiAvailable)}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 wifiAvailable
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -367,7 +368,7 @@ function PropertiesSearchContent() {
                 setGirlsOnly(!girlsOnly);
                 if (!girlsOnly) setBoysOnly(false);
               }}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 girlsOnly
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -383,7 +384,7 @@ function PropertiesSearchContent() {
                 setBoysOnly(!boysOnly);
                 if (!boysOnly) setGirlsOnly(false);
               }}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all shrink-0 cursor-pointer border ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border ${
                 boysOnly
                   ? "bg-[#164E3B] text-white border-[#164E3B]"
                   : "bg-white text-[#202520] border-[#E5E7EB] hover:bg-[#F7F6F1]"
@@ -396,7 +397,7 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setSmartFiltersOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold transition-all shrink-0 cursor-pointer border border-[#E5E7EB] bg-[#E7F0E8] text-[#164E3B] hover:bg-[#D8EADB]"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold transition-all duration-200 active-press shrink-0 cursor-pointer border border-[#E5E7EB] bg-[#E7F0E8] text-[#164E3B] hover:bg-[#D8EADB]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>All Filters</span>

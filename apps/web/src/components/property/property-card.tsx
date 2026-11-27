@@ -68,6 +68,7 @@ export function PropertyCard({
   isHoveredOnMap = false,
 }: PropertyCardProps) {
   const [isSaved, setIsSaved] = React.useState(false);
+  const [isHeartBursting, setIsHeartBursting] = React.useState(false);
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
 
   // Sync wishlist from localStorage
@@ -108,6 +109,10 @@ export function PropertyCard({
     e.stopPropagation();
     const next = !isSaved;
     setIsSaved(next);
+    if (next) {
+      setIsHeartBursting(true);
+      setTimeout(() => setIsHeartBursting(false), 350);
+    }
     try {
       localStorage.setItem(`stayconnect_fav_${property.id}`, String(next));
       window.dispatchEvent(new Event("storage"));
@@ -145,10 +150,10 @@ export function PropertyCard({
     <div
       onMouseEnter={() => onHover?.(property.id)}
       onMouseLeave={() => onHover?.(null)}
-      className={`group relative rounded-2xl border bg-white overflow-hidden transition-all duration-200 shadow-[0_4px_20px_-4px_rgba(22,78,59,0.06)] active:scale-[0.99] ${
+      className={`group relative rounded-2xl border bg-white overflow-hidden transition-all duration-240 ease-spring card-hover-system active:scale-[0.99] ${
         isHoveredOnMap
           ? "border-[#164E3B] shadow-xl ring-2 ring-[#164E3B]/20 scale-[1.01]"
-          : "border-[#E5E7EB] hover:border-[#164E3B]/40 hover:shadow-lg"
+          : "border-[#E5E7EB] hover:border-[#164E3B]/40"
       } ${isHorizontal ? "flex flex-col sm:flex-row" : "flex flex-col justify-between"}`}
     >
       {/* Clickable Overlay Link covering whole card */}
@@ -174,7 +179,7 @@ export function PropertyCard({
             alt={`${property.name} - Photo ${currentImageIndex + 1}`}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-320 ease-spring group-hover:scale-[1.03]"
             priority={false}
           />
         </div>
@@ -197,15 +202,20 @@ export function PropertyCard({
           )}
         </div>
 
-        {/* Top Right Wishlist Button */}
+        {/* Top Right Wishlist Button with Heart Burst Animation */}
         <button
           type="button"
           onClick={handleWishlistToggle}
-          className="absolute top-2.5 right-2.5 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-[#202520] shadow-xs hover:bg-white hover:text-[#F4A261] hover:scale-110 active:scale-95 transition-all cursor-pointer"
+          className="absolute top-2.5 right-2.5 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 backdrop-blur-md text-[#202520] shadow-xs hover:bg-white hover:text-[#F4A261] active:scale-90 transition-all cursor-pointer relative"
           aria-label="Save to wishlist"
         >
+          {isHeartBursting && (
+            <span className="absolute inset-0 rounded-full bg-[#F4A261]/30 animate-pulse-ring pointer-events-none" />
+          )}
           <Heart
             className={`h-3.5 w-3.5 transition-colors ${
+              isHeartBursting ? "animate-heart-burst" : ""
+            } ${
               isSaved ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]"
             }`}
           />
@@ -231,13 +241,13 @@ export function PropertyCard({
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
 
-            {/* Dots */}
-            <div className="absolute bottom-2 right-2.5 z-20 flex items-center gap-1">
+            {/* Dots with Smooth Spring Expansion */}
+            <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5 p-1 rounded-full bg-black/30 backdrop-blur-xs">
               {photos.map((_, idx) => (
                 <span
                   key={idx}
-                  className={`h-1 rounded-full transition-all duration-200 ${
-                    idx === currentImageIndex ? "w-2.5 bg-white" : "w-1 bg-white/60"
+                  className={`h-1.5 rounded-full transition-all duration-240 ease-spring ${
+                    idx === currentImageIndex ? "w-4 bg-white shadow-xs" : "w-1.5 bg-white/50"
                   }`}
                 />
               ))}

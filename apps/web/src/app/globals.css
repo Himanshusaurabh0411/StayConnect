@@ -101,6 +101,218 @@ h1, h2, h3, h4, .font-heading {
   color: #202520;
 }
 
+/* ── High-Craft Motion & Micro-interaction System (180ms–320ms spring curves) ── */
+:root {
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring-snappy: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --ease-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-micro: 180ms;
+  --duration-card: 240ms;
+  --duration-modal: 300ms;
+}
+
+/* Smooth Spring Utility Classes */
+.ease-spring {
+  transition-timing-function: var(--ease-spring);
+}
+
+.transition-spring {
+  transition-property: transform, opacity, background-color, border-color, box-shadow, color;
+  transition-duration: var(--duration-card);
+  transition-timing-function: var(--ease-spring);
+}
+
+/* Tactile micro-press feedback */
+.active-press {
+  transition: transform var(--duration-micro) var(--ease-spring);
+}
+.active-press:active {
+  transform: scale(0.96);
+}
+
+/* Floating subtle ambient animation */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.animate-float {
+  animation: float-gentle 4.5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 5.2s ease-in-out infinite;
+}
+
+/* Location Pin Pulse Ring */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+/* Connection Line Flowing Dash */
+@keyframes connection-flow {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-connection-dash {
+  stroke-dasharray: 6 6;
+  animation: connection-flow 1.8s linear infinite;
+}
+
+/* Favorite Heart Burst Animation */
+@keyframes heart-burst {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.8);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+  75% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-heart-burst {
+  animation: heart-burst 320ms var(--ease-spring-bounce) forwards;
+}
+
+/* Skeleton Loading Shimmer */
+@keyframes shimmer-slide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(229, 231, 235, 0.6) 0%,
+    rgba(243, 244, 246, 0.95) 50%,
+    rgba(229, 231, 235, 0.6) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-slide 1.8s ease-in-out infinite;
+}
+
+/* SVG Checkmark Draw Animation */
+@keyframes checkmark-stroke {
+  0% {
+    stroke-dashoffset: 48;
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-checkmark {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: checkmark-stroke 450ms var(--ease-spring) forwards;
+}
+
+/* Pill Tab Indicator Glide */
+.pill-tab-glide {
+  transition: transform 260ms var(--ease-spring), width 260ms var(--ease-spring), opacity 180ms ease-out;
+}
+
+/* Card Hover Elevation and 1.03x Image Scale */
+.card-hover-system {
+  transition: transform 240ms var(--ease-spring), box-shadow 240ms var(--ease-spring), border-color 200ms ease;
+}
+.card-hover-system:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -6px rgba(22, 78, 59, 0.08), 0 4px 10px -2px rgba(32, 37, 32, 0.04);
+}
+
+.card-image-scale {
+  transition: transform 320ms var(--ease-spring);
+}
+.card-hover-system:hover .card-image-scale {
+  transform: scale(1.03);
+}
+
+/* Accessibility: prefers-reduced-motion strict compliance */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-float,
+  .animate-float-reverse,
+  .animate-pulse-ring,
+  .animate-connection-dash,
+  .animate-heart-burst,
+  .skeleton-shimmer,
+  .animate-checkmark {
+    animation: none !important;
+  }
+
+  .card-hover-system:hover {
+    transform: none !important;
+  }
+
+  .card-hover-system:hover .card-image-scale {
+    transform: none !important;
+  }
+
+  .active-press:active {
+    transform: none !important;
+  }
+}
+
 /* Tabular Numbers for Pricing, Ratings & Financial Data */
 .tabular-nums, .price-display, [data-price] {
   font-variant-numeric: tabular-nums;

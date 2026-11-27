@@ -19,12 +19,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClayHouse3D, ClayBackpack3D, ClayKeys3D } from "@/components/ui/clay-icons-3d";
+import { HeroMotionVisual } from "@/components/home/hero-motion-visual";
 
 export function HeroSection() {
   const router = useRouter();
   const [selectedCity, setSelectedCity] = React.useState("bhopal");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [stayType, setStayType] = React.useState("all");
+  const [isInputFocused, setIsInputFocused] = React.useState(false);
   const [locationSuggestions, setLocationSuggestions] = React.useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
@@ -137,10 +139,43 @@ export function HeroSection() {
               </Button>
             </div>
 
-            {/* Integrated Functional Search Command Bar */}
+            {/* Stay Type Pill Glider (Tactile feedback & sliding active background) */}
+            <div className="pt-2">
+              <div className="inline-flex p-1 bg-[#E7F0E8] border border-[#C8DEC9] rounded-2xl relative shadow-2xs">
+                {[
+                  { id: "all", label: "All Stays", icon: "✨" },
+                  { id: "pg", label: "Student PG", icon: "🏠" },
+                  { id: "hostel", label: "Hostel", icon: "🛏️" },
+                  { id: "flat", label: "Flatshare", icon: "🏢" },
+                ].map((tab) => {
+                  const isActive = stayType === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setStayType(tab.id)}
+                      className={`relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 active-press cursor-pointer ${
+                        isActive
+                          ? "bg-[#164E3B] text-white shadow-xs"
+                          : "text-[#202520] hover:text-[#164E3B]"
+                      }`}
+                    >
+                      <span className="text-xs">{tab.icon}</span>
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Integrated Functional Search Command Bar with Smooth Focus Expansion */}
             <form
               onSubmit={handleSearchSubmit}
-              className="mt-6 rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-[0_4px_24px_-4px_rgba(22,78,59,0.08)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl"
+              className={`mt-4 rounded-2xl border transition-all duration-300 ease-spring bg-white p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl ${
+                isInputFocused
+                  ? "border-[#164E3B] ring-4 ring-[#164E3B]/10 shadow-xl"
+                  : "border-[#E5E7EB] shadow-[0_4px_24px_-4px_rgba(22,78,59,0.08)]"
+              }`}
             >
               {/* City selector */}
               <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] sm:w-40 shrink-0">
@@ -161,14 +196,25 @@ export function HeroSection() {
                 </select>
               </div>
 
-              {/* Locality / College input with free live suggestions */}
+              {/* Locality / College input with free live suggestions & Focus Glow */}
               <div className="flex-1 relative">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB]">
+                <div
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border transition-colors duration-200 ${
+                    isInputFocused ? "border-[#164E3B] bg-white" : "border-[#E5E7EB]"
+                  }`}
+                >
                   <input
                     type="text"
                     placeholder="Locality, university, or landmark..."
                     value={searchQuery}
-                    onFocus={() => setShowSuggestions(true)}
+                    onFocus={() => {
+                      setIsInputFocused(true);
+                      setShowSuggestions(true);
+                    }}
+                    onBlur={() => {
+                      setIsInputFocused(false);
+                      setTimeout(() => setShowSuggestions(false), 200);
+                    }}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setShowSuggestions(true);
@@ -180,7 +226,7 @@ export function HeroSection() {
                     onClick={handleDetectLocation}
                     disabled={isDetectingLocation}
                     title="Detect nearby locality via GPS"
-                    className="inline-flex items-center gap-1 text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] hover:bg-[#D8EADB] border border-[#C8DEC9] px-2 py-1 rounded-md shrink-0 cursor-pointer active:scale-95 transition-all"
+                    className="inline-flex items-center gap-1 text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] hover:bg-[#D8EADB] border border-[#C8DEC9] px-2 py-1 rounded-md shrink-0 cursor-pointer active-press"
                   >
                     <MapPin className="h-3 w-3" />
                     <span>{isDetectingLocation ? "Detecting..." : "Near Me"}</span>
@@ -189,7 +235,7 @@ export function HeroSection() {
 
                 {/* Suggestions Dropdown */}
                 {showSuggestions && locationSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl border border-[#E5E7EB] shadow-xl z-50 overflow-hidden divide-y divide-[#E5E7EB]/70 max-h-56 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl z-50 overflow-hidden divide-y divide-[#E5E7EB]/70 max-h-56 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
                     {locationSuggestions.map((loc, idx) => (
                       <button
                         key={idx}
@@ -204,9 +250,9 @@ export function HeroSection() {
                           }
                           setShowSuggestions(false);
                         }}
-                        className="w-full text-left p-2.5 hover:bg-[#F7F6F1] flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
+                        className="w-full text-left p-3 hover:bg-[#F7F6F1] flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
                       >
-                        <div className="flex items-center gap-2 truncate">
+                        <div className="flex items-center gap-2.5 truncate">
                           <span className="text-sm shrink-0">
                             {loc.type === "college" ? "🎓" : loc.type === "transit" ? "🚇" : "📍"}
                           </span>
@@ -216,7 +262,7 @@ export function HeroSection() {
                           </div>
                         </div>
                         {loc.popularFor && (
-                          <span className="text-[9px] font-bold text-[#164E3B] bg-[#E7F0E8] px-1.5 py-0.5 rounded shrink-0 hidden sm:inline">
+                          <span className="text-[9px] font-bold text-[#164E3B] bg-[#E7F0E8] px-2 py-0.5 rounded shrink-0 hidden sm:inline">
                             {loc.popularFor}
                           </span>
                         )}
@@ -226,25 +272,10 @@ export function HeroSection() {
                 )}
               </div>
 
-              {/* Type */}
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] sm:w-36 shrink-0">
-                <Home className="h-4 w-4 text-[#164E3B] shrink-0" />
-                <select
-                  value={stayType}
-                  onChange={(e) => setStayType(e.target.value)}
-                  className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none cursor-pointer"
-                >
-                  <option value="all">Any Type</option>
-                  <option value="pg">PG</option>
-                  <option value="hostel">Hostel</option>
-                  <option value="flat">Flat</option>
-                </select>
-              </div>
-
-              {/* Search button */}
+              {/* Search button with spring feedback */}
               <Button
                 type="submit"
-                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-10 px-5 rounded-xl shrink-0"
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-10 px-5 rounded-xl shrink-0 active-press shadow-xs"
               >
                 <Search className="mr-1.5 h-3.5 w-3.5" />
                 <span>Search</span>
@@ -272,50 +303,9 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Ground-Level Student Accommodations Visual with Subtle 3D Elements */}
+          {/* Right Column: Layered Vector/3D Motion Visual with Floating Pins & Connection Lines */}
           <div className="lg:col-span-5 relative">
-            {/* Main Realistic Student Living Photo Card */}
-            <div className="relative rounded-3xl overflow-hidden border-2 border-white shadow-xl aspect-[4/3] bg-slate-100">
-              <Image
-                src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=900&q=80"
-                alt="Real 2-storey Indian colony house with student rooms and secure gate"
-                fill
-                sizes="(max-width: 1024px) 100vw, 45vw"
-                className="object-cover"
-                priority
-              />
-
-              {/* Soft overlay gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#103C2E]/80 via-transparent to-transparent pointer-events-none" />
-
-              {/* Bottom Caption Badge on Photo */}
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <span className="inline-flex items-center gap-1 rounded-md bg-[#164E3B] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider mb-1">
-                  Verified Colony Home
-                </span>
-                <p className="text-xs font-semibold leading-snug text-emerald-50">
-                  Independent colony homes, simple PG rooms, study tables &amp; home food.
-                </p>
-              </div>
-            </div>
-
-            {/* Subtle 3D Floating Pill 1: Clay House */}
-            <div className="absolute -top-4 -left-4 bg-white rounded-2xl p-2.5 shadow-xl border border-[#E5E7EB] flex items-center gap-2.5 animate-in fade-in duration-300">
-              <ClayHouse3D size={36} />
-              <div>
-                <p className="text-xs font-extrabold text-[#202520]">Verified PG</p>
-                <p className="text-[10px] font-bold text-[#164E3B]">100% Zero Brokerage</p>
-              </div>
-            </div>
-
-            {/* Subtle 3D Floating Pill 2: Clay Backpack */}
-            <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl p-2.5 shadow-xl border border-[#E5E7EB] flex items-center gap-2.5 animate-in fade-in duration-300">
-              <ClayBackpack3D size={36} />
-              <div>
-                <p className="text-xs font-extrabold text-[#202520]">Near College</p>
-                <p className="text-[10px] text-[#6B7280]">Walking distance</p>
-              </div>
-            </div>
+            <HeroMotionVisual />
           </div>
         </div>
       </div>
