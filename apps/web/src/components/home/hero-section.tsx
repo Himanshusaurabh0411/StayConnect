@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ClayHouse3D, ClayBackpack3D, ClayKeys3D } from "@/components/ui/clay-icons-3d";
 import { HeroMotionVisual } from "@/components/home/hero-motion-visual";
+import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
 
 export function HeroSection() {
   const router = useRouter();
@@ -30,6 +31,7 @@ export function HeroSection() {
   const [locationSuggestions, setLocationSuggestions] = React.useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
+  const [isIndiaPickerOpen, setIsIndiaPickerOpen] = React.useState(false);
 
   // Free GPS Reverse Geocoding via OpenStreetMap API
   const handleDetectLocation = () => {
@@ -293,6 +295,19 @@ export function HeroSection() {
               </Button>
             </form>
 
+            {/* All India State & District Quick Pill */}
+            <div className="flex items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => setIsIndiaPickerOpen(true)}
+                className="inline-flex items-center gap-2 text-xs font-bold text-[#164E3B] bg-[#E7F0E8] hover:bg-[#D8EADB] border border-[#C8DEC9] px-3.5 py-1.5 rounded-xl transition-all duration-200 active-press cursor-pointer shadow-2xs"
+              >
+                <span className="text-sm">🇮🇳</span>
+                <span>Browse All 36 States &amp; 780+ Districts Directory</span>
+                <span className="text-[10px] bg-[#164E3B] text-white px-1.5 py-0.5 rounded-full font-mono">NEW</span>
+              </button>
+            </div>
+
             {/* Meaningful Trust Indicators (Section 6) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
               <div className="flex items-center gap-2">
@@ -320,6 +335,16 @@ export function HeroSection() {
           </div>
         </div>
       </div>
+
+      {/* India 36 States & UTs District Directory Modal */}
+      <IndiaStateDistrictPicker
+        isOpen={isIndiaPickerOpen}
+        onClose={() => setIsIndiaPickerOpen(false)}
+        onSelectDistrict={(state, district) => {
+          setIsIndiaPickerOpen(false);
+          router.push(`/properties?q=${encodeURIComponent(district)}`);
+        }}
+      />
     </section>
   );
 }

@@ -28,6 +28,7 @@ import { PropertySkeleton } from "@/components/property/property-skeleton";
 import { SmartFiltersModal } from "@/components/property/smart-filters-modal";
 import { CompareTray } from "@/components/property/compare-tray";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
+import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
 import { ClayHouse3D, ClayPin3D } from "@/components/ui/clay-icons-3d";
 import { DEMO_PROPERTIES } from "@/data/demo-data";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,7 @@ function PropertiesSearchContent() {
   const [sortBy, setSortBy] = React.useState<string>(urlSort);
   const [cardLayout, setCardLayout] = React.useState<"horizontal" | "vertical">("horizontal");
   const [smartFiltersOpen, setSmartFiltersOpen] = React.useState(false);
+  const [indiaPickerOpen, setIndiaPickerOpen] = React.useState(false);
   const [mobileMapView, setMobileMapView] = React.useState(false);
 
   // Map & Comparison States
@@ -268,6 +270,16 @@ function PropertiesSearchContent() {
 
           {/* Quick-Filter Chips Bar (Horizontally Scrollable with tactile feedback) */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide text-xs pt-1">
+            {/* All India State & District Explorer Button */}
+            <button
+              type="button"
+              onClick={() => setIndiaPickerOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-extrabold transition-all duration-200 active-press shrink-0 cursor-pointer border border-[#164E3B] bg-[#164E3B] text-white hover:bg-[#103C2E] shadow-2xs"
+            >
+              <span className="text-sm">🇮🇳</span>
+              <span>All 36 States & Districts</span>
+            </button>
+
             {/* Verified Only Chip */}
             <button
               type="button"
@@ -617,6 +629,17 @@ function PropertiesSearchContent() {
         onGirlsOnlyChange={setGirlsOnly}
         onReset={handleResetFilters}
         totalResultsCount={filteredProperties.length}
+      />
+
+      {/* India 28 States & 8 UTs District Explorer Modal */}
+      <IndiaStateDistrictPicker
+        isOpen={indiaPickerOpen}
+        onClose={() => setIndiaPickerOpen(false)}
+        onSelectDistrict={(state, district) => {
+          setSearchQuery(district);
+          setSelectedCity("all");
+          setIndiaPickerOpen(false);
+        }}
       />
 
       {/* Owner Direct Connect Modal */}
