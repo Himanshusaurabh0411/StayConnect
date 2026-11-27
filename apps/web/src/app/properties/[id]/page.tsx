@@ -40,8 +40,14 @@ import {
   Train,
   GraduationCap,
   Briefcase,
+  Ruler,
+  Compass,
+  BedDouble,
+  Bath,
+  Droplets,
+  Zap,
 } from "lucide-react";
-import { DEMO_PROPERTIES } from "@/data/demo-data";
+import { DEMO_PROPERTIES, getPropertySpecifications } from "@/data/demo-data";
 import { TrueCostCalculator } from "@/components/property/cost-calculator";
 import { ResidentReviewForm } from "@/components/property/review-form";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
@@ -206,6 +212,9 @@ function PropertyDetailContent() {
   const [selectedTier, setSelectedTier] = React.useState<OccupancyTier>(
     occupancyTiers[1] || occupancyTiers[0]
   );
+
+  // Verified Property & Room Specifications
+  const propertySpecs = React.useMemo(() => getPropertySpecifications(property), [property]);
 
   // Wishlist and Share state
   const [isSaved, setIsSaved] = React.useState(false);
@@ -643,9 +652,11 @@ function PropertyDetailContent() {
 
               {/* In-Page Navigation Tabs */}
               <div className="pt-2 border-t border-[#E5E7EB]/80">
-                <div className="flex items-center gap-6 border-b border-[#E5E7EB] text-xs font-bold">
+                <div className="flex items-center gap-5 sm:gap-6 border-b border-[#E5E7EB] text-xs font-bold overflow-x-auto scrollbar-hide">
                   {[
                     { id: "about", label: "About" },
+                    { id: "specs", label: "Specifications" },
+                    { id: "rules", label: "House Rules" },
                     { id: "amenities", label: "Amenities" },
                     { id: "location", label: "Location" },
                     { id: "reviews", label: "Reviews" },
@@ -757,6 +768,182 @@ function PropertyDetailContent() {
                     </div>
                   );
                 })}
+              </div>
+            </section>
+
+            {/* ── Enhanced Room & Property Specifications Section ── */}
+            <section id="specs" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-6 scroll-mt-24">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-8 w-8 rounded-lg bg-[#E7F0E8] text-[#164E3B] flex items-center justify-center shadow-2xs">
+                      <Ruler className="h-4 w-4" />
+                    </div>
+                    <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
+                      Verified Property &amp; Room Specifications
+                    </h2>
+                  </div>
+                  <p className="text-xs text-[#6B7280] mt-1">
+                    Accurate carpet area, electrical sub-metering, bathroom setup, and inventory verified by StayConnect inspection.
+                  </p>
+                </div>
+                <span className="text-[11px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1 rounded-md self-start sm:self-auto flex items-center gap-1">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#164E3B]" />
+                  <span>100% On-Ground Audited</span>
+                </span>
+              </div>
+
+              {/* Quick Specification Highlights Ribbon */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block">Carpet Area</span>
+                  <span className="text-sm font-extrabold text-[#164E3B] font-mono">{propertySpecs.carpetAreaSqFt} sq.ft</span>
+                  <span className="text-[10px] text-[#6B7280] block">{propertySpecs.floorNumber}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block">Bathroom</span>
+                  <span className="text-xs font-extrabold text-[#202520] block">{propertySpecs.bathroomType}</span>
+                  <span className="text-[10px] text-emerald-700 font-bold block">✓ Geyser Fitted</span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block">Cooling</span>
+                  <span className="text-xs font-extrabold text-[#202520] block">{propertySpecs.coolingType}</span>
+                  <span className="text-[10px] text-[#6B7280] block">{property.hasAC ? "AC Room" : "Airy & Cross-vent"}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block">Power Backup</span>
+                  <span className="text-xs font-extrabold text-[#164E3B] block">100% Inverter</span>
+                  <span className="text-[10px] text-[#6B7280] block">Fans, Lights &amp; Wi-Fi</span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block">Wi-Fi Speed</span>
+                  <span className="text-sm font-extrabold text-[#164E3B] font-mono">150 Mbps</span>
+                  <span className="text-[10px] text-[#6B7280] block">Dual Band Fiber</span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block">Drinking Water</span>
+                  <span className="text-xs font-extrabold text-[#202520] block">Commercial RO</span>
+                  <span className="text-[10px] text-emerald-700 font-bold block">TDS &lt; 90 ppm</span>
+                </div>
+              </div>
+
+              {/* 4 Categorized Detailed Specification Grids */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* 1. Room Architecture & Dimensions */}
+                <div className="p-4 rounded-2xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-[#E5E7EB]">
+                    <Building className="h-4 w-4 text-[#164E3B]" />
+                    <h3 className="text-xs font-extrabold text-[#202520] uppercase tracking-wider">
+                      Room Architecture &amp; Spatial Specs
+                    </h3>
+                  </div>
+                  <dl className="divide-y divide-[#E5E7EB]/60 text-xs">
+                    <div className="py-2 flex items-center justify-between">
+                      <dt className="text-[#6B7280]">Room Carpet Area</dt>
+                      <dd className="font-mono font-bold text-[#202520]">{propertySpecs.carpetAreaSqFt} sq.ft (usable area)</dd>
+                    </div>
+                    <div className="py-2 flex items-center justify-between">
+                      <dt className="text-[#6B7280]">Floor Placement</dt>
+                      <dd className="font-semibold text-[#202520]">{propertySpecs.floorNumber} (Building has {propertySpecs.totalFloors} floors)</dd>
+                    </div>
+                    <div className="py-2 flex items-center justify-between">
+                      <dt className="text-[#6B7280]">Natural Light &amp; Facing</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.facingDirection}</dd>
+                    </div>
+                    <div className="py-2 flex items-center justify-between">
+                      <dt className="text-[#6B7280]">Balcony &amp; Ventilation</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.balconyType}</dd>
+                    </div>
+                    <div className="py-2 flex items-center justify-between">
+                      <dt className="text-[#6B7280]">Flooring &amp; Ceiling</dt>
+                      <dd className="font-semibold text-[#202520]">Vitrified Anti-Skid Tiles • 10 ft Ceiling</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* 2. Room Furnishing & Storage Inventory */}
+                <div className="p-4 rounded-2xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-[#E5E7EB]">
+                    <BedDouble className="h-4 w-4 text-[#164E3B]" />
+                    <h3 className="text-xs font-extrabold text-[#202520] uppercase tracking-wider">
+                      Furnishing &amp; Furniture Inventory
+                    </h3>
+                  </div>
+                  <ul className="space-y-2 text-xs">
+                    {propertySpecs.furnishingList.map((item, idx) => (
+                      <li key={idx} className="flex items-center gap-2 text-[#202520]">
+                        <Check className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* 3. Power, Cooling & Utilities */}
+                <div className="p-4 rounded-2xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-[#E5E7EB]">
+                    <Zap className="h-4 w-4 text-[#164E3B]" />
+                    <h3 className="text-xs font-extrabold text-[#202520] uppercase tracking-wider">
+                      Power, Cooling &amp; Water Utilities
+                    </h3>
+                  </div>
+                  <dl className="divide-y divide-[#E5E7EB]/60 text-xs">
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Inverter Power Backup</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.powerBackup}</dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Sub-Meter &amp; Tariff</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.electricityBilling}</dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Water Supply &amp; Storage</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.waterSupply}</dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Drinking Water Purifier</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.drinkingWater}</dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Hot Water / Geyser</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.geyserCapacity}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* 4. Hygiene, Laundry & Safety Infrastructure */}
+                <div className="p-4 rounded-2xl bg-[#F7F6F1] border border-[#E5E7EB] space-y-3">
+                  <div className="flex items-center gap-2 pb-2 border-b border-[#E5E7EB]">
+                    <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
+                    <h3 className="text-xs font-extrabold text-[#202520] uppercase tracking-wider">
+                      Housekeeping, Laundry &amp; Security
+                    </h3>
+                  </div>
+                  <dl className="divide-y divide-[#E5E7EB]/60 text-xs">
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Housekeeping Schedule</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.housekeepingFrequency}</dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Washing Machine / Laundry</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.laundryFacility}</dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Building Access Control</dt>
+                      <dd className="font-semibold text-[#202520] text-right">{propertySpecs.securityType}</dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Cooking &amp; Kitchen Policy</dt>
+                      <dd className="font-semibold text-[#202520] text-right">
+                        {propertySpecs.cookingAllowed ? "Shared kitchen with gas/induction available" : "Self-cooking prohibited inside rooms (Fresh mess dining included)"}
+                      </dd>
+                    </div>
+                    <div className="py-2 flex items-start justify-between gap-2">
+                      <dt className="text-[#6B7280]">Refrigerator Access</dt>
+                      <dd className="font-semibold text-[#202520]">Common double-door fridge in dining lounge</dd>
+                    </div>
+                  </dl>
+                </div>
               </div>
             </section>
 

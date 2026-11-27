@@ -35,6 +35,30 @@ export type SmokingPreference = "no_smoking" | "smoking_ok" | "outdoors_only";
 export type ProfileVisibility = "public" | "connections_only" | "hidden";
 export type VerificationLevel = 1 | 2 | 3 | 4;
 
+export interface PropertySpecifications {
+  carpetAreaSqFt?: number;
+  floorNumber?: string;
+  totalFloors?: number;
+  facingDirection?: string;
+  balconyType?: string;
+  bathroomType?: "Attached Western" | "Attached Indian" | "Common Western" | "Common Dedicated";
+  geyserInstalled?: boolean;
+  geyserCapacity?: string;
+  waterSupply?: string;
+  drinkingWater?: string;
+  powerBackup?: string;
+  electricityBilling?: string;
+  furnishingList?: string[];
+  studySetup?: string;
+  internetSpeed?: string;
+  housekeepingFrequency?: string;
+  laundryFacility?: string;
+  securityType?: string;
+  coolingType?: "Split Inverter AC" | "Window AC" | "Desert Air Cooler" | "Ceiling Fan Only";
+  cookingAllowed?: boolean;
+  refrigeratorAccess?: boolean;
+}
+
 export interface PropertyCardData {
   id: string;
   name: string;
@@ -74,6 +98,7 @@ export interface PropertyCardData {
   landmarkDistance?: string;
   roomSharingTypes?: string[];
   tenantType?: "students" | "professionals" | "both";
+  specifications?: PropertySpecifications;
 }
 
 export interface RoommateProfile {

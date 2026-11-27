@@ -7,7 +7,7 @@
  * In production, this data will be replaced by real API calls to the backend.
  */
 
-import type { PropertyCardData, RoommateProfile, City } from "./types";
+import type { PropertyCardData, RoommateProfile, City, PropertySpecifications } from "./types";
 
 // ============================================================
 // Popular Cities (Demo)
@@ -986,6 +986,49 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [  {
     tenantType: "professionals",
   },
 ];
+
+/**
+ * Returns comprehensive verified property & room specifications for StayConnect accommodations
+ */
+export function getPropertySpecifications(property: PropertyCardData): Required<PropertySpecifications> {
+  const isAc = property.hasAC ?? true;
+  const isAttached = property.hasAttachedBath ?? true;
+  const hasFood = property.hasFood ?? true;
+  const isFlat = property.type === "flat" || property.type === "independent_house";
+  const isColiving = property.type === "coliving";
+
+  return {
+    carpetAreaSqFt: property.specifications?.carpetAreaSqFt ?? (isFlat ? 680 : isColiving ? 220 : 165),
+    floorNumber: property.specifications?.floorNumber ?? "1st Floor",
+    totalFloors: property.specifications?.totalFloors ?? 3,
+    facingDirection: property.specifications?.facingDirection ?? "East-facing (Ample Morning Sunlight & Cross Ventilation)",
+    balconyType: property.specifications?.balconyType ?? (isFlat ? "2 Private Balconies" : "Attached Room Balcony with Drying Line"),
+    bathroomType: property.specifications?.bathroomType ?? (isAttached ? "Attached Western" : "Common Western"),
+    geyserInstalled: property.specifications?.geyserInstalled ?? true,
+    geyserCapacity: property.specifications?.geyserCapacity ?? "15L Racold Fast-Heating Storage Geyser",
+    waterSupply: property.specifications?.waterSupply ?? "24x7 Municipal & Borewell Supply (Dual 3000L Overhead Tanks)",
+    drinkingWater: property.specifications?.drinkingWater ?? "Commercial 50L/hr RO + UV + TDS Controlled Plant (TDS < 90 ppm)",
+    powerBackup: property.specifications?.powerBackup ?? "100% Inverter Backup for Lights, Fans & Wi-Fi Routers (Up to 8 hours)",
+    electricityBilling: property.specifications?.electricityBilling ?? "Digital Room Sub-meter @ ₹7.50/unit (Direct Domestic Billing)",
+    furnishingList: property.specifications?.furnishingList ?? [
+      "Solid Sheesham Wooden Bed with Storage Box",
+      "5-Inch High-Density Dual Comfort Orthopedic Mattress",
+      "Godrej Steel 2-Door Wardrobe with Internal Locker & Mirror",
+      "Ergonomic Study Desk (3.5 x 2 ft) with Book Shelf",
+      "Breathable Mesh High-Back Study Chair",
+      "Crompton Silent Ceiling Fan + Warm LED Reading Light",
+      "Window Blackout Curtains + Mosquito Mesh"
+    ],
+    studySetup: property.specifications?.studySetup ?? "Dedicated Study Desk with Book Rack, Multi-pin Laptop Point & Ergonomic Chair",
+    internetSpeed: property.specifications?.internetSpeed ?? "150 Mbps Fiber Optic Broadband (Airtel + JioFiber Dual Link)",
+    housekeepingFrequency: property.specifications?.housekeepingFrequency ?? "Daily Room Sweeping & Mopping (Mon–Sat) + Bi-weekly Bathroom Sanitization",
+    laundryFacility: property.specifications?.laundryFacility ?? "Fully Automatic 8.5 kg Front-Load Washing Machine on Terrace (No Extra Charge)",
+    securityType: property.specifications?.securityType ?? "Biometric Fingerprint Gate Entry + 16 HD Night-Vision CCTV Cameras + 24x7 Resident Caretaker",
+    coolingType: property.specifications?.coolingType ?? (isAc ? "Split Inverter AC" : "Ceiling Fan Only"),
+    cookingAllowed: property.specifications?.cookingAllowed ?? (isFlat ? true : hasFood ? false : true),
+    refrigeratorAccess: property.specifications?.refrigeratorAccess ?? true,
+  };
+}
 
 // ============================================================
 // Roommate Profiles (Demo)

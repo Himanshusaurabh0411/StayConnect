@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/utils";
+import { getPropertySpecifications } from "@/data/demo-data";
 import type { PropertyCardData } from "@/data/types";
 
 interface CompareTrayProps {
@@ -300,6 +301,95 @@ export function CompareTray({
                         {p.landmarkDistance || "Near Metro Corridor"}
                       </td>
                     ))}
+                  </tr>
+
+                  {/* Section Divider: Detailed Specifications */}
+                  <tr className="bg-slate-100">
+                    <td colSpan={selectedProperties.length + 1} className="p-2.5 font-extrabold text-[#164E3B] text-[11px] uppercase tracking-wider">
+                      📐 Verified Property &amp; Room Specifications
+                    </td>
+                  </tr>
+
+                  {/* Row: Carpet Area */}
+                  <tr>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Room / Carpet Area</td>
+                    {selectedProperties.map((p) => {
+                      const specs = getPropertySpecifications(p);
+                      return (
+                        <td key={p.id} className="p-3 font-semibold text-[#202520]">
+                          <span className="font-mono font-bold text-[#164E3B]">{specs.carpetAreaSqFt} sq.ft</span>
+                          <span className="block text-[10px] text-[#6B7280]">{specs.floorNumber}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  {/* Row: Washroom & Geyser */}
+                  <tr>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Bathroom &amp; Hot Water</td>
+                    {selectedProperties.map((p) => {
+                      const specs = getPropertySpecifications(p);
+                      return (
+                        <td key={p.id} className="p-3 font-semibold text-[#202520]">
+                          <span>{specs.bathroomType}</span>
+                          <span className="block text-[10px] text-emerald-700 font-bold">✓ {specs.geyserCapacity}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  {/* Row: Power Backup & Cooling */}
+                  <tr>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Power Backup &amp; AC</td>
+                    {selectedProperties.map((p) => {
+                      const specs = getPropertySpecifications(p);
+                      return (
+                        <td key={p.id} className="p-3 font-semibold text-[#202520]">
+                          <span>{specs.coolingType}</span>
+                          <span className="block text-[10px] text-[#6B7280]">{specs.powerBackup}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  {/* Row: Wi-Fi Speed */}
+                  <tr>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Wi-Fi &amp; Internet</td>
+                    {selectedProperties.map((p) => {
+                      const specs = getPropertySpecifications(p);
+                      return (
+                        <td key={p.id} className="p-3 font-semibold text-[#202520]">
+                          <span className="font-bold text-[#164E3B]">{specs.internetSpeed}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  {/* Row: Laundry & Cleaning */}
+                  <tr>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Housekeeping &amp; Laundry</td>
+                    {selectedProperties.map((p) => {
+                      const specs = getPropertySpecifications(p);
+                      return (
+                        <td key={p.id} className="p-3 text-[#202520]">
+                          <span className="font-semibold block">{specs.housekeepingFrequency}</span>
+                          <span className="text-[10px] text-[#6B7280] block mt-0.5">{specs.laundryFacility}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  {/* Row: Security & Entry */}
+                  <tr>
+                    <td className="p-3 font-bold text-[#202520] bg-slate-50/50">Security &amp; Access</td>
+                    {selectedProperties.map((p) => {
+                      const specs = getPropertySpecifications(p);
+                      return (
+                        <td key={p.id} className="p-3 text-[11px] text-[#475569]">
+                          {specs.securityType}
+                        </td>
+                      );
+                    })}
                   </tr>
 
                   {/* Action Link Row */}
