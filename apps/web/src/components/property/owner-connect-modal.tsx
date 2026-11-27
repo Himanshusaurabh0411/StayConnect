@@ -64,6 +64,19 @@ export function OwnerConnectModal({
   const [otpError, setOtpError] = React.useState("");
   const [isCopied, setIsCopied] = React.useState(false);
   const [reportedListing, setReportedListing] = React.useState(false);
+  const [isAadhaarVerified, setIsAadhaarVerified] = React.useState(false);
+
+  // Check Aadhaar verification from localStorage
+  React.useEffect(() => {
+    try {
+      const verified = localStorage.getItem("stayconnect_aadhaar_verified") === "true";
+      setIsAadhaarVerified(verified);
+      if (verified) {
+        const savedName = localStorage.getItem("stayconnect_aadhaar_name");
+        if (savedName) setUserName(savedName);
+      }
+    } catch {}
+  }, [isOpen]);
 
   // Mode B (Schedule Visit) States: 1 = Config, 2 = Confirmed Pass
   const [visitType, setVisitType] = React.useState<"in_person" | "video">("in_person");
@@ -250,12 +263,22 @@ export function OwnerConnectModal({
               {/* Step 1: User Profile & Move-in Details */}
               {unlockStep === 1 && (
                 <form onSubmit={handleRequestOtp} className="space-y-4">
-                  <div className="p-3 bg-orange-50/70 rounded-xl border border-orange-200/70 text-xs text-[#C2410C] flex items-start gap-2">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#164E3B] mt-0.5" />
-                    <p className="leading-relaxed">
-                      <strong>Spam Protection:</strong> Phone numbers are protected to prevent broker spam. Provide your details once to unlock direct calling and WhatsApp chat.
-                    </p>
-                  </div>
+                  {isAadhaarVerified ? (
+                    <div className="p-3 bg-[#E7F0E8] rounded-xl border border-[#C8DEC9] text-xs text-[#164E3B] flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
+                        <span className="font-bold">Aadhaar Verified Citizen • Fast-Track Priority Active</span>
+                      </div>
+                      <span className="text-[10px] bg-[#164E3B] text-white px-2 py-0.5 rounded font-extrabold">Level 2</span>
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-orange-50/70 rounded-xl border border-orange-200/70 text-xs text-[#C2410C] flex items-start gap-2">
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#164E3B] mt-0.5" />
+                      <p className="leading-relaxed">
+                        <strong>Spam Protection:</strong> Phone numbers are protected to prevent broker spam. Provide your details once to unlock direct calling and WhatsApp chat.
+                      </p>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div className="space-y-1">

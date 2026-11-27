@@ -3,14 +3,30 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Heart, Bell, Home, Plus } from "lucide-react";
+import { Menu, X, Heart, Bell, Home, Plus, ShieldCheck, Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
 import { cn } from "@/lib/utils";
 
 export function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [savedCount, setSavedCount] = React.useState(0);
+  const [aadhaarModalOpen, setAadhaarModalOpen] = React.useState(false);
+  const [isAadhaarVerified, setIsAadhaarVerified] = React.useState(false);
+
+  // Sync Aadhaar verification status from localStorage
+  React.useEffect(() => {
+    const checkAadhaar = () => {
+      try {
+        setIsAadhaarVerified(localStorage.getItem("stayconnect_aadhaar_verified") === "true");
+      } catch {}
+    };
+
+    checkAadhaar();
+    window.addEventListener("stayconnect_aadhaar_updated", checkAadhaar);
+    return () => window.removeEventListener("stayconnect_aadhaar_updated", checkAadhaar);
+  }, []);
 
   // Read saved wishlist count from localStorage
   React.useEffect(() => {
@@ -107,6 +123,29 @@ export function Header() {
             <Bell className="h-4 w-4 text-[#202520]" />
           </button>
 
+          {/* Aadhaar Verification Pill */}
+          {isAadhaarVerified ? (
+            <button
+              type="button"
+              onClick={() => setAadhaarModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1.5 text-xs font-extrabold text-[#164E3B] hover:bg-[#d8e8da] transition-colors cursor-pointer shadow-2xs"
+              title="Aadhaar KYC Verified"
+            >
+              <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
+              <span className="hidden md:inline">Aadhaar Verified</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAadhaarModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-bold text-[#164E3B] hover:bg-[#E7F0E8] transition-colors shadow-2xs cursor-pointer"
+              title="Verify your Aadhaar with UIDAI"
+            >
+              <Fingerprint className="h-4 w-4 text-[#164E3B]" />
+              <span className="hidden md:inline">Verify Aadhaar</span>
+            </button>
+          )}
+
           {/* Sign In Pill Button */}
           <Button
             size="sm"
@@ -182,6 +221,17 @@ export function Header() {
             >
               Trust &amp; Safety
             </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setAadhaarModalOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#164E3B] bg-[#E7F0E8] flex items-center justify-between"
+            >
+              <span>{isAadhaarVerified ? "✓ Aadhaar Verified" : "Verify Aadhaar with UIDAI"}</span>
+              <ShieldCheck className="h-4 w-4" />
+            </button>
           </nav>
 
           <div className="pt-2 border-t border-[#E5E7EB] flex flex-col gap-2">
@@ -206,6 +256,12 @@ export function Header() {
           </div>
         </div>
       )}
+
+      {/* Aadhaar Verification Modal */}
+      <AadhaarVerificationModal
+        isOpen={aadhaarModalOpen}
+        onClose={() => setAadhaarModalOpen(false)}
+      />
     </header>
   );
 }

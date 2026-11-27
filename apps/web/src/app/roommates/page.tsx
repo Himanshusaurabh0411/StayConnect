@@ -195,7 +195,7 @@ function RoommateFinderContent() {
                   <div className="flex flex-col items-end gap-1">
                     <span className="inline-flex items-center gap-1 rounded-md bg-[#E7F0E8] px-2 py-0.5 text-[11px] font-bold text-[#164E3B] border border-[#C8DEC9]">
                       <ShieldCheck className="h-3 w-3 text-[#164E3B]" />
-                      ID Checked
+                      Aadhaar Verified
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-md tabular-nums font-mono">
                       <Sparkles className="h-3 w-3 text-[#F4A261]" />
@@ -216,36 +216,36 @@ function RoommateFinderContent() {
 
                 {/* Preferences Matrix */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl">
-                    <span className="text-[#64748B] block text-[10px] uppercase font-bold">
+                  <div className="p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl">
+                    <span className="text-[#6B7280] block text-[10px] uppercase font-bold">
                       Budget Range
                     </span>
-                    <span className="font-bold text-[#0F172A] tabular-nums font-mono-numbers">
+                    <span className="font-bold text-[#202520] tabular-nums font-mono-numbers">
                       {formatINR(rm.monthlyBudgetMin)} – {formatINR(rm.monthlyBudgetMax)}/mo
                     </span>
                   </div>
 
-                  <div className="p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl">
-                    <span className="text-[#64748B] block text-[10px] uppercase font-bold">
+                  <div className="p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl">
+                    <span className="text-[#6B7280] block text-[10px] uppercase font-bold">
                       Move-in Date
                     </span>
-                    <span className="font-bold text-[#0F172A]">Next 2-3 Weeks</span>
+                    <span className="font-bold text-[#202520]">Next 2-3 Weeks</span>
                   </div>
 
-                  <div className="p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl">
-                    <span className="text-[#64748B] block text-[10px] uppercase font-bold">
+                  <div className="p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl">
+                    <span className="text-[#6B7280] block text-[10px] uppercase font-bold">
                       Diet / Food Preference
                     </span>
-                    <span className="font-bold text-[#0F172A] capitalize">
+                    <span className="font-bold text-[#202520] capitalize">
                       {rm.foodPreference}
                     </span>
                   </div>
 
-                  <div className="p-2.5 bg-[#FAF9F6] border border-[#E2E8F0] rounded-xl">
-                    <span className="text-[#64748B] block text-[10px] uppercase font-bold">
+                  <div className="p-2.5 bg-[#F7F6F1] border border-[#E5E7EB] rounded-xl">
+                    <span className="text-[#6B7280] block text-[10px] uppercase font-bold">
                       Smoking Habit
                     </span>
-                    <span className="font-bold text-[#0F172A] capitalize">
+                    <span className="font-bold text-[#202520] capitalize">
                       {rm.smokingPreference.replace("_", " ")}
                     </span>
                   </div>
