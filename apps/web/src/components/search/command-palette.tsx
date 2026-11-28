@@ -49,6 +49,19 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   // Command items dictionary
   const items: CommandItem[] = React.useMemo(
     () => [
+      // AI Search Agent
+      {
+        id: "ai-search-agent",
+        category: "Quick Actions",
+        icon: Sparkles,
+        title: "Ask AI Housing Search Agent",
+        subtitle: "Type or speak in Hindi/English to find your stay using AI (Cmd+J)",
+        badge: "AI Concierge",
+        onSelect: () => {
+          onClose();
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "j", metaKey: true }));
+        },
+      },
       // Quick Actions & Shortlist
       {
         id: "shortlist",

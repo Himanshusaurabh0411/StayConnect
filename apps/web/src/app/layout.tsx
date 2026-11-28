@@ -9,6 +9,7 @@ import { ToastProvider } from "@/components/ui/toast-provider";
 import { ShortlistProvider } from "@/context/shortlist-context";
 import { ShortlistDrawer } from "@/components/property/shortlist-drawer";
 import { GlobalBookingModal } from "@/components/property/global-booking-modal";
+import { AISearchAgentModal } from "@/components/ai/ai-search-agent-modal";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -58,6 +59,7 @@ export default function RootLayout({
             </Suspense>
             <ShortlistDrawer />
             <GlobalBookingModal />
+            <AISearchAgentModal />
           </ShortlistProvider>
         </ToastProvider>
       </body>

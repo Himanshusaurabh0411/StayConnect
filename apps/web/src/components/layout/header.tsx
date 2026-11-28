@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Heart, Bell, Home, Plus, ShieldCheck, Fingerprint, Search } from "lucide-react";
+import { Menu, X, Heart, Bell, Home, Plus, ShieldCheck, Fingerprint, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
@@ -124,6 +124,22 @@ export function Header() {
             <span className="xl:hidden">Search</span>
             <kbd className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-white border border-[#E5E7EB] text-[#6B7280]">
               ⌘K
+            </kbd>
+          </button>
+
+          {/* AI Search Agent Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new KeyboardEvent("keydown", { key: "j", metaKey: true }));
+            }}
+            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#164E3B] bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer shadow-2xs"
+            title="Ask AI Search Agent (Cmd+J)"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-amber-500 animate-pulse" />
+            <span>AI Search</span>
+            <kbd className="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-white border border-emerald-200 text-[#164E3B]">
+              ⌘J
             </kbd>
           </button>
 
