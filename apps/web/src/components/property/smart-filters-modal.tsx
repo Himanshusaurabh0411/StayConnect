@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { X, SlidersHorizontal, ArrowRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -39,18 +40,29 @@ export function SmartFiltersModal({
   onReset,
   totalResultsCount = 24,
 }: SmartFiltersModalProps) {
-  if (!isOpen) return null;
+  const [mounted, setMounted] = React.useState(false);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!isOpen || !mounted) return null;
+
+  const modalContent = (
+    <div className="fixed inset-0 z-[9999] overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#202520]/60 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="fixed inset-0 -z-10"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl z-10 animate-in zoom-in-95 duration-200 space-y-6">
+      <div className="min-h-full w-full flex items-center justify-center p-4 py-8">
+        {/* Modal Dialog Card */}
+        <div
+          className="relative w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl z-10 animate-in zoom-in-95 duration-200 space-y-6 my-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
           <div className="flex items-center gap-2">
@@ -175,5 +187,8 @@ export function SmartFiltersModal({
         </div>
       </div>
     </div>
+  </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

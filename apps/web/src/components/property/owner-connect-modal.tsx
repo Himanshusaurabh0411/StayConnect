@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   X,
@@ -47,7 +48,12 @@ export function OwnerConnectModal({
   ownerPhone = "+91 98450 12894",
   ownerAvatar = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
 }: OwnerConnectModalProps) {
+  const [mounted, setMounted] = React.useState(false);
   const [mode, setMode] = React.useState<"unlock" | "visit">(defaultMode);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Sync mode when defaultMode prop changes
   React.useEffect(() => {
@@ -173,16 +179,23 @@ export function OwnerConnectModal({
   );
   const whatsappUrl = `https://wa.me/919845012894?text=${whatsappMessage}`;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto">
+  if (!isOpen || !mounted) return null;
+
+  const modalContent = (
+    <div className="fixed inset-0 z-[9999] overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0F172A]/75 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 -z-10"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Modal Dialog with Spring Slide-Up Motion / Mobile Bottom Sheet */}
-      <div className="relative w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300 ease-spring flex flex-col max-h-[92vh]">
+      <div className="min-h-full w-full flex items-end sm:items-center justify-center p-0 sm:p-6 py-4 sm:py-8">
+        {/* Modal Dialog with Spring Slide-Up Motion / Mobile Bottom Sheet */}
+        <div
+          className="relative w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300 ease-spring flex flex-col max-h-[92vh] my-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Modal Header: Verified Owner Summary */}
         <div className="p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#FAF9F6]">
           <div className="flex items-start justify-between gap-3">
@@ -715,5 +728,8 @@ export function OwnerConnectModal({
         </div>
       </div>
     </div>
+  </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

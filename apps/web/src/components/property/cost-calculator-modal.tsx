@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import {
   Calculator,
   X,
@@ -24,8 +25,13 @@ export function CostCalculatorModal({
   initialRent = 9500,
   initialDeposit = 18000,
 }: CostCalculatorModalProps) {
+  const [mounted, setMounted] = React.useState(false);
   const [rent, setRent] = React.useState<number>(initialRent);
   const [deposit, setDeposit] = React.useState<number>(initialDeposit);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Close on Escape key
   React.useEffect(() => {
@@ -44,18 +50,23 @@ export function CostCalculatorModal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto">
+  const modalContent = (
+    <div className="fixed inset-0 z-[9999] overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0F172A]/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 -z-10"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Modal Dialog Container / Mobile Bottom Sheet */}
-      <div className="relative w-full max-w-xl rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
+      <div className="min-h-full w-full flex items-end sm:items-center justify-center p-0 sm:p-6 py-4 sm:py-8">
+        {/* Modal Dialog Container / Mobile Bottom Sheet */}
+        <div
+          className="relative w-full max-w-xl rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden z-10 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 flex flex-col max-h-[92vh] my-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Top Bar with Title and Close Button */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[#E2E8F0] bg-[#FAF9F6]">
           <div className="flex items-center gap-2.5">
@@ -128,5 +139,8 @@ export function CostCalculatorModal({
         </div>
       </div>
     </div>
+  </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

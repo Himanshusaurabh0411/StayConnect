@@ -364,13 +364,14 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="cmd-search-input"
-      className="fixed inset-0 z-[9999] flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
-      <div
-        className="relative w-full max-w-2xl bg-white rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 mt-12 sm:mt-0"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="min-h-full w-full flex items-start sm:items-center justify-center p-3 sm:p-6 py-8 sm:py-12">
+        <div
+          className="relative w-full max-w-2xl bg-white rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 my-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Search Bar Input */}
         <div className="flex items-center px-4 py-3.5 border-b border-[#E5E7EB] bg-[#FAF9F6] shrink-0 gap-3">
           <Search className="h-5 w-5 text-[#164E3B] shrink-0" />
@@ -498,6 +499,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         </div>
       </div>
     </div>
+  </div>
   );
 
   return createPortal(content, document.body);

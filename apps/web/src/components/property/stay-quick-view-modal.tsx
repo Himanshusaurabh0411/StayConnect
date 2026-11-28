@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -50,12 +51,17 @@ export function StayQuickViewModal({
   onClose,
   onOpenContact,
 }: StayQuickViewModalProps) {
+  const [mounted, setMounted] = React.useState(false);
   const { isSaved: checkIsSaved, toggleSave, openBookingModal } = useShortlist();
   const isSaved = property ? checkIsSaved(property.id) : false;
   const [activePhotoIndex, setActivePhotoIndex] = React.useState(0);
   const [visitDate, setVisitDate] = React.useState("");
   const [visitTimeSlot, setVisitTimeSlot] = React.useState("Morning (10 AM - 1 PM)");
   const [isVisitScheduled, setIsVisitScheduled] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   React.useEffect(() => {
     setActivePhotoIndex(0);
@@ -76,7 +82,7 @@ export function StayQuickViewModal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen || !property) return null;
+  if (!isOpen || !property || !mounted) return null;
 
   const specs = getPropertySpecifications(property);
 
@@ -131,18 +137,19 @@ export function StayQuickViewModal({
   const totalMonthlyCost = rent + maintenance + electricity + foodCost;
   const dailyEquivalent = Math.round(rent / 30);
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-view-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
-      <div
-        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="min-h-full w-full flex items-center justify-center p-0 sm:p-4 md:p-6 py-4 sm:py-8">
+        <div
+          className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 my-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Header Bar */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E5E7EB] bg-[#FAF9F6] shrink-0">
           <div className="flex items-center gap-2">
@@ -562,5 +569,8 @@ export function StayQuickViewModal({
         </div>
       </div>
     </div>
+  </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

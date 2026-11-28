@@ -158,13 +158,14 @@ export function ScheduleVisitModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="schedule-visit-title"
-      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
-      <div
-        className="relative w-full sm:max-w-xl max-h-[92vh] flex flex-col bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="min-h-full w-full flex items-end sm:items-center justify-center p-0 sm:p-4 py-0 sm:py-8">
+        <div
+          className="relative w-full sm:max-w-xl max-h-[92vh] flex flex-col bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E7EB] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 my-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Mobile Drag Indicator */}
         <div className="sm:hidden w-12 h-1.5 bg-[#E5E7EB] rounded-full mx-auto my-3 shrink-0" />
 
@@ -569,7 +570,8 @@ export function ScheduleVisitModal({
           )}
         </div>
       </div>
-    </div>,
-    document.body
-  );
+    </div>
+  </div>,
+  document.body
+);
 }

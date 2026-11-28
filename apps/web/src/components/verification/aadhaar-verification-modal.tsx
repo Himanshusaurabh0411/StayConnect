@@ -248,15 +248,20 @@ export function AadhaarVerificationModal({
   if (!isOpen || !mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-[9999] overflow-y-auto bg-black/75 backdrop-blur-sm animate-in fade-in">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="fixed inset-0 -z-10"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Modal Card */}
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden z-10 animate-in zoom-in-95 flex flex-col">
+      <div className="min-h-full w-full flex items-center justify-center p-3 sm:p-6 py-6 sm:py-8">
+        {/* Modal Card */}
+        <div
+          className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden z-10 animate-in zoom-in-95 flex flex-col my-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Header */}
         <div className="p-5 sm:p-6 bg-[#F7F6F1] border-b border-[#E5E7EB] flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -537,7 +542,8 @@ export function AadhaarVerificationModal({
           )}
         </div>
       </div>
-    </div>,
-    document.body
-  );
+    </div>
+  </div>,
+  document.body
+);
 }
