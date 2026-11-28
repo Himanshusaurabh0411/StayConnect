@@ -35,6 +35,7 @@ import {
   Shield,
   Layers,
   FileCheck,
+  FileText,
   BadgeCheck,
   Bus,
   Train,
@@ -52,6 +53,10 @@ import { TrueCostCalculator } from "@/components/property/cost-calculator";
 import { ResidentReviewForm } from "@/components/property/review-form";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
 import { ScheduleVisitModal } from "@/components/property/schedule-visit-modal";
+import { TokenPaymentModal } from "@/components/booking/token-payment-modal";
+import { RentalAgreementModal } from "@/components/legal/rental-agreement-modal";
+import { CommuteCalculatorWidget } from "@/components/location/commute-calculator-widget";
+import { InAppMessenger } from "@/components/chat/in-app-messenger";
 import { useShortlist } from "@/context/shortlist-context";
 import { Button } from "@/components/ui/button";
 import { ClayHouse3D } from "@/components/ui/clay-icons-3d";
@@ -370,6 +375,9 @@ function PropertyDetailContent() {
   const [contactModalOpen, setContactModalOpen] = React.useState(false);
   const [contactModalMode, setContactModalMode] = React.useState<"unlock" | "visit">("unlock");
   const [enquirySent, setEnquirySent] = React.useState(false);
+  const [tokenModalOpen, setTokenModalOpen] = React.useState(false);
+  const [agreementModalOpen, setAgreementModalOpen] = React.useState(false);
+  const [inAppChatOpen, setInAppChatOpen] = React.useState(false);
 
   return (
     <div className="bg-[#F7F6F1] min-h-screen pb-24 lg:pb-16 pt-6">
@@ -1480,6 +1488,14 @@ function PropertyDetailContent() {
               </div>
             </section>
 
+            {/* Commute Time Calculator & Campus/Office Geo-Intelligence */}
+            <section id="commute-calculator" className="scroll-mt-24">
+              <CommuteCalculatorWidget
+                propertyCity={property.city}
+                propertyLocality={property.locality}
+              />
+            </section>
+
             {/* 6. Facilities & Verified Amenities */}
             <section id="amenities" className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-2xs space-y-4 scroll-mt-24">
               <h2 className="text-lg font-extrabold text-[#202520] tracking-[-0.02em]">
@@ -1597,26 +1613,57 @@ function PropertyDetailContent() {
                 </span>
               </div>
 
+              {/* 1. Primary Action: Reserve Bed with Token Advance */}
               <Button
-                onClick={() => {
-                  setContactModalMode("unlock");
-                  setContactModalOpen(true);
-                }}
-                className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs shadow-xs active:scale-[0.98] transition-all duration-200"
+                onClick={() => setTokenModalOpen(true)}
+                className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-extrabold text-xs h-11 rounded-xl shadow-md cursor-pointer"
               >
-                <Phone className="mr-2 h-4 w-4" />
-                View Owner Phone Number (Free)
+                <Sparkles className="mr-2 h-4 w-4 text-amber-300" />
+                <span>Reserve Bed • ₹999 Advance (Refundable)</span>
               </Button>
 
-              {/* Schedule Physical Visit */}
+              {/* 2. Schedule Physical Visit */}
               <Button
                 variant="outline"
                 onClick={() => setScheduleVisitOpen(true)}
-                className="w-full text-xs font-bold border-[#E5E7EB] bg-white hover:bg-slate-50 text-[#202520] active:scale-[0.98] transition-all duration-200"
+                className="w-full text-xs font-bold border-[#E5E7EB] bg-white hover:bg-slate-50 text-[#202520] active:scale-[0.98] transition-all duration-200 cursor-pointer h-10"
               >
                 <Calendar className="mr-2 h-4 w-4 text-[#164E3B]" />
                 Schedule Free Property Visit
               </Button>
+
+              {/* 3. In-App Direct Chat with Owner */}
+              <Button
+                variant="outline"
+                onClick={() => setInAppChatOpen(true)}
+                className="w-full text-xs font-bold border-[#C8DEC9] bg-[#E7F0E8] hover:bg-[#d5ebd7] text-[#164E3B] cursor-pointer h-10"
+              >
+                <MessageSquare className="mr-2 h-4 w-4 text-[#164E3B]" />
+                Chat Directly with Owner (Live)
+              </Button>
+
+              {/* 4. Contact Phone Modal */}
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setContactModalMode("unlock");
+                  setContactModalOpen(true);
+                }}
+                className="w-full text-xs font-bold text-[#6B7280] hover:text-[#202520] h-9"
+              >
+                <Phone className="mr-1.5 h-3.5 w-3.5" />
+                View Contact Number
+              </Button>
+
+              {/* 5. Tenancy Agreement Draft Link */}
+              <button
+                type="button"
+                onClick={() => setAgreementModalOpen(true)}
+                className="w-full text-center text-[11px] font-bold text-[#164E3B] hover:underline flex items-center justify-center gap-1 cursor-pointer pt-1"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Preview Standard Rental Agreement Draft</span>
+              </button>
 
               {/* Quick Message Form */}
               {enquirySent ? (
@@ -1800,6 +1847,31 @@ function PropertyDetailContent() {
         property={property}
         isOpen={scheduleVisitOpen}
         onClose={() => setScheduleVisitOpen(false)}
+      />
+
+      {/* Bed Hold & Token Advance Payment Modal */}
+      <TokenPaymentModal
+        property={property}
+        isOpen={tokenModalOpen}
+        onClose={() => setTokenModalOpen(false)}
+        roomType={selectedTier.name}
+      />
+
+      {/* Standard Tenancy Agreement & e-Sign Generator Modal */}
+      <RentalAgreementModal
+        property={property}
+        isOpen={agreementModalOpen}
+        onClose={() => setAgreementModalOpen(false)}
+        monthlyRent={selectedTier.rent}
+      />
+
+      {/* In-App Direct Chat with Owner */}
+      <InAppMessenger
+        isOpen={inAppChatOpen}
+        onClose={() => setInAppChatOpen(false)}
+        propertyName={property.name}
+        propertyCity={property.city}
+        ownerName="Rajesh Sharma (Verified Owner)"
       />
     </div>
   );

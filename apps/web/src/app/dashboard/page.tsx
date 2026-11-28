@@ -28,6 +28,7 @@ import { OccupancyFunnelAnalytics } from "@/components/dashboard/occupancy-funne
 import { VisitRequestsQueue } from "@/components/dashboard/visit-requests-queue";
 import { ListingManagement } from "@/components/dashboard/listing-management";
 import { EditListingDrawer } from "@/components/dashboard/edit-listing-drawer";
+import { SubmeterBillingCalculator } from "@/components/dashboard/submeter-billing-calculator";
 import { Button } from "@/components/ui/button";
 
 function DashboardContent() {
@@ -139,6 +140,11 @@ function DashboardContent() {
               <section aria-label="Visit Requests Queue">
                 <VisitRequestsQueue />
               </section>
+
+              {/* 4. Host Utility & Sub-Meter Electricity ERP */}
+              <section aria-label="Utility and Submeter Billing">
+                <SubmeterBillingCalculator />
+              </section>
             </>
           )}
 
@@ -161,6 +167,7 @@ function DashboardContent() {
             <section aria-label="Detailed Occupancy Breakdown" className="space-y-6">
               <DashboardKpis onReviewPendingVisits={() => setActiveTab("visits")} />
               <OccupancyFunnelAnalytics />
+              <SubmeterBillingCalculator />
             </section>
           )}
         </div>

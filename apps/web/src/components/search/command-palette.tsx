@@ -87,6 +87,30 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         },
       },
       {
+        id: "submeter-calculator",
+        category: "Quick Actions",
+        icon: IndianRupee,
+        title: "Sub-Meter Power Billing & ERP",
+        subtitle: "Compute electricity tariffs, split tenant bills, and generate invoices",
+        badge: "Host ERP",
+        onSelect: () => {
+          onClose();
+          router.push("/dashboard");
+        },
+      },
+      {
+        id: "roommate-quiz",
+        category: "Quick Actions",
+        icon: Sparkles,
+        title: "Roommate Compatibility Matchmaker",
+        subtitle: "Filter by sleep schedule, diet, study vibe, and AC split",
+        badge: "Matchmaker",
+        onSelect: () => {
+          onClose();
+          router.push("/roommates");
+        },
+      },
+      {
         id: "post-stay",
         category: "Quick Actions",
         icon: Home,

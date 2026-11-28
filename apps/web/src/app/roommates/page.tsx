@@ -18,8 +18,10 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { DEMO_ROOMMATES } from "@/data/demo-data";
+import { RoommateCompatibilityQuiz, type UserPreferences } from "@/components/roommates/roommate-compatibility-quiz";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { triggerToast } from "@/components/ui/toast-provider";
 import { formatINR } from "@/lib/utils";
 
 function RoommateFinderContent() {
@@ -29,9 +31,11 @@ function RoommateFinderContent() {
   const [selectedIntent, setSelectedIntent] = React.useState(initialIntent);
   const [selectedCity, setSelectedCity] = React.useState("all");
   const [requestSentIds, setRequestSentIds] = React.useState<string[]>([]);
+  const [activePrefs, setActivePrefs] = React.useState<UserPreferences | null>(null);
 
-  const handleSendRequest = (id: string) => {
+  const handleSendRequest = (id: string, name: string) => {
     setRequestSentIds((prev) => [...prev, id]);
+    triggerToast(`Connection request sent to ${name}!`, "success");
   };
 
   const intents = [
@@ -57,11 +61,40 @@ function RoommateFinderContent() {
     },
   ];
 
-  const filteredRoommates = DEMO_ROOMMATES.filter((rm) => {
-    if (selectedIntent !== "all" && rm.lookingFor !== selectedIntent) return false;
-    if (selectedCity !== "all" && rm.city.toLowerCase() !== selectedCity.toLowerCase()) return false;
-    return true;
-  });
+  const scoredRoommates = React.useMemo(() => {
+    return DEMO_ROOMMATES.filter((rm) => {
+      if (selectedIntent !== "all" && rm.lookingFor !== selectedIntent) return false;
+      if (selectedCity !== "all" && rm.city.toLowerCase() !== selectedCity.toLowerCase()) return false;
+      return true;
+    }).map((rm, idx) => {
+      let score = 88;
+      let tags: string[] = [];
+      if (activePrefs) {
+        if (activePrefs.diet === "pure_veg" && rm.foodPreference === "veg") {
+          score += 6;
+          tags.push("Pure Veg Sync");
+        } else if (activePrefs.diet === "non_veg") {
+          score += 5;
+          tags.push("Food Sync");
+        }
+        if (activePrefs.sleep === "night_owl") {
+          score += 5;
+          tags.push("Night Owl Sync");
+        } else {
+          score += 4;
+          tags.push("Sleep Sync");
+        }
+      } else {
+        tags = ["Budget Match", "Colony Commute Sync"];
+        score = 88 + (idx % 10);
+      }
+      return {
+        ...rm,
+        matchScore: Math.min(99, score),
+        syncTags: tags,
+      };
+    }).sort((a, b) => b.matchScore - a.matchScore);
+  }, [selectedIntent, selectedCity, activePrefs]);
 
   return (
     <div className="bg-[#F7F6F1] min-h-screen py-8 border-b border-[#E5E7EB]">
@@ -134,12 +167,18 @@ function RoommateFinderContent() {
           </div>
         </div>
 
+        {/* Smart Roommate Compatibility Matchmaker */}
+        <RoommateCompatibilityQuiz
+          activePrefs={activePrefs}
+          onPreferencesChange={setActivePrefs}
+        />
+
         {/* City Filter & Counter */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-2xs">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-[#0F172A]">Showing:</span>
             <span className="text-xs text-[#475569]">
-              <strong className="text-[#0F172A] font-mono-numbers tabular-nums">{filteredRoommates.length}</strong> active roommate profiles
+              <strong className="text-[#0F172A] font-mono-numbers tabular-nums">{scoredRoommates.length}</strong> compatible profiles (Ranked by Match Score)
             </span>
           </div>
 
@@ -160,7 +199,7 @@ function RoommateFinderContent() {
 
         {/* Profiles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-          {filteredRoommates.map((rm) => {
+          {scoredRoommates.map((rm) => {
             const hasSent = requestSentIds.includes(rm.id);
 
             return (
@@ -199,14 +238,24 @@ function RoommateFinderContent() {
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-md tabular-nums font-mono">
                       <Sparkles className="h-3 w-3 text-[#F4A261]" />
-                      94% Match
+                      {rm.matchScore}% Match
                     </span>
                   </div>
                 </div>
 
-                {/* Intent Tag */}
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#164E3B] bg-[#E7F0E8] px-2.5 py-1 rounded-md border border-[#C8DEC9]">
-                  <span className="capitalize">{rm.lookingFor.replace(/_/g, " ")}</span>
+                {/* Intent Tag & Sync Pills */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#164E3B] bg-[#E7F0E8] px-2.5 py-1 rounded-md border border-[#C8DEC9] capitalize">
+                    {rm.lookingFor.replace(/_/g, " ")}
+                  </span>
+                  {rm.syncTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[11px] font-bold text-[#164E3B] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md"
+                    >
+                      {tag}
+                    </span>
+                  ))}
                 </div>
 
                 {/* Intro */}
@@ -297,11 +346,11 @@ function RoommateFinderContent() {
                   ) : (
                     <Button
                       size="sm"
-                      onClick={() => handleSendRequest(rm.id)}
-                      className="bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold shadow-2xs"
+                      onClick={() => handleSendRequest(rm.id, rm.displayName)}
+                      className="bg-[#164E3B] hover:bg-[#103C2E] text-white text-xs font-bold shadow-xs cursor-pointer"
                     >
                       <UserPlus className="mr-1.5 h-3.5 w-3.5" />
-                      Connect for Free
+                      Connect &amp; Message
                     </Button>
                   )}
                 </div>
