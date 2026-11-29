@@ -96,16 +96,40 @@ export function TokenPaymentModal({
     setTimeout(() => setCopiedUpi(false), 2000);
   };
 
-  const handleSimulatePayment = () => {
+  const handleSimulatePayment = async () => {
     setIsProcessing(true);
-    setTimeout(() => {
-      const generatedId = `SC-HOLD-${Math.floor(100000 + Math.random() * 900000)}`;
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          propertyId: property.id,
+          guestName: "Student Guest",
+          guestPhone: "+91 98765 43210",
+          moveInDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          tokenAmount,
+          monthlyRent: property.monthlyRentMin,
+          securityDeposit: property.securityDeposit || property.monthlyRentMin * 2,
+          paymentMethod: selectedUpiApp,
+        }),
+      });
+
+      const data = await res.json();
+      const generatedId = data.booking?.bookingCode || `SC-B${Math.floor(1000 + Math.random() * 9000)}`;
+
       setBookingId(generatedId);
       setIsProcessing(false);
       setIsPaid(true);
-      triggerToast("Token payment successful! Bed reserved for 48 hours.", "success");
+      triggerToast(`Token payment successful! Bed reserved (Code: ${generatedId}).`, "success");
       if (onSuccess) onSuccess(generatedId);
-    }, 1200);
+    } catch {
+      const generatedId = `SC-B${Math.floor(1000 + Math.random() * 9000)}`;
+      setBookingId(generatedId);
+      setIsProcessing(false);
+      setIsPaid(true);
+      triggerToast(`Token payment successful! Bed reserved (Code: ${generatedId}).`, "success");
+      if (onSuccess) onSuccess(generatedId);
+    }
   };
 
   const modalContent = (

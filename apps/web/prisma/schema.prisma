@@ -1,0 +1,372 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── Multi-Tenant Organizations / Brands ──
+model Organization {
+  id         String     @id @default(cuid())
+  name       String
+  slug       String     @unique
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  users      User[]
+  properties Property[]
+}
+
+// ── User Management & RBAC ──
+// Roles: "admin", "owner", "staff", "student"
+model User {
+  id                String             @id @default(cuid())
+  organizationId    String?
+  organization      Organization?      @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  role              String             @default("student")
+  phone             String             @unique
+  email             String?            @unique
+  passwordHash      String?
+  isPhoneVerified   Boolean            @default(false)
+  isEmailVerified   Boolean            @default(false)
+  isActive          Boolean            @default(true)
+  lastLoginAt       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  profile           UserProfile?
+  properties        Property[]         @relation("OwnerProperties")
+  bookings          Booking[]          @relation("TenantBookings")
+  occupiedBeds      Bed[]              @relation("OccupantBeds")
+  serviceTickets    ServiceTicket[]    @relation("TenantTickets")
+  assignedTickets   ServiceTicket[]    @relation("AssignedStaffTickets")
+  hostConversations Conversation[]     @relation("HostConversations")
+  tenantConversations Conversation[]   @relation("TenantConversations")
+  sentMessages      Message[]          @relation("SentMessages")
+  roommateProfile   RoommateProfile?
+  kycVerifications  KycVerification[]
+}
+
+model UserProfile {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName    String
+  avatarUrl      String?
+  gender         String?
+  dateOfBirth    DateTime?
+  occupation     String    @default("student")
+  collegeName    String?
+  workplaceName  String?
+  city           String?
+  state          String?
+  bio            String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// ── Property Catalog & Inventory Hierarchy ──
+model Property {
+  id                String             @id @default(cuid())
+  organizationId    String?
+  organization      Organization?      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ownerId           String
+  owner             User               @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Restrict)
+  name              String
+  slug              String             @unique
+  type              String             // "pg", "hostel", "coliving", "flat", "apartment"
+  description       String
+  addressLine1      String
+  locality          String
+  city              String
+  state             String
+  pincode           String
+  latitude          Float
+  longitude         Float
+  monthlyRentMin    Int
+  monthlyRentMax    Int
+  securityDeposit   Int                @default(0)
+  genderPreference  String             @default("any") // "male", "female", "any"
+  furnishingStatus  String             @default("furnished") // "furnished", "semi_furnished", "unfurnished"
+  isVerified        Boolean            @default(false)
+  verificationLevel Int                @default(1)
+  isActive          Boolean            @default(true)
+  isPaused          Boolean            @default(false)
+  totalBeds         Int                @default(0)
+  availableBeds     Int                @default(0)
+  hasFood           Boolean            @default(false)
+  foodCostEstimate  Int?               @default(0)
+  electricityEstimate Int?             @default(650)
+  primaryImageUrl   String?
+  imagesJson        String?            @default("[]") // JSON string of image URLs
+  amenitiesJson     String?            @default("[]") // JSON string of amenities
+  specificationsJson String?           @default("{}") // Full architectural & utility specifications
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  rooms             Room[]
+  bookings          Booking[]
+  rentalAgreements  RentalAgreement[]
+  serviceTickets    ServiceTicket[]
+  submeterBills     SubmeterBill[]
+  visits            PropertyVisit[]
+  conversations     Conversation[]
+  kycRecords        KycVerification[]
+
+  @@index([organizationId, isActive, city])
+  @@index([city, locality])
+}
+
+model Room {
+  id            String          @id @default(cuid())
+  propertyId    String
+  property      Property        @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  roomNumber    String
+  roomType      String          // "single", "double", "triple", "dormitory"
+  monthlyRent   Int
+  totalBeds     Int             @default(1)
+  availableBeds Int             @default(1)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  beds          Bed[]
+  bookings      Booking[]
+  serviceTickets ServiceTicket[]
+  submeterBills SubmeterBill[]
+}
+
+model Bed {
+  id            String          @id @default(cuid())
+  roomId        String
+  room          Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  bedIdentifier String
+  isOccupied    Boolean         @default(false)
+  occupantId    String?
+  occupant      User?           @relation("OccupantBeds", fields: [occupantId], references: [id], onDelete: SetNull)
+  monthlyRent   Int
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  bookings      Booking[]
+}
+
+// ── Bookings & Digital Token Reservations ──
+model Booking {
+  id               String           @id @default(cuid())
+  bookingCode      String           @unique // e.g., "SC-B7892" for frictionless lookup
+  propertyId       String
+  property         Property         @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  roomId           String?
+  room             Room?            @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  bedId            String?
+  bed              Bed?             @relation(fields: [bedId], references: [id], onDelete: SetNull)
+  tenantId         String
+  tenant           User             @relation("TenantBookings", fields: [tenantId], references: [id], onDelete: Restrict)
+  guestName        String           // For frictionless guest lookup
+  guestPhone       String           // For phone verification
+  tokenAmount      Int              @default(999)
+  securityDeposit  Int
+  monthlyRent      Int
+  status           String           @default("token_held") 
+  // Status transitions: "pending_payment" -> "token_held" -> "confirmed" -> "active_stay" -> "checked_out" -> "cancelled"
+  paymentMethod    String           @default("upi")
+  upiTxnId         String?
+  receiptUrl       String?
+  magicLinkToken   String?          @unique // Frictionless guest portal access
+  moveInDate       DateTime
+  moveOutDate      DateTime?
+  tokenExpiresAt   DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  rentalAgreement  RentalAgreement?
+  serviceTickets   ServiceTicket[]
+  submeterBills    SubmeterBill[]
+  conversations    Conversation[]
+
+  @@index([bookingCode])
+  @@index([tenantId, status])
+  @@index([propertyId, status])
+}
+
+// ── Model Tenancy Agreements & e-Signatures ──
+model RentalAgreement {
+  id                  String       @id @default(cuid())
+  bookingId           String       @unique
+  booking             Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  propertyId          String
+  property            Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  eStampSerial        String       @unique // e.g. "IN-DL29481940"
+  monthlyRent         Int
+  securityDeposit     Int
+  lockInMonths        Int          @default(3)
+  noticePeriodDays    Int          @default(30)
+  tenantSignedAt      DateTime?
+  ownerSignedAt       DateTime?
+  tenantSignatureSvg  String?
+  ownerSignatureSvg   String?
+  status              String       @default("pending_signatures") // "draft" | "pending_signatures" | "executed"
+  pdfUrl              String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+}
+
+// ── Guest Service Requests / Ticketing Workflow ──
+model ServiceTicket {
+  id             String       @id @default(cuid())
+  propertyId     String
+  property       Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  bookingId      String
+  booking        Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  roomId         String?
+  room           Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  tenantId       String
+  tenant         User         @relation("TenantTickets", fields: [tenantId], references: [id], onDelete: Cascade)
+  assignedStaffId String?
+  assignedStaff  User?        @relation("AssignedStaffTickets", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  category       String       // "electrical", "plumbing", "wifi", "cleaning", "appliance", "other"
+  title          String
+  description    String
+  priority       String       @default("medium") // "low", "medium", "high", "emergency"
+  status         String       @default("pending") // "pending" -> "in_progress" -> "resolved" -> "closed"
+  photosJson     String?      @default("[]")
+  resolvedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([propertyId, status, priority])
+  @@index([bookingId])
+}
+
+// ── Sub-meter Utility Billing ERP ──
+model SubmeterBill {
+  id              String       @id @default(cuid())
+  propertyId      String
+  property        Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  bookingId       String
+  booking         Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  roomId          String?
+  room            Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  billingMonth    String       // e.g., "Nov 2026"
+  previousReading Float
+  currentReading  Float
+  unitsConsumed   Float
+  ratePerUnit     Float
+  totalAmount     Float
+  discomName      String       // e.g. "BESCOM", "MPPKVVCL", "Tata Power"
+  paymentStatus   String       @default("unpaid") // "unpaid", "paid"
+  invoicePdfUrl   String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([propertyId, billingMonth])
+}
+
+// ── Live In-App Messaging & Concierge ──
+model Conversation {
+  id              String       @id @default(cuid())
+  propertyId      String?
+  property        Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  bookingId       String?
+  booking         Booking?     @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  hostId          String
+  host            User         @relation("HostConversations", fields: [hostId], references: [id], onDelete: Cascade)
+  tenantId        String
+  tenant          User         @relation("TenantConversations", fields: [tenantId], references: [id], onDelete: Cascade)
+  lastMessageAt   DateTime     @default(now())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  messages        Message[]
+
+  @@index([hostId])
+  @@index([tenantId])
+}
+
+model Message {
+  id              String       @id @default(cuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId        String
+  sender          User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  content         String
+  isRead          Boolean      @default(false)
+  readAt          DateTime?
+  createdAt       DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+// ── Property Visits & Tours ──
+model PropertyVisit {
+  id              String       @id @default(cuid())
+  propertyId      String
+  property        Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  visitorName     String
+  visitorPhone    String
+  visitorRole     String       // "student", "professional"
+  visitType       String       @default("in_person") // "in_person", "live_video"
+  preferredDate   DateTime
+  timeSlot        String       // "Morning (10 AM - 1 PM)", etc.
+  status          String       @default("requested") // "requested", "confirmed", "completed", "cancelled"
+  notes           String?
+  hostNotes       String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([propertyId, status])
+}
+
+// ── Roommate Profiles & Compatibility ──
+model RoommateProfile {
+  id                 String       @id @default(cuid())
+  userId             String       @unique
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName        String
+  avatarUrl          String?
+  gender             String?
+  age                Int?
+  occupation         String       @default("student")
+  occupationDetail   String?
+  city               String
+  preferredLocalities String      @default("[]") // JSON string of preferred areas
+  budgetMin          Int
+  budgetMax          Int
+  moveInDate         DateTime?
+  preferredFlatType  String       @default("any")
+  sharingPreference  String       @default("single")
+  foodPreference     String       @default("veg")
+  smokingPreference  String       @default("no_smoking")
+  sleepHabit         String       @default("early") // "early" | "night"
+  dietHabit          String       @default("veg")   // "veg" | "any"
+  studyHabit         String       @default("quiet") // "quiet" | "social"
+  bio                String?
+  isActive           Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([city, isActive])
+}
+
+// ── KYC & Verification Records ──
+model KycVerification {
+  id              String       @id @default(cuid())
+  userId          String?
+  user            User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  propertyId      String?
+  property        Property?    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  type            String       // "aadhaar", "student_id", "property_title", "electricity_bill"
+  status          String       @default("pending") // "pending", "verified", "rejected"
+  documentRef     String?      // DigiLocker / masked token
+  detailsJson     String?      @default("{}")
+  reviewerNotes   String?
+  verifiedAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status, type])
+}

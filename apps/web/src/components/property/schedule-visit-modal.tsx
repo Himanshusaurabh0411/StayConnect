@@ -118,7 +118,7 @@ export function ScheduleVisitModal({
     setStep(2);
   };
 
-  const handleConfirmBooking = (e: React.FormEvent) => {
+  const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || phoneNumber.trim().length < 10) {
       triggerToast("Please provide your name and 10-digit mobile number", "info");
@@ -133,6 +133,29 @@ export function ScheduleVisitModal({
     setBookingRefId(ref);
     setIsConfirmed(true);
     triggerToast(`Tour confirmed! Pass ref: ${ref}`, "success");
+
+    // Persist to backend database API
+    try {
+      const selectedDate = next5Days[selectedDateIndex]?.fullDate || new Date().toISOString();
+      const selectedSlot = timeSlots.find((s) => s.id === selectedTimeSlot)?.hours || "Morning (10 AM - 1 PM)";
+
+      await fetch("/api/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          propertyId: property.id,
+          visitorName: fullName,
+          visitorPhone: phoneNumber,
+          visitorRole: userRole,
+          visitType,
+          preferredDate: new Date().toISOString(),
+          timeSlot: selectedSlot,
+          notes: `Role: ${userRole}. Move-in: ${moveInTiming}. Pass: ${ref}`,
+        }),
+      });
+    } catch (err) {
+      console.warn("Tour booking API error:", err);
+    }
   };
 
   const selectedDateObj = next5Days[selectedDateIndex] || next5Days[0];

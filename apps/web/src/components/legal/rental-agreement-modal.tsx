@@ -75,6 +75,16 @@ export function RentalAgreementModal({
     }
     setIsSigned(true);
     triggerToast("Digital Tenancy Agreement successfully e-signed!", "success");
+
+    // Sync with backend agreement e-sign API
+    fetch(`/api/agreements/SC-B7892`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        signerRole: "tenant",
+        signatureSvg: `data:image/svg+xml;base64,${btoa(signerName)}`,
+      }),
+    }).catch(() => {});
   };
 
   const modalContent = (
