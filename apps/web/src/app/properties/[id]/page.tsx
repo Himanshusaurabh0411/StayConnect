@@ -56,6 +56,7 @@ import { ScheduleVisitModal } from "@/components/property/schedule-visit-modal";
 import { TokenPaymentModal } from "@/components/booking/token-payment-modal";
 import { RentalAgreementModal } from "@/components/legal/rental-agreement-modal";
 import { CommuteCalculatorWidget } from "@/components/location/commute-calculator-widget";
+import { GoogleMapEmbed } from "@/components/map/google-map-embed";
 import { InAppMessenger } from "@/components/chat/in-app-messenger";
 import { useShortlist } from "@/context/shortlist-context";
 import { Button } from "@/components/ui/button";
@@ -1405,6 +1406,34 @@ function PropertyDetailContent() {
                     </a>
                   </div>
                 )}
+
+                {/* Live Interactive Google Map with Roadmap & Satellite View */}
+                <div className="rounded-2xl overflow-hidden border border-[#E5E7EB] bg-white shadow-xs">
+                  <div className="bg-[#FAF9F6] px-4 py-3 border-b border-[#E5E7EB] flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="h-6 w-6 rounded-md bg-[#164E3B] text-white flex items-center justify-center shadow-2xs">
+                        <MapPin className="h-3.5 w-3.5" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-[#202520]">Interactive Google Map &amp; Satellite View</h4>
+                        <p className="text-[10px] text-[#6B7280]">Real Google Maps coordinates &amp; surroundings</p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-mono font-bold text-[#164E3B] bg-[#E7F0E8] px-2 py-0.5 rounded-md border border-[#C8DEC9]">
+                      {property.locality}, {property.city}
+                    </span>
+                  </div>
+                  <GoogleMapEmbed
+                    locationName={property.name}
+                    locality={property.locality}
+                    city={property.city}
+                    latitude={property.latitude}
+                    longitude={property.longitude}
+                    height={360}
+                    showControls={true}
+                    pinTitle={property.name}
+                  />
+                </div>
               </div>
 
               {/* Student Livability & Neighborhood Safety Audit */}

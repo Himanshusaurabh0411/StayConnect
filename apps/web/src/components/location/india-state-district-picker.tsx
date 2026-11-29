@@ -96,11 +96,11 @@ export function IndiaStateDistrictPicker({
         aria-hidden="true"
       />
 
-      {/* Centering wrapper preventing top clipping on small screens */}
-      <div className="min-h-full w-full flex items-center justify-center p-3 sm:p-6 py-6 sm:py-8">
+      {/* Centering wrapper preventing top clipping on all viewports, especially Safari with toolbars */}
+      <div className="min-h-full w-full flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 pt-12 pb-8 sm:py-8">
         {/* Modal Container */}
         <div
-          className="relative w-full max-w-3xl rounded-3xl border border-[#E5E7EB] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 ease-spring flex flex-col max-h-[85vh] my-auto"
+          className="relative w-full max-w-3xl rounded-3xl border border-[#E5E7EB] bg-white shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 ease-spring flex flex-col max-h-[80vh] sm:max-h-[85vh] my-auto shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}

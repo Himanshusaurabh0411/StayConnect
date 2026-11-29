@@ -256,10 +256,10 @@ export function AadhaarVerificationModal({
         aria-hidden="true"
       />
 
-      <div className="min-h-full w-full flex items-center justify-center p-3 sm:p-6 py-6 sm:py-8">
+      <div className="min-h-full w-full flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 pt-12 pb-8 sm:py-8">
         {/* Modal Card */}
         <div
-          className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden z-10 animate-in zoom-in-95 flex flex-col my-auto"
+          className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden z-10 animate-in zoom-in-95 flex flex-col my-auto shrink-0"
           onClick={(e) => e.stopPropagation()}
         >
         {/* Header */}
