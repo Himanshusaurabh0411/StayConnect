@@ -1,26 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, normalizeIndianPhone } from "@/lib/auth";
 import { propertyVisitSchema } from "@/lib/validations";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser(req);
     if (!user) {
-      return NextResponse.json({ error: "Host login required" }, { status: 401 });
+      return NextResponse.json({ error: "Login required" }, { status: 401 });
     }
 
     const { searchParams } = new URL(req.url);
     const propertyId = searchParams.get("propertyId");
     const status = searchParams.get("status");
 
-    const where: any = {};
-    if (user.role === "owner" || user.role === "staff") {
-      if (propertyId) {
-        where.propertyId = propertyId;
-      } else {
-        where.property = { ownerId: user.userId };
-      }
+    const where: Record<string, any> = {};
+    if (user.role === "admin") {
+      if (propertyId) where.propertyId = propertyId;
+    } else if (user.role === "owner" || user.role === "staff") {
+      // IDOR fix: scope strictly to host's properties
+      where.property = {
+        ownerId: user.userId,
+        ...(propertyId ? { id: propertyId } : {}),
+      };
+    } else {
+      // Students only see visits matching their verified phone
+      where.visitorPhone = normalizeIndianPhone(user.phone);
+      if (propertyId) where.propertyId = propertyId;
     }
 
     if (status && status !== "all") {
@@ -44,7 +56,7 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json({ visits, count: visits.length });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Visits GET error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -52,6 +64,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limit = await checkRateLimit(`visit:create:${ip}`, 10, 900);
+    if (!limit.allowed) return rateLimitExceededResponse(limit.resetAt);
+
     const body = await req.json();
     const result = propertyVisitSchema.safeParse(body);
     if (!result.success) {
@@ -63,11 +79,20 @@ export async function POST(req: NextRequest) {
 
     const data = result.data;
 
+    const property = await prisma.property.findUnique({
+      where: { id: data.propertyId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!property || !property.isActive) {
+      return NextResponse.json({ error: "Property not found" }, { status: 404 });
+    }
+
     const visit = await prisma.propertyVisit.create({
       data: {
-        propertyId: data.propertyId,
+        propertyId: property.id,
         visitorName: data.visitorName,
-        visitorPhone: data.visitorPhone,
+        visitorPhone: normalizeIndianPhone(data.visitorPhone),
         visitorRole: data.visitorRole,
         visitType: data.visitType,
         preferredDate: new Date(data.preferredDate),
@@ -80,8 +105,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    await recordAuditLog({
+      action: "PROPERTY_VISIT_REQUESTED",
+      entityType: "PropertyVisit",
+      entityId: visit.id,
+      ipAddress: ip,
+      metadata: { propertyId: property.id, visitType: visit.visitType },
+    });
+
     return NextResponse.json({ success: true, visit }, { status: 201 });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Visit POST error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

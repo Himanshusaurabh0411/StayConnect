@@ -18,6 +18,8 @@ export function ResidentReviewForm({
 }: ReviewFormProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
 
   const [ratings, setRatings] = React.useState({
     overall: 5,
@@ -32,16 +34,47 @@ export function ResidentReviewForm({
 
   const [reviewText, setReviewText] = React.useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    if (onReviewSubmitted) {
-      onReviewSubmitted({
-        propertyId,
-        propertyName,
-        ...ratings,
-        reviewText,
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          propertyId,
+          overallRating: ratings.overall,
+          cleanlinessRating: ratings.cleanliness,
+          foodRating: ratings.food,
+          ownerRating: ratings.owner,
+          waterRating: ratings.water,
+          electricityRating: ratings.electricity,
+          securityRating: ratings.security,
+          maintenanceRating: ratings.maintenance,
+          comment: reviewText,
+        }),
       });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(
+          res.status === 401
+            ? "Please sign in via OTP first so only verified users can post reviews."
+            : data.error || "Unable to submit review."
+        );
+        return;
+      }
+
+      setSubmitted(true);
+      if (onReviewSubmitted) {
+        onReviewSubmitted(data.review);
+      }
+    } catch {
+      setSubmitError("Network error while submitting review.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -136,13 +169,19 @@ export function ResidentReviewForm({
         />
       </div>
 
+      {submitError && (
+        <div className="p-2.5 rounded-lg border border-red-200 bg-red-50 text-red-700 text-[11px]">
+          {submitError}
+        </div>
+      )}
+
       <div className="flex items-center justify-between pt-2">
         <div className="flex items-center gap-1.5 text-[11px] text-foreground-muted">
           <ShieldCheck className="h-3.5 w-3.5 text-secondary" />
           <span>Anti-fraud verified submission</span>
         </div>
-        <Button type="submit" size="sm" className="bg-primary hover:bg-primary-light text-white text-xs font-bold">
-          Submit Review
+        <Button type="submit" size="sm" disabled={submitting} className="bg-primary hover:bg-primary-light text-white text-xs font-bold">
+          {submitting ? "Submitting..." : "Submit Review"}
         </Button>
       </div>
     </form>

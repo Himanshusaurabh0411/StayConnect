@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomBytes, randomInt } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser, getCurrentGuest } from "@/lib/auth";
+import {
+  getCurrentUser,
+  getCurrentGuest,
+  normalizeIndianPhone,
+} from "@/lib/auth";
 import { bookingReserveSchema } from "@/lib/validations";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    const guest = await getCurrentGuest();
+    const user = await getCurrentUser(req);
+    const guest = await getCurrentGuest(req);
 
     if (!user && !guest) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
@@ -16,19 +27,22 @@ export async function GET(req: NextRequest) {
     const propertyId = searchParams.get("propertyId");
     const status = searchParams.get("status");
 
-    const where: any = {};
+    const where: Record<string, any> = {};
 
     if (guest) {
       where.id = guest.bookingId;
     } else if (user) {
-      if (user.role === "owner" || user.role === "staff") {
-        if (propertyId) {
-          where.propertyId = propertyId;
-        } else {
-          where.property = { ownerId: user.userId };
-        }
+      if (user.role === "admin") {
+        if (propertyId) where.propertyId = propertyId;
+      } else if (user.role === "owner" || user.role === "staff") {
+        // IDOR prevention: always scope to properties owned by the authenticated host
+        where.property = {
+          ownerId: user.userId,
+          ...(propertyId ? { id: propertyId } : {}),
+        };
       } else {
         where.tenantId = user.userId;
+        if (propertyId) where.propertyId = propertyId;
       }
     }
 
@@ -61,7 +75,7 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json({ bookings, count: bookings.length });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Bookings GET error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -69,6 +83,11 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limit = await checkRateLimit(`booking:create:${ip}`, 10, 600);
+    if (!limit.allowed) return rateLimitExceededResponse(limit.resetAt);
+
+    const sessionUser = await getCurrentUser(req);
     const body = await req.json();
     const result = bookingReserveSchema.safeParse(body);
     if (!result.success) {
@@ -79,70 +98,144 @@ export async function POST(req: NextRequest) {
     }
 
     const data = result.data;
+    const normalizedPhone = normalizeIndianPhone(data.guestPhone);
 
-    // Check or find tenant user by phone
-    let tenant = await prisma.user.findUnique({
-      where: { phone: data.guestPhone },
-    });
+    const outcome = await prisma.$transaction(async (tx) => {
+      // 1. Validate active property & bed inventory inside serializable/row-locked transaction
+      const property = await tx.property.findUnique({
+        where: { id: data.propertyId },
+      });
 
-    if (!tenant) {
-      tenant = await prisma.user.create({
-        data: {
-          phone: data.guestPhone,
-          role: "student",
-          isPhoneVerified: true,
-          profile: {
-            create: {
-              displayName: data.guestName,
-              occupation: "student",
+      if (!property || !property.isActive || property.isPaused) {
+        return { error: "Selected property is currently unavailable.", status: 404 };
+      }
+
+      if (property.availableBeds <= 0) {
+        return { error: "No vacant beds available at this property.", status: 409 };
+      }
+
+      if (data.bedId) {
+        const bed = await tx.bed.findUnique({
+          where: { id: data.bedId },
+          include: { room: true },
+        });
+        if (!bed || bed.room.propertyId !== property.id) {
+          return { error: "Invalid bed selected for this property.", status: 400 };
+        }
+        if (bed.isOccupied) {
+          return { error: "Selected bed is already occupied.", status: 409 };
+        }
+
+        await tx.bed.update({
+          where: { id: bed.id },
+          data: { isOccupied: true },
+        });
+
+        await tx.room.update({
+          where: { id: bed.roomId },
+          data: { availableBeds: { decrement: 1 } },
+        });
+      }
+
+      // Atomic conditional decrement prevents race condition overbooking
+      const decResult = await tx.property.updateMany({
+        where: { id: property.id, availableBeds: { gt: 0 } },
+        data: { availableBeds: { decrement: 1 } },
+      });
+
+      if (decResult.count === 0) {
+        return { error: "Bed inventory exhausted during reservation.", status: 409 };
+      }
+
+      // 2. Find or create tenant user securely (prefer authenticated session if student)
+      let tenant = sessionUser
+        ? await tx.user.findUnique({ where: { id: sessionUser.userId } })
+        : await tx.user.findUnique({ where: { phone: normalizedPhone } });
+
+      if (!tenant) {
+        tenant = await tx.user.create({
+          data: {
+            phone: normalizedPhone,
+            role: "student",
+            isPhoneVerified: true,
+            profile: {
+              create: {
+                displayName: data.guestName,
+                occupation: "student",
+              },
             },
           },
+        });
+      }
+
+      // Authoritative pricing bounds derived from property DB record
+      const authoritativeRent =
+        data.monthlyRent && data.monthlyRent >= property.monthlyRentMin
+          ? data.monthlyRent
+          : property.monthlyRentMin;
+      const authoritativeDeposit =
+        data.securityDeposit !== undefined
+          ? Math.max(data.securityDeposit, 0)
+          : property.securityDeposit;
+
+      const randomCode = `SC-B${randomInt(1000, 9999)}`;
+      const magicToken = `ml_${randomBytes(16).toString("hex")}`;
+      const tokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+      const booking = await tx.booking.create({
+        data: {
+          bookingCode: randomCode,
+          propertyId: property.id,
+          roomId: data.roomId || null,
+          bedId: data.bedId || null,
+          tenantId: tenant.id,
+          guestName: data.guestName,
+          guestPhone: normalizedPhone,
+          tokenAmount: data.tokenAmount,
+          monthlyRent: authoritativeRent,
+          securityDeposit: authoritativeDeposit,
+          status: "token_held",
+          paymentMethod: data.paymentMethod,
+          upiTxnId: data.upiTxnId || `UPI-HOLD-${randomInt(100000, 999999)}`,
+          moveInDate: new Date(data.moveInDate),
+          magicLinkToken: magicToken,
+          tokenExpiresAt,
+          receiptUrl: `/api/agreements/${randomCode}`,
+        },
+        include: {
+          property: true,
         },
       });
-    }
 
-    // Generate unique booking code e.g. SC-B4819
-    const randomCode = "SC-B" + Math.floor(1000 + Math.random() * 9000);
-    const magicToken = "ml_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
+      const eStampNumber = `IN-DL${randomInt(10000000, 99999999)}`;
+      await tx.rentalAgreement.create({
+        data: {
+          bookingId: booking.id,
+          propertyId: booking.propertyId,
+          eStampSerial: eStampNumber,
+          monthlyRent: booking.monthlyRent,
+          securityDeposit: booking.securityDeposit,
+          status: "pending_signatures",
+        },
+      });
 
-    // 10-minute hold expiry for UPI token
-    const tokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-    const booking = await prisma.booking.create({
-      data: {
-        bookingCode: randomCode,
-        propertyId: data.propertyId,
-        roomId: data.roomId || null,
-        bedId: data.bedId || null,
-        tenantId: tenant.id,
-        guestName: data.guestName,
-        guestPhone: data.guestPhone,
-        tokenAmount: data.tokenAmount,
-        monthlyRent: data.monthlyRent,
-        securityDeposit: data.securityDeposit,
-        status: "token_held",
-        paymentMethod: data.paymentMethod,
-        upiTxnId: data.upiTxnId || `UPI-HOLD-${Math.floor(100000 + Math.random() * 900000)}`,
-        moveInDate: new Date(data.moveInDate),
-        magicLinkToken: magicToken,
-        tokenExpiresAt,
-        receiptUrl: `https://stayconnect.in/receipts/${randomCode}.pdf`,
-      },
-      include: {
-        property: true,
-      },
+      return { booking, tenantId: tenant.id };
     });
 
-    // Create draft rental agreement automatically
-    const eStampNumber = "IN-DL" + Math.floor(10000000 + Math.random() * 90000000);
-    await prisma.rentalAgreement.create({
-      data: {
-        bookingId: booking.id,
-        propertyId: booking.propertyId,
-        eStampSerial: eStampNumber,
-        monthlyRent: booking.monthlyRent,
-        securityDeposit: booking.securityDeposit,
-        status: "pending_signatures",
+    if ("error" in outcome) {
+      return NextResponse.json({ error: outcome.error }, { status: outcome.status });
+    }
+
+    await recordAuditLog({
+      actorUserId: outcome.tenantId,
+      action: "BOOKING_TOKEN_RESERVED",
+      entityType: "Booking",
+      entityId: outcome.booking.id,
+      ipAddress: ip,
+      metadata: {
+        bookingCode: outcome.booking.bookingCode,
+        propertyId: outcome.booking.propertyId,
+        tokenAmount: outcome.booking.tokenAmount,
       },
     });
 
@@ -150,20 +243,20 @@ export async function POST(req: NextRequest) {
       {
         success: true,
         booking: {
-          id: booking.id,
-          bookingCode: booking.bookingCode,
-          status: booking.status,
-          tokenAmount: booking.tokenAmount,
-          moveInDate: booking.moveInDate,
-          tokenExpiresAt: booking.tokenExpiresAt,
-          guestName: booking.guestName,
-          propertyName: booking.property.name,
-          magicLinkToken: booking.magicLinkToken,
+          id: outcome.booking.id,
+          bookingCode: outcome.booking.bookingCode,
+          status: outcome.booking.status,
+          tokenAmount: outcome.booking.tokenAmount,
+          moveInDate: outcome.booking.moveInDate,
+          tokenExpiresAt: outcome.booking.tokenExpiresAt,
+          guestName: outcome.booking.guestName,
+          propertyName: outcome.booking.property.name,
+          magicLinkToken: outcome.booking.magicLinkToken,
         },
       },
       { status: 201 }
     );
-  } catch (err: any) {
+  } catch (err) {
     console.error("Booking reservation error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

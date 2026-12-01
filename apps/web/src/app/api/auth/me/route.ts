@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { getCurrentUser, getCurrentGuest } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -43,6 +44,7 @@ export async function GET(req: NextRequest) {
       guest: bookingDetails,
     });
   } catch (err: any) {
+    unstable_rethrow(err);
     console.error("Auth me error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

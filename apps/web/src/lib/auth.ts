@@ -1,11 +1,59 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { createHash } from "crypto";
 import { prisma } from "./prisma";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "stayconnect_dev_secret_key_minimum_32_characters_for_hmac_sha256"
-);
+const DEV_FALLBACK_SECRET =
+  "stayconnect_local_dev_only_secret_key_change_in_production_64chars";
+
+function getJwtSecretBytes(): Uint8Array {
+  const configured =
+    process.env.JWT_SECRET ||
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET;
+
+  if (!configured) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "CRITICAL SECURITY ERROR: JWT_SECRET / AUTH_SECRET is not set in production environment."
+      );
+    }
+    return new TextEncoder().encode(DEV_FALLBACK_SECRET);
+  }
+
+  if (configured.length < 32 && process.env.NODE_ENV === "production") {
+    throw new Error("CRITICAL SECURITY ERROR: JWT_SECRET must be at least 32 characters.");
+  }
+
+  return new TextEncoder().encode(configured);
+}
+
+/**
+ * Formats 10-digit Indian phone numbers consistently to "+91 XXXXX XXXXX"
+ * matching seeded records and preventing duplicate accounts.
+ */
+export function normalizeIndianPhone(input: string): string {
+  const digits = input.replace(/\D/g, "").slice(-10);
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return input.trim();
+}
+
+export function extractTenDigitPhone(input: string): string {
+  return input.replace(/\D/g, "").slice(-10);
+}
+
+export function hashOtp(phone: string, otp: string): string {
+  const salt =
+    process.env.JWT_SECRET ||
+    process.env.AUTH_SECRET ||
+    DEV_FALLBACK_SECRET;
+  return createHash("sha256")
+    .update(`${normalizeIndianPhone(phone)}:${otp}:${salt}`)
+    .digest("hex");
+}
 
 export interface UserSessionPayload {
   userId: string;
@@ -13,6 +61,7 @@ export interface UserSessionPayload {
   organizationId?: string | null;
   phone: string;
   email?: string | null;
+  tokenVersion?: number;
 }
 
 export interface GuestSessionPayload {
@@ -30,21 +79,22 @@ export async function signUserToken(payload: UserSessionPayload): Promise<string
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(JWT_SECRET);
+    .sign(getJwtSecretBytes());
 }
 
 export async function signGuestToken(payload: GuestSessionPayload): Promise<string> {
   return new SignJWT({ ...payload, isGuest: true })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("30d") // Scoped to stay duration
-    .sign(JWT_SECRET);
+    .setExpirationTime("30d")
+    .sign(getJwtSecretBytes());
 }
 
 // ── Token Verification ──
 export async function verifyUserToken(token: string): Promise<UserSessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecretBytes());
+    if (!payload?.userId || !payload?.role) return null;
     return payload as unknown as UserSessionPayload;
   } catch {
     return null;
@@ -53,16 +103,28 @@ export async function verifyUserToken(token: string): Promise<UserSessionPayload
 
 export async function verifyGuestToken(token: string): Promise<GuestSessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecretBytes());
+    if (!payload?.bookingId || !payload?.tenantId) return null;
     return payload as unknown as GuestSessionPayload;
   } catch {
     return null;
   }
 }
 
+function extractTokenFromReqOrCookies(req?: NextRequest, cookieName = "stayconnect_session"): string | undefined {
+  let token = req?.cookies?.get(cookieName)?.value;
+  if (!token && req && cookieName === "stayconnect_session") {
+    const authHeader = req.headers.get("authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      token = authHeader.substring(7).trim();
+    }
+  }
+  return token;
+}
+
 // ── Session Getters for Server Components & Route Handlers ──
 export async function getCurrentUser(req?: NextRequest): Promise<UserSessionPayload | null> {
-  let token = req?.cookies?.get("stayconnect_session")?.value;
+  let token = extractTokenFromReqOrCookies(req, "stayconnect_session");
   if (!token) {
     try {
       const cookieStore = await cookies();
@@ -76,7 +138,7 @@ export async function getCurrentUser(req?: NextRequest): Promise<UserSessionPayl
 }
 
 export async function getCurrentGuest(req?: NextRequest): Promise<GuestSessionPayload | null> {
-  let token = req?.cookies?.get("stayconnect_guest_session")?.value;
+  let token = extractTokenFromReqOrCookies(req, "stayconnect_guest_session");
   if (!token) {
     try {
       const cookieStore = await cookies();
@@ -89,27 +151,48 @@ export async function getCurrentGuest(req?: NextRequest): Promise<GuestSessionPa
   return verifyGuestToken(token);
 }
 
-// ── Authorization Guards for API Routes ──
+// ── DB-Verified Authorization Guards for API Routes ──
 export async function requireAuth(req?: NextRequest) {
-  let token = req?.cookies.get("stayconnect_session")?.value;
-  if (!token) {
-    const authHeader = req?.headers.get("authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      token = authHeader.substring(7);
-    }
-  }
-  if (!token) {
-    const cookieStore = await cookies();
-    token = cookieStore.get("stayconnect_session")?.value;
-  }
-  if (!token) {
+  const tokenUser = await getCurrentUser(req);
+  if (!tokenUser) {
     return { error: "Unauthorized. Please sign in.", status: 401, user: null };
   }
-  const user = await verifyUserToken(token);
-  if (!user) {
-    return { error: "Invalid or expired session.", status: 401, user: null };
+
+  // Enforce live DB state: ensures suspended accounts and revoked tokenVersions are rejected
+  const dbUser = await prisma.user.findUnique({
+    where: { id: tokenUser.userId },
+    select: {
+      id: true,
+      role: true,
+      organizationId: true,
+      phone: true,
+      email: true,
+      isActive: true,
+      tokenVersion: true,
+    },
+  });
+
+  if (!dbUser || !dbUser.isActive) {
+    return { error: "Account not found or suspended.", status: 401, user: null };
   }
-  return { error: null, status: 200, user };
+
+  if (
+    tokenUser.tokenVersion !== undefined &&
+    dbUser.tokenVersion !== tokenUser.tokenVersion
+  ) {
+    return { error: "Session revoked. Please sign in again.", status: 401, user: null };
+  }
+
+  const liveUser: UserSessionPayload = {
+    userId: dbUser.id,
+    role: dbUser.role as UserSessionPayload["role"],
+    organizationId: dbUser.organizationId,
+    phone: dbUser.phone,
+    email: dbUser.email,
+    tokenVersion: dbUser.tokenVersion,
+  };
+
+  return { error: null, status: 200, user: liveUser };
 }
 
 export async function requireHostOrStaff(req?: NextRequest) {
@@ -131,10 +214,9 @@ export async function requireAdmin(req?: NextRequest) {
 }
 
 // ── Frictionless Guest Verification ──
-// Allows guests to access their active booking via bookingCode + phone
 export async function authenticateGuestByBooking(bookingCode: string, phone: string) {
   const booking = await prisma.booking.findUnique({
-    where: { bookingCode },
+    where: { bookingCode: bookingCode.trim().toUpperCase() },
     include: {
       property: true,
       tenant: true,
@@ -145,11 +227,10 @@ export async function authenticateGuestByBooking(bookingCode: string, phone: str
     return { error: "Booking code not found.", booking: null, token: null };
   }
 
-  // Normalize phone for comparison (match last 10 digits)
-  const cleanInputPhone = phone.replace(/\D/g, "").slice(-10);
-  const cleanGuestPhone = booking.guestPhone.replace(/\D/g, "").slice(-10);
+  const cleanInputPhone = extractTenDigitPhone(phone);
+  const cleanGuestPhone = extractTenDigitPhone(booking.guestPhone);
 
-  if (cleanInputPhone !== cleanGuestPhone) {
+  if (cleanInputPhone.length !== 10 || cleanInputPhone !== cleanGuestPhone) {
     return { error: "Phone number does not match this booking record.", booking: null, token: null };
   }
 
