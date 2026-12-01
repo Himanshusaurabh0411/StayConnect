@@ -38,7 +38,7 @@ const CATEGORIES = [
 
 export function CategoriesSection() {
   return (
-    <section className="relative bg-[#faf9f5] border-b border-[#E5E7EB] pt-6 pb-12 md:pt-8 md:pb-16 overflow-hidden">
+    <section className="relative bg-white border-b border-[#E5E7EB] py-12 md:py-16 overflow-hidden">
       {/* Subtle architectural floorplan/blueprint linework continuation from Hero */}
       <div
         className="absolute inset-0 pointer-events-none select-none opacity-[0.045]"
