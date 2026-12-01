@@ -43,36 +43,33 @@ export function HeroSection() {
   const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
   const [isIndiaPickerOpen, setIsIndiaPickerOpen] = React.useState(false);
 
-  const parallaxBgRef = React.useRef<HTMLDivElement>(null);
+  const imgRef = React.useRef<HTMLImageElement>(null);
 
-  // 60fps GPU-accelerated scroll parallax respecting prefers-reduced-motion
+  // Direct JS ref scroll parallax updated inside requestAnimationFrame
   React.useEffect(() => {
-    const el = parallaxBgRef.current;
-    if (!el || typeof window === "undefined") return;
+    const imgEl = imgRef.current;
+    if (!imgEl || typeof window === "undefined") return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionQuery.matches) {
-      el.style.transform = "translate3d(0, 0, 0) scale(1)";
+      imgEl.style.transform = "translate3d(0, 0px, 0) scale(1.08)";
       return;
     }
 
     let rafId: number | null = null;
-    const updateParallax = () => {
+    const applyTransform = () => {
       rafId = null;
-      const scrollY = window.scrollY || 0;
-      const clampedY = Math.min(scrollY, 900);
-      const translateY = clampedY * 0.25;
-      const scale = 1 + (clampedY / 900) * 0.08;
-      el.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      if (!imgRef.current) return;
+      imgRef.current.style.transform = `translate3d(0, ${window.scrollY * 0.35}px, 0) scale(1.08)`;
     };
 
     const handleScroll = () => {
       if (rafId === null) {
-        rafId = window.requestAnimationFrame(updateParallax);
+        rafId = window.requestAnimationFrame(applyTransform);
       }
     };
 
-    updateParallax();
+    applyTransform();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -153,65 +150,42 @@ export function HeroSection() {
   ];
 
   return (
-    <section className="relative bg-[#FAF9F5] pt-10 pb-14 md:pt-16 md:pb-20 border-b border-[#E5E7EB] overflow-hidden">
-      {/* ── Photorealistic Scroll-Parallax Architectural Home Background ── */}
+    <section className="relative overflow-hidden min-h-[90vh] flex items-center pt-10 pb-14 md:pt-14 md:pb-20 border-b border-[#E5E7EB]">
+      {/* ── Dedicated Background Layer (z-0) with Direct <img> & Scroll Parallax ── */}
       <div
-        className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none"
+        className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
         aria-hidden="true"
       >
-        <div
-          ref={parallaxBgRef}
-          className="absolute -inset-y-12 inset-x-0 will-change-transform origin-center"
-        >
-          <Image
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85"
-            alt="Sunlit modern architectural residences with warm wood and greenery"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-        </div>
-
-        {/* Desktop warm cream-to-transparent glass wash for razor-sharp dark green text */}
-        <div
-          className="hidden sm:block absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(105deg, rgba(250, 249, 245, 0.94) 0%, rgba(250, 249, 245, 0.82) 52%, rgba(250, 249, 245, 0.45) 100%)",
-          }}
+        <img
+          ref={imgRef}
+          src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
+          alt="Modern residential architecture with sunlit greenery"
+          className="absolute left-0 -top-[10%] w-full h-[125%] object-cover object-center will-change-transform"
+          style={{ transform: "translate3d(0, 0px, 0) scale(1.08)" }}
         />
-
-        {/* Mobile (375px) enhanced legibility wash so text stays 100% readable */}
-        <div
-          className="sm:hidden absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(250, 249, 245, 0.95) 0%, rgba(250, 249, 245, 0.90) 60%, rgba(250, 249, 245, 0.78) 100%)",
-          }}
-        />
+        {/* Clean warm gradient wash: crystal-sharp text on left, unmistakable house on center/right */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/85 sm:via-[#faf9f5]/75 to-[#faf9f5]/45 sm:to-[#faf9f5]/25" />
       </div>
 
-      {/* ── Foreground Content ── */}
-      <div className="container-app relative z-10">
+      {/* ── Foreground Content Layer (z-10) ── */}
+      <div className="container-app relative z-10 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column */}
           <div className="lg:col-span-7 space-y-5">
-            {/* Single clean eyebrow badge */}
             <div className="inline-flex items-center rounded-full bg-[#E7F0E8]/95 backdrop-blur-xs border border-[#C8DEC9] px-3.5 py-1 text-xs font-bold text-[#113829] shadow-2xs">
               Zero Brokerage • Verified Student Stays Across India
             </div>
 
             <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl md:text-[52px] font-black text-[#113829] tracking-tight leading-[1.08]">
+              <h1 className="text-4xl sm:text-5xl md:text-[54px] font-black text-[#113829] tracking-tight leading-[1.08]">
                 Find a place that feels like home.
               </h1>
-              <p className="text-base sm:text-lg text-[#202520]/80 max-w-xl leading-relaxed font-medium">
+              <p className="text-base sm:text-lg text-[#202520]/85 max-w-xl leading-relaxed font-medium">
                 Verified PGs, hostels, and shared flats near your college or office — with upfront food, deposit, and electricity costs.
               </p>
             </div>
 
-            {/* Category Filter Pills with clean Lucide outline icons */}
+            {/* Category Filter Pills with crisp Lucide outline icons */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {categoryPills.map((tab) => {
                 const Icon = tab.icon;
@@ -224,7 +198,7 @@ export function HeroSection() {
                     className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isActive
                         ? "bg-[#113829] text-white shadow-xs"
-                        : "bg-white/90 backdrop-blur-xs text-[#202520] border border-[#E5E7EB] hover:border-[#113829]/40"
+                        : "bg-white/95 backdrop-blur-xs text-[#202520] border border-[#E5E7EB] hover:border-[#113829]/40"
                     }`}
                   >
                     {Icon && <Icon className="h-3.5 w-3.5 stroke-[2]" />}
@@ -335,7 +309,7 @@ export function HeroSection() {
 
             {/* Bottom Links + Resident Rating */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1 max-w-2xl">
-              <div className="flex items-center gap-2.5 text-xs text-[#202520]/80 font-medium">
+              <div className="flex items-center gap-2.5 text-xs text-[#202520]/85 font-medium">
                 <div className="flex items-center -space-x-1.5">
                   {RESIDENT_AVATARS.map((avatar, idx) => (
                     <div

@@ -46,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans bg-background text-[#0F172A]">
+      <body className="min-h-full flex flex-col font-sans bg-transparent text-[#0F172A]">
         <ToastProvider>
           <ShortlistProvider>
             <Suspense fallback={<div className="h-16 w-full bg-white border-b border-[#E2E8F0]" />}>

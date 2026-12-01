@@ -9,7 +9,7 @@ import { PopularCities } from "@/components/home/popular-cities";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen bg-[#FAF9F6]">
+    <div className="flex flex-col min-h-screen bg-transparent">
       <HeroSection />
       <CategoriesSection />
       <FeaturedListings />
