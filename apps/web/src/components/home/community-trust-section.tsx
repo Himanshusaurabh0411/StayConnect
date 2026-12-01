@@ -8,30 +8,30 @@ import { ShieldCheck, FileText, MessageSquare, Star } from "lucide-react";
 const TESTIMONIALS = [
   {
     id: "t1",
-    name: "Aarav Sharma",
-    meta: "MANIT Bhopal • Shivaji Nagar PG",
+    name: "Rishabh Tiwari",
+    meta: "B.Tech CSE, Amity University Noida • Sector 126 PG",
     avatarUrl:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
+      "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=160&q=80",
     quote:
-      "Saved ₹18,000 in broker fees right away. Food, Wi-Fi speed, and electricity sub-meter rates matched what was listed.",
+      "Found a 2-sharing room right across Amity Gate 2 without paying a broker. Sub-meter power readings and 3-meal timings matched what the warden showed.",
   },
   {
     id: "t2",
-    name: "Pooja Hegde",
-    meta: "Software Engineer • Indiranagar, Bengaluru",
+    name: "Sneha Bansal",
+    meta: "B.Com (Hons), Hansraj College • Kamla Nagar, North Campus",
     avatarUrl:
-      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=160&q=80",
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80",
     quote:
-      "Booked a visit directly with the caretaker, checked the power backup, and moved in within two days without a middleman.",
+      "Booked a physical visit near Vishwavidyalaya Metro straight with the owner. Having the notice period and security deposit in writing helped my parents decide fast.",
   },
   {
     id: "t3",
-    name: "Rohan Varma",
-    meta: "DU North Campus • Kamla Nagar",
+    name: "Meghna Kulkarni",
+    meta: "Data Analyst, Koramangala 4th Block, Bengaluru",
     avatarUrl:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80",
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80",
     quote:
-      "Having the deposit refund terms in writing gave my parents peace of mind. Got my deposit back the day after I checked out.",
+      "Spoke directly to the owner on WhatsApp, checked UPS backup and Wi-Fi speed in person, and shifted over the weekend without paying brokerage.",
   },
 ];
 
@@ -85,7 +85,7 @@ export function CommunityTrustSection() {
                 From students who moved in
               </h2>
               <p className="text-sm text-[#6B7280] mt-0.5">
-                Reviews from verified bookings across Bhopal, Bengaluru, and Delhi.
+                Notes from verified bookings across Noida, Delhi, and Bengaluru.
               </p>
             </div>
             <Link href="/safety" className="text-xs font-bold text-[#164E3B] hover:underline shrink-0">

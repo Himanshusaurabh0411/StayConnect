@@ -288,7 +288,7 @@ export function PropertyCard({
       </div>
 
       {/* ── Content Details ── */}
-      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2.5">
+      <div className="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between space-y-2.5">
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-bold text-sm sm:text-base text-[#202520] leading-snug line-clamp-1 group-hover:text-[#164E3B] transition-colors">

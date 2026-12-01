@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import type { PropertyCardData } from "@/data/types";
 
 const TABS = [
-  { id: "all", label: "All" },
+  { id: "all", label: "All NCR & India" },
+  { id: "delhi", label: "Delhi" },
+  { id: "noida", label: "Noida" },
   { id: "pg_hostel", label: "PG & Hostels" },
   { id: "flat", label: "Flats" },
   { id: "coliving", label: "Co-living" },
@@ -24,14 +26,20 @@ export function FeaturedListings() {
 
   const filteredProperties = React.useMemo(() => {
     if (activeTab === "all") return DEMO_PROPERTIES.slice(0, 6);
+    if (activeTab === "delhi") {
+      return DEMO_PROPERTIES.filter((p) => p.city.toLowerCase() === "delhi").slice(0, 6);
+    }
+    if (activeTab === "noida") {
+      return DEMO_PROPERTIES.filter((p) => p.city.toLowerCase() === "noida").slice(0, 6);
+    }
     if (activeTab === "pg_hostel") {
-      return DEMO_PROPERTIES.filter((p) => p.type === "pg" || p.type === "hostel");
+      return DEMO_PROPERTIES.filter((p) => p.type === "pg" || p.type === "hostel").slice(0, 6);
     }
     if (activeTab === "flat") {
-      return DEMO_PROPERTIES.filter((p) => p.type === "flat");
+      return DEMO_PROPERTIES.filter((p) => p.type === "flat").slice(0, 6);
     }
     if (activeTab === "coliving") {
-      return DEMO_PROPERTIES.filter((p) => p.type === "coliving");
+      return DEMO_PROPERTIES.filter((p) => p.type === "coliving").slice(0, 6);
     }
     return DEMO_PROPERTIES.slice(0, 6);
   }, [activeTab]);
@@ -45,12 +53,12 @@ export function FeaturedListings() {
               Recently checked stays
             </h2>
             <p className="text-sm text-[#6B7280] mt-0.5">
-              Visited in person, direct owner numbers, no broker commission.
+              Visited in person across Noida, Delhi, and major student hubs — no broker commission.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl bg-white p-1 border border-[#E5E7EB]">
+            <div className="inline-flex flex-wrap rounded-xl bg-white p-1 border border-[#E5E7EB]">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}

@@ -30,10 +30,10 @@ export default function OwnerDashboardPage() {
   const [ownerProperties, setOwnerProperties] = React.useState([
     {
       id: "op1",
-      name: "Sunrise PG for Boys (Koramangala Branch)",
+      name: "Sri Balaji Mens PG (Koramangala 5th Block)",
       type: "PG",
-      locality: "Koramangala 4th Block, Bangalore",
-      monthlyRent: 8500,
+      locality: "Koramangala 5th Block, Bangalore",
+      monthlyRent: 9500,
       totalBeds: 24,
       vacantBeds: 3,
       isPaused: false,
@@ -275,7 +275,7 @@ export default function OwnerDashboardPage() {
             <h3 className="font-bold text-base text-foreground">Pending Physical Visit Appointments</h3>
             <div className="p-4 rounded-lg bg-surface text-xs space-y-2 border border-border">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-foreground">Priya Sharma (Student, Christ Univ)</span>
+                <span className="font-bold text-foreground">Meghna Kulkarni (Data Analyst, Koramangala)</span>
                 <Badge variant="warning" className="text-[10px]">Awaiting Confirmation</Badge>
               </div>
               <p className="text-foreground-secondary">

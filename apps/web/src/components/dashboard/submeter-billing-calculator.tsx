@@ -34,7 +34,7 @@ export function SubmeterBillingCalculator() {
 
   // Electricity Billing Form States
   const [roomNumber, setRoomNumber] = React.useState("Room 204 (Double Sharing)");
-  const [tenantName, setTenantName] = React.useState("Aarav & Rohan");
+  const [tenantName, setTenantName] = React.useState("Siddharth & Prashant");
   const [selectedDiscom, setSelectedDiscom] = React.useState("mppkvvcl");
   const [unitRate, setUnitRate] = React.useState(8.5);
   const [prevReading, setPrevReading] = React.useState(1420);

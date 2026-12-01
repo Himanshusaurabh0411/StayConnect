@@ -37,7 +37,7 @@ function AdminDashboardContent() {
     {
       id: "ver_1",
       propertyId: "p1",
-      propertyName: "Sunrise PG for Boys (Koramangala 4th Block)",
+      propertyName: "Sri Balaji Mens PG (Koramangala 5th Block)",
       ownerName: "Ramesh Sundaram (+91 98450 12345)",
       levelRequested: 3,
       levelLabel: "Level 3: Property Documents",
@@ -393,7 +393,7 @@ function AdminDashboardContent() {
                     </Badge>
                     <span className="text-xs font-bold text-foreground">Karthik Rao</span>
                   </div>
-                  <h4 className="font-bold text-sm text-primary">Sunrise PG for Boys (Koramangala)</h4>
+                  <h4 className="font-bold text-sm text-primary">Sri Balaji Mens PG (Koramangala)</h4>
                 </div>
 
                 <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded">
@@ -447,7 +447,7 @@ function AdminDashboardContent() {
                 <div>
                   <span className="font-bold text-foreground">PROPERTY_VERIFIED_LEVEL_3</span>
                   <p className="text-[11px] text-foreground-secondary">
-                    Admin approved BESCOM electricity bill for Sunrise PG (p1)
+                    Admin approved BESCOM electricity bill for Sri Balaji Mens PG (p1)
                   </p>
                 </div>
                 <span className="text-[10px] text-foreground-muted">10 mins ago</span>

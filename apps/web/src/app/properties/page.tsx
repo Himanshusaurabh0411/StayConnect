@@ -64,7 +64,7 @@ function PropertiesSearchContent() {
   const [girlsOnly, setGirlsOnly] = React.useState(false);
   const [boysOnly, setBoysOnly] = React.useState(false);
   const [minBudget, setMinBudget] = React.useState(3000);
-  const [maxBudget, setMaxBudget] = React.useState(35000);
+  const [maxBudget, setMaxBudget] = React.useState(50000);
   const [moveInTiming, setMoveInTiming] = React.useState("Anytime");
 
   // Top Controls & Modals
@@ -83,6 +83,15 @@ function PropertiesSearchContent() {
   // Owner Connect & Quick View Modal States
   const [connectModalProperty, setConnectModalProperty] = React.useState<PropertyCardData | null>(null);
   const [quickViewProperty, setQuickViewProperty] = React.useState<PropertyCardData | null>(null);
+
+  // Sync URL Search Params when user navigates from header, hero, footer, or city cards
+  React.useEffect(() => {
+    setSelectedCity(urlCity);
+    setSearchQuery(urlQ || urlLocality);
+    setSelectedType(urlType);
+    setSelectedGender(urlGender);
+    setVerifiedOnly(urlVerified);
+  }, [urlCity, urlQ, urlLocality, urlType, urlGender, urlVerified]);
 
   // Compare Toggle Handler
   const handleCompareToggle = (property: PropertyCardData) => {
@@ -182,7 +191,7 @@ function PropertiesSearchContent() {
     setWifiAvailable(false);
     setGirlsOnly(false);
     setBoysOnly(false);
-    setMaxBudget(35000);
+    setMaxBudget(50000);
     setSortBy("recommended");
     router.replace("/properties", { scroll: false });
   };
@@ -216,14 +225,39 @@ function PropertiesSearchContent() {
             </div>
           </div>
 
-          {/* Segmented Search Command Bar (Location | Anytime | Budget | Type | Search) */}
+          {/* Segmented Search Command Bar (City | Locality | Move-in | Budget | Type | Search) */}
           <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_24px_-4px_rgba(22,78,59,0.08)] p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2">
-            {/* Location Selector */}
-            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB]/80 hover:border-slate-300 transition-colors">
+            {/* City Selector */}
+            <div className="w-full md:w-36 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB]/80">
               <MapPin className="h-4 w-4 text-[#164E3B] shrink-0" />
+              <select
+                value={selectedCity}
+                onChange={(e) => {
+                  const nextCity = e.target.value;
+                  setSelectedCity(nextCity);
+                  if (nextCity !== "all") setSearchQuery("");
+                }}
+                aria-label="Filter by city"
+                className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none cursor-pointer"
+              >
+                <option value="all">All NCR &amp; India</option>
+                <option value="delhi">Delhi</option>
+                <option value="noida">Noida</option>
+                <option value="bhopal">Bhopal</option>
+                <option value="bangalore">Bangalore</option>
+                <option value="mumbai">Mumbai</option>
+                <option value="pune">Pune</option>
+                <option value="hyderabad">Hyderabad</option>
+                <option value="chennai">Chennai</option>
+              </select>
+            </div>
+
+            {/* Locality / Sector Input */}
+            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F6F1] border border-[#E5E7EB]/80 hover:border-slate-300 transition-colors">
+              <Search className="h-4 w-4 text-[#164E3B] shrink-0" />
               <input
                 type="text"
-                placeholder="City or locality (e.g. Bhopal, Koramangala)"
+                placeholder="Sector, locality, metro, or college (e.g. Sector 126, Kamla Nagar)"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none placeholder:text-[#6B7280] placeholder:font-normal"
@@ -261,7 +295,7 @@ function PropertiesSearchContent() {
                 <option value={10000}>Under ₹10k</option>
                 <option value={15000}>₹3k – ₹15k</option>
                 <option value={20000}>₹15k – ₹20k</option>
-                <option value={35000}>All Budgets</option>
+                <option value={50000}>All Budgets</option>
               </select>
             </div>
 
@@ -293,14 +327,14 @@ function PropertiesSearchContent() {
 
           {/* Quick-Filter Chips Bar (Horizontally Scrollable with tactile feedback) */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide text-xs pt-1">
-            {/* All India State & District Explorer Button */}
+            {/* Student City Explorer Button */}
             <button
               type="button"
               onClick={() => setIndiaPickerOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-extrabold transition-all duration-200 active-press shrink-0 cursor-pointer border border-[#164E3B] bg-[#164E3B] text-white hover:bg-[#103C2E] shadow-2xs"
             >
-              <span className="text-sm">🇮🇳</span>
-              <span>All 36 States & Districts</span>
+              <MapPin className="h-3.5 w-3.5" />
+              <span>Browse student cities</span>
             </button>
 
             {/* Verified Only Chip */}
@@ -448,26 +482,33 @@ function PropertiesSearchContent() {
 
             {/* City Locality chips */}
             {[
-              { label: "All Areas", query: "" },
-              { label: "📍 Kolar Road (Bhopal)", query: "Kolar" },
-              { label: "📍 Bawadia Kalan (Bhopal)", query: "Bawadia" },
-              { label: "📍 MP Nagar (Bhopal)", query: "MP Nagar" },
-              { label: "🎓 Near MANIT Bhopal", query: "MANIT" },
-              { label: "🎓 Near Barkatullah Univ", query: "Barkatullah" },
-              { label: "📍 Koramangala (BLR)", query: "Koramangala" },
-              { label: "📍 HSR Layout (BLR)", query: "HSR" },
-              { label: "📍 BTM Layout (BLR)", query: "BTM" },
-              { label: "🎓 Near Christ University", query: "Christ" },
-              { label: "📍 Kamla Nagar (Delhi)", query: "Kamla Nagar" },
-              { label: "🎓 Near DU North Campus", query: "North Campus" },
-              { label: "📍 Viman Nagar (Pune)", query: "Viman Nagar" },
+              { label: "All NCR & India", query: "", city: "all" },
+              { label: "Delhi (All)", query: "", city: "delhi" },
+              { label: "Noida (All)", query: "", city: "noida" },
+              { label: "Sector 125 & 126 (Noida)", query: "Sector 12", city: "noida" },
+              { label: "Sector 62 (Noida)", query: "Sector 62", city: "noida" },
+              { label: "Sector 15 Metro (Noida)", query: "Sector 15", city: "noida" },
+              { label: "Kamla Nagar (Delhi)", query: "Kamla Nagar", city: "delhi" },
+              { label: "Mukherjee Nagar (Delhi)", query: "Mukherjee Nagar", city: "delhi" },
+              { label: "Laxmi Nagar (Delhi)", query: "Laxmi Nagar", city: "delhi" },
+              { label: "Green Park (Delhi)", query: "Green Park", city: "delhi" },
+              { label: "Kolar Road (Bhopal)", query: "Kolar", city: "bhopal" },
+              { label: "Koramangala (BLR)", query: "Koramangala", city: "bangalore" },
+              { label: "Vile Parle (Mumbai)", query: "Vile Parle", city: "mumbai" },
             ].map((hub) => {
-              const isActive = hub.query === "" ? searchQuery === "" : searchQuery.toLowerCase().includes(hub.query.toLowerCase());
+              const isActive =
+                hub.query === ""
+                  ? selectedCity.toLowerCase() === hub.city && searchQuery === ""
+                  : searchQuery.toLowerCase().includes(hub.query.toLowerCase()) &&
+                    (hub.city === "all" || selectedCity.toLowerCase() === hub.city);
               return (
                 <button
                   key={hub.label}
                   type="button"
-                  onClick={() => setSearchQuery(hub.query)}
+                  onClick={() => {
+                    setSelectedCity(hub.city);
+                    setSearchQuery(hub.query);
+                  }}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all shrink-0 cursor-pointer border ${
                     isActive
                       ? "bg-[#164E3B] text-white border-[#164E3B] shadow-2xs font-bold"
@@ -665,7 +706,7 @@ function PropertiesSearchContent() {
                         setSearchQuery(hub.q);
                         setSelectedType("all");
                         setVerifiedOnly(false);
-                        setMaxBudget(35000);
+                        setMaxBudget(50000);
                       }}
                       className="px-3 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-[#E7F0E8] border border-[#E5E7EB] hover:border-[#C8DEC9] text-xs font-bold text-[#164E3B] transition-colors cursor-pointer"
                     >
@@ -771,9 +812,18 @@ function PropertiesSearchContent() {
       <IndiaStateDistrictPicker
         isOpen={indiaPickerOpen}
         onClose={() => setIndiaPickerOpen(false)}
-        onSelectDistrict={(state, district) => {
-          setSearchQuery(district);
-          setSelectedCity("all");
+        onSelectDistrict={(_state, district) => {
+          const lower = district.toLowerCase();
+          if (lower === "noida" || lower === "gautam buddha nagar") {
+            setSelectedCity("noida");
+            setSearchQuery("");
+          } else if (lower.includes("delhi")) {
+            setSelectedCity("delhi");
+            setSearchQuery("");
+          } else {
+            setSearchQuery(district);
+            setSelectedCity("all");
+          }
           setIndiaPickerOpen(false);
         }}
       />

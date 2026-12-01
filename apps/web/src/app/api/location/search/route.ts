@@ -25,7 +25,7 @@ export const POPULAR_INDIAN_LOCATIONS: LocationItem[] = [
   { id: 'bhopal-bawadia', name: 'Bawadia Kalan', type: 'locality', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.1895, lng: 77.4412, subtitle: 'Near BU & AIIMS • Green Residential Colony', popularFor: 'Peaceful Student Flats' },
   { id: 'bhopal-mpnagar', name: 'MP Nagar (Zone 1 & 2)', type: 'locality', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2332, lng: 77.4343, subtitle: 'Coaching Hub • UPSC, GATE & Banking Institutes', popularFor: 'Coaching & Library Stays' },
   { id: 'bhopal-indrapuri', name: 'Indrapuri (BHEL)', type: 'locality', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2504, lng: 77.4722, subtitle: 'Near BHEL & LNCT • High Student Density', popularFor: 'Engineering Student PGs' },
-  { id: 'bhopal-habibganj', name: 'Rani Kamlapati (Habibganj) Railway Station', type: 'transit', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2128, lng: 77.4382, subtitle: 'World-Class Station • Direct Auto & Metro Concourse' },
+  { id: 'bhopal-kamlapati', name: 'Rani Kamlapati Station', type: 'transit', city: 'Bhopal', state: 'Madhya Pradesh', lat: 23.2128, lng: 77.4382, subtitle: 'Main Railway Station • Direct Auto & Metro Concourse' },
 
   // Bengaluru
   { id: 'blr-city', name: 'Bengaluru', type: 'city', city: 'Bengaluru', state: 'Karnataka', lat: 12.9716, lng: 77.5946, subtitle: 'Silicon Valley of India • Tech & University Hub' },
@@ -37,14 +37,22 @@ export const POPULAR_INDIAN_LOCATIONS: LocationItem[] = [
   { id: 'blr-btm', name: 'BTM Layout (1st & 2nd Stage)', type: 'locality', city: 'Bengaluru', state: 'Karnataka', lat: 12.9166, lng: 77.6101, subtitle: 'Affordable Food Street, Central to Koramangala & JP Nagar', popularFor: 'Affordable Double & Triple Sharing' },
   { id: 'blr-electronic-city', name: 'Electronic City (Phase 1 & 2)', type: 'tech_park', city: 'Bengaluru', state: 'Karnataka', lat: 12.8399, lng: 77.677, subtitle: 'Near Symbiosis, IIITB, Infosys & Wipro Campuses' },
 
-  // Delhi NCR
-  { id: 'del-city', name: 'Delhi NCR', type: 'city', city: 'Delhi', state: 'Delhi', lat: 28.6139, lng: 77.209, subtitle: 'National Capital Region • Central Student Hub' },
-  { id: 'del-du-north', name: 'Delhi University (North Campus)', type: 'college', city: 'Delhi', state: 'Delhi', lat: 28.6892, lng: 77.2106, subtitle: 'Vishwa Vidyalaya Metro • SRCC, Hindu, Miranda', popularFor: 'UG & PG Humanities/Commerce' },
-  { id: 'del-du-south', name: 'Delhi University (South Campus)', type: 'college', city: 'Delhi', state: 'Delhi', lat: 28.5861, lng: 77.1654, subtitle: 'Benito Juarez Marg, Dhaula Kuan' },
-  { id: 'del-iit', name: 'IIT Delhi', type: 'college', city: 'Delhi', state: 'Delhi', lat: 28.545, lng: 77.1926, subtitle: 'Hauz Khas • Engineering & Research' },
-  { id: 'del-kamla-nagar', name: 'Kamla Nagar & Hudson Lane', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.6813, lng: 77.2045, subtitle: 'Primary North Campus Student Colony • Student Cafes' },
-  { id: 'del-mukherjee-nagar', name: 'Mukherjee Nagar & Batra', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.7118, lng: 77.2173, subtitle: 'Civil Services & State PSC Coaching Capital' },
-  { id: 'del-satya-niketan', name: 'Satya Niketan', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.5878, lng: 77.1659, subtitle: 'Opposite South Campus • Most Popular Student Colony' },
+  // Delhi
+  { id: 'del-city', name: 'Delhi', type: 'city', city: 'Delhi', state: 'Delhi', lat: 28.6139, lng: 77.209, subtitle: 'North Campus, Mukherjee Nagar, Laxmi Nagar, Green Park' },
+  { id: 'del-kamla-nagar', name: 'Kamla Nagar (North Campus)', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.6813, lng: 77.2045, subtitle: '600m from Vishwavidyalaya Metro • SRCC, Hindu, Miranda', popularFor: 'DU North Campus PGs' },
+  { id: 'del-nirankari', name: 'Nirankari Colony (Mukherjee Nagar)', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.7095, lng: 77.2112, subtitle: '900m from GTB Nagar Metro • UPSC & SSC Prep Hub', popularFor: 'Coaching & Student PGs' },
+  { id: 'del-laxmi-nagar', name: 'Laxmi Nagar (Vikas Marg)', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.6305, lng: 77.2772, subtitle: '400m from Laxmi Nagar Metro Gate 1 • CA Coaching Hub', popularFor: 'CA & Budget Hostels' },
+  { id: 'del-green-park', name: 'Green Park & Hauz Khas', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.5597, lng: 77.2068, subtitle: '500m from Green Park Metro Gate 2 • Near IIT Delhi', popularFor: 'Shared 2BHK Flats' },
+  { id: 'del-du-north', name: 'Delhi University (North Campus)', type: 'college', city: 'Delhi', state: 'Delhi', lat: 28.6892, lng: 77.2106, subtitle: 'Vishwavidyalaya Metro • Hindu, Hansraj, Miranda House', popularFor: 'UG & PG Humanities/Commerce' },
+  { id: 'del-vijay-nagar', name: 'Vijay Nagar & Hudson Lane', type: 'locality', city: 'Delhi', state: 'Delhi', lat: 28.6938, lng: 77.2041, subtitle: 'GTB Nagar Metro • Cafes & Flatshares', popularFor: 'DU Flatshares' },
+
+  // Noida
+  { id: 'noi-city', name: 'Noida', type: 'city', city: 'Noida', state: 'Uttar Pradesh', lat: 28.5355, lng: 77.3910, subtitle: 'Sector 125 & 126 (Amity), Sector 62, Sector 15 Metro' },
+  { id: 'noi-sec126', name: 'Sector 126 (Amity University Gate 2)', type: 'college', city: 'Noida', state: 'Uttar Pradesh', lat: 28.5440, lng: 77.3331, subtitle: 'Opposite Amity Gate 2 • Walking distance PGs', popularFor: 'Amity University Stays' },
+  { id: 'noi-sec125', name: 'Sector 125 (Near Logix Techno Park)', type: 'locality', city: 'Noida', state: 'Uttar Pradesh', lat: 28.5472, lng: 77.3304, subtitle: 'Near Amity & Logix Park • Girls & Co-ed Hostels', popularFor: 'Student Hostels & Interns' },
+  { id: 'noi-sec62', name: 'Sector 62 (JSS Academy & IT Park)', type: 'tech_park', city: 'Noida', state: 'Uttar Pradesh', lat: 28.6279, lng: 77.3649, subtitle: '500m from Noida Electronic City Metro • Symbiosis & JSS', popularFor: 'Co-Living & Tech Interns' },
+  { id: 'noi-sec15', name: 'Sector 15 (Blue Line Metro)', type: 'transit', city: 'Noida', state: 'Uttar Pradesh', lat: 28.5846, lng: 77.3116, subtitle: '350m from Sector 15 Metro • Direct Delhi connectivity', popularFor: '2BHK Shared Flats' },
+  { id: 'noi-sec59', name: 'Sector 59 Metro Station', type: 'transit', city: 'Noida', state: 'Uttar Pradesh', lat: 28.6075, lng: 77.3724, subtitle: 'Blue Line • Easy commute to Sector 62 IT hub', popularFor: 'Flatshares' },
 
   // Pune
   { id: 'pun-city', name: 'Pune', type: 'city', city: 'Pune', state: 'Maharashtra', lat: 18.5204, lng: 73.8567, subtitle: 'Oxford of the East • Student & IT City' },

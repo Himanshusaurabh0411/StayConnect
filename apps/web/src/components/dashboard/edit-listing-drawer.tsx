@@ -249,7 +249,7 @@ export function EditListingDrawer({
               <input
                 type="text"
                 required
-                placeholder="e.g. Sunrise Scholar PG for Boys"
+                placeholder="e.g. Shivalik Boys Hostel"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-xs font-bold text-[#202520] focus:ring-2 focus:ring-[#164E3B] focus:outline-none min-h-[44px]"

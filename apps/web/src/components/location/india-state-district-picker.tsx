@@ -77,7 +77,14 @@ export function IndiaStateDistrictPicker({
     } else if (onSelect) {
       onSelect(selectedState.state, district);
     } else {
-      router.push(`/properties?q=${encodeURIComponent(district)}`);
+      const lower = district.toLowerCase();
+      if (lower === "noida" || lower === "gautam buddha nagar") {
+        router.push("/properties?city=noida");
+      } else if (lower.includes("delhi")) {
+        router.push("/properties?city=delhi");
+      } else {
+        router.push(`/properties?q=${encodeURIComponent(district)}`);
+      }
     }
     onClose();
   };

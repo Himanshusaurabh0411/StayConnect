@@ -142,7 +142,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         category: "Localities & Hubs",
         icon: MapPin,
         title: "MP Nagar Zone 2, Bhopal",
-        subtitle: "Near Coaching Hubs, MANIT & Bansal College • 120+ Stays",
+        subtitle: "Near Coaching Hubs, MANIT & Bansal College • 28 Verified Stays",
         badge: "Bhopal",
         onSelect: () => {
           onClose();
@@ -177,8 +177,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         id: "loc-blr-koramangala",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "Koramangala 4th Block, Bangalore",
-        subtitle: "Christ University & Startup corridor • 140+ Stays",
+        title: "Koramangala 5th Block, Bangalore",
+        subtitle: "Jyoti Nivas College & Sony World Signal • 65 verified stays",
         badge: "Bangalore",
         onSelect: () => {
           onClose();
@@ -186,39 +186,51 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         },
       },
       {
-        id: "loc-blr-hbr",
+        id: "loc-noida-sec126",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "HSR Layout Sector 1, Bangalore",
-        subtitle: "NIFT & Manyata connectivity • 110+ Stays",
-        badge: "Bangalore",
+        title: "Sector 125 & 126 (Amity University), Noida",
+        subtitle: "Amity Gate 2 & Logix Techno Park • 54 verified stays",
+        badge: "Noida",
         onSelect: () => {
           onClose();
-          router.push("/properties?city=bangalore&q=HSR+Layout");
+          router.push("/properties?city=noida&q=Sector+12");
+        },
+      },
+      {
+        id: "loc-noida-sec62",
+        category: "Localities & Hubs",
+        icon: MapPin,
+        title: "Sector 62 & Sector 15 Metro, Noida",
+        subtitle: "JSS Academy, Electronic City & Blue Line Metro",
+        badge: "Noida",
+        onSelect: () => {
+          onClose();
+          router.push("/properties?city=noida");
         },
       },
       {
         id: "loc-del-north-campus",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "Kamla Nagar & Hudson Lane, Delhi",
-        subtitle: "DU North Campus (SRCC, Hansraj, Miranda) • 160+ Stays",
+        title: "Kamla Nagar & Mukherjee Nagar, Delhi",
+        subtitle: "DU North Campus, Vishwavidyalaya & GTB Nagar Metro • 68 verified stays",
         badge: "Delhi",
         onSelect: () => {
           onClose();
-          router.push("/properties?city=delhi&q=North+Campus");
+          router.push("/properties?city=delhi");
         },
       },
       {
-        id: "loc-del-south-campus",
+        id: "loc-del-laxmi-nagar",
         category: "Localities & Hubs",
         icon: MapPin,
-        title: "Satya Niketan & South Extension, Delhi",
-        subtitle: "DU South Campus, Venky, LSR • 130+ Stays",
+        title: "Laxmi Nagar & Green Park, Delhi",
+        subtitle: "Laxmi Nagar Metro Gate 1 & Green Park Metro Gate 2",
         badge: "Delhi",
         onSelect: () => {
           onClose();
-          router.push("/properties?city=delhi&q=Satya+Niketan");
+          router.push("/properties?city=delhi&q=Green+Park");
         },
       },
       {

@@ -87,16 +87,16 @@ async function main() {
   const guest1 = await prisma.user.create({
     data: {
       phone: "+91 98765 43210",
-      email: "ananya.iyer@gmail.com",
+      email: "siddharth.deshmukh@gmail.com",
       role: "student",
       isPhoneVerified: true,
       profile: {
         create: {
-          displayName: "Ananya Iyer",
+          displayName: "Siddharth Deshmukh",
           occupation: "student",
           collegeName: "MANIT Bhopal",
           city: "Bhopal",
-          bio: "CS sophomore @ MANIT. Early riser, focused on studies and hackathons.",
+          bio: "3rd Year CSE @ MANIT Bhopal (from Nagpur). Early riser, prefers a quiet room.",
         },
       },
     },
@@ -105,14 +105,14 @@ async function main() {
   const guest2 = await prisma.user.create({
     data: {
       phone: "+91 98110 54321",
-      email: "rohan.varma@gmail.com",
-      role: "student",
+      email: "devansh.verma@gmail.com",
+      role: "professional",
       isPhoneVerified: true,
       profile: {
         create: {
-          displayName: "Rohan Varma",
-          occupation: "student",
-          collegeName: "Christ University Bangalore",
+          displayName: "Devansh Verma",
+          occupation: "professional",
+          collegeName: "HSR Sector 2, Bangalore",
           city: "Bangalore",
         },
       },
@@ -137,8 +137,30 @@ async function main() {
         addressLine1: `${p.locality}, Near Campus Gate`,
         locality: p.locality,
         city: p.city,
-        state: p.city.toLowerCase() === "bhopal" ? "Madhya Pradesh" : p.city.toLowerCase() === "bangalore" ? "Karnataka" : "Delhi",
-        pincode: p.city.toLowerCase() === "bhopal" ? "462003" : "560034",
+        state:
+          p.city.toLowerCase() === "bhopal"
+            ? "Madhya Pradesh"
+            : p.city.toLowerCase() === "bangalore"
+            ? "Karnataka"
+            : p.city.toLowerCase() === "noida"
+            ? "Uttar Pradesh"
+            : p.city.toLowerCase() === "mumbai" || p.city.toLowerCase() === "pune"
+            ? "Maharashtra"
+            : p.city.toLowerCase() === "hyderabad"
+            ? "Telangana"
+            : p.city.toLowerCase() === "chennai"
+            ? "Tamil Nadu"
+            : "Delhi",
+        pincode:
+          p.city.toLowerCase() === "bhopal"
+            ? "462003"
+            : p.city.toLowerCase() === "bangalore"
+            ? "560034"
+            : p.city.toLowerCase() === "noida"
+            ? "201301"
+            : p.city.toLowerCase() === "mumbai"
+            ? "400056"
+            : "110007",
         latitude: p.latitude || 23.2599,
         longitude: p.longitude || 77.4126,
         monthlyRentMin: p.monthlyRentMin,
@@ -212,7 +234,7 @@ async function main() {
 
   console.log(`✓ Created ${createdProperties.length} properties with rooms and beds`);
 
-  // 4. Primary Active Booking (Code: SC-B7892) for Ananya
+  // 4. Primary Active Booking (Code: SC-B7892) for Siddharth
   const primaryProp = createdProperties[0];
   const booking1 = await prisma.booking.create({
     data: {
@@ -221,7 +243,7 @@ async function main() {
       roomId: primaryProp.room2.id,
       bedId: primaryProp.bed2A.id,
       tenantId: guest1.id,
-      guestName: "Ananya Iyer",
+      guestName: "Siddharth Deshmukh",
       guestPhone: "+91 98765 43210",
       tokenAmount: 999,
       securityDeposit: primaryProp.property.securityDeposit,
@@ -235,14 +257,14 @@ async function main() {
     },
   });
 
-  // Second Booking (Code: SC-B4019) for Rohan
+  // Second Booking (Code: SC-B4019) for Devansh
   const secondProp = createdProperties[1] || primaryProp;
   const booking2 = await prisma.booking.create({
     data: {
       bookingCode: "SC-B4019",
       propertyId: secondProp.property.id,
       tenantId: guest2.id,
-      guestName: "Rohan Varma",
+      guestName: "Devansh Verma",
       guestPhone: "+91 98110 54321",
       tokenAmount: 999,
       securityDeposit: secondProp.property.securityDeposit,
@@ -366,7 +388,7 @@ async function main() {
     data: {
       conversationId: conv.id,
       senderId: host.id,
-      content: "Welcome Ananya! Caretaker Suresh (+91 98450 99887) is at the gate. The room keys and biometric pass are ready.",
+      content: "Welcome Siddharth! Caretaker Suresh (+91 98450 99887) is at the gate. The room keys and biometric pass are ready.",
       isRead: false,
     },
   });
@@ -436,7 +458,7 @@ async function main() {
         sharingPreference: r.sharingPreference,
         foodPreference: r.foodPreference,
         smokingPreference: r.smokingPreference,
-        sleepHabit: r.displayName === "Ananya Iyer" ? "early" : "night",
+        sleepHabit: r.displayName === "Ritika Choudhary" ? "early" : "night",
         dietHabit: r.foodPreference === "veg" ? "veg" : "any",
         studyHabit: "quiet",
         bio: r.introduction,

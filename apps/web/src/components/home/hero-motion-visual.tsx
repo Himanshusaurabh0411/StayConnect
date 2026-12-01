@@ -19,10 +19,10 @@ import { formatINR } from "@/lib/utils";
 type PreviewTab = "roommate" | "cost" | "campus";
 
 const CAMPUSES = [
-  { id: "manit", name: "MANIT Bhopal", city: "Bhopal", dist: "450 m", walk: "6 min walk", avgRent: 6200 },
-  { id: "christ", name: "Christ University", city: "Bengaluru", dist: "600 m", walk: "8 min walk", avgRent: 9500 },
-  { id: "du", name: "DU North Campus", city: "Delhi", dist: "350 m", walk: "5 min walk", avgRent: 8200 },
-  { id: "symbi", name: "Symbiosis Viman Nagar", city: "Pune", dist: "800 m", walk: "10 min walk", avgRent: 8900 },
+  { id: "amity", name: "Amity Noida (Sec 126)", city: "Noida", dist: "400 m", walk: "5 min walk", avgRent: 8500 },
+  { id: "du", name: "DU North Campus", city: "Delhi", dist: "600 m", walk: "7 min walk", avgRent: 10500 },
+  { id: "manit", name: "MANIT Bhopal", city: "Bhopal", dist: "1.8 km", walk: "7 min cycle", avgRent: 7800 },
+  { id: "christ", name: "Koramangala 5th Blk", city: "Bengaluru", dist: "600 m", walk: "8 min walk", avgRent: 9500 },
 ];
 
 export function HeroMotionVisual() {
@@ -32,23 +32,23 @@ export function HeroMotionVisual() {
   const [studyPref, setStudyPref] = React.useState<"quiet" | "social">("quiet");
   const [selectedCampus, setSelectedCampus] = React.useState(CAMPUSES[0]);
 
-  const baseRent = 6500;
-  const electricity = 550;
+  const baseRent = 7800;
+  const electricity = 500;
   const stayConnectTotal = baseRent + electricity;
-  const brokerMonthlyTotal = baseRent + Math.round(baseRent / 10) + 1650 + 1000;
+  const brokerMonthlyTotal = baseRent + Math.round(baseRent / 10) + 1800 + 1100;
 
   return (
     <div className="relative w-full max-w-md mx-auto lg:ml-auto">
       <div className="rounded-2xl bg-white/95 backdrop-blur-md border border-[#E5E7EB] shadow-[0_20px_50px_-15px_rgba(17,56,41,0.18)] overflow-hidden">
-        {/* Card Header + Grounded Section Switcher */}
+        {/* Card Header + Section Switcher */}
         <div className="px-4 pt-3.5 pb-2.5 bg-[#FAF9F5] border-b border-[#E5E7EB]">
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-extrabold text-[#113829] tracking-tight">
-              Verified Flatmate &amp; PG Preview
+              Live roommate &amp; PG match
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#164E3B]">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>On-site checked</span>
+              <span>Physically inspected</span>
             </span>
           </div>
 
@@ -92,7 +92,6 @@ export function HeroMotionVisual() {
         {/* Tab 1: Roommate Match */}
         {activeTab === "roommate" && (
           <div className="p-4 space-y-3.5">
-            {/* Preference Chips with crisp monochrome Lucide icons */}
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
@@ -139,8 +138,8 @@ export function HeroMotionVisual() {
               <div className="flex items-center gap-3">
                 <div className="relative h-11 w-11 rounded-full overflow-hidden shrink-0 border border-[#E5E7EB]">
                   <Image
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
-                    alt="Ananya Iyer"
+                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80"
+                    alt="Siddharth Deshmukh"
                     fill
                     sizes="44px"
                     className="object-cover"
@@ -149,7 +148,7 @@ export function HeroMotionVisual() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-bold text-[#202520] truncate">
-                      Ananya Iyer
+                      Siddharth Deshmukh
                     </h3>
                     <span className="inline-flex items-center gap-1 rounded-md bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 text-[10px] font-bold text-[#113829] shrink-0">
                       <ShieldCheck className="h-3 w-3" />
@@ -157,20 +156,20 @@ export function HeroMotionVisual() {
                     </span>
                   </div>
                   <p className="text-xs text-[#6B7280] mt-0.5 truncate">
-                    MANIT Bhopal • 2nd Year CSE
+                    3rd Year CSE, MANIT Bhopal • Nagpur
                   </p>
                 </div>
               </div>
 
-              {/* Paired Bedroom Photo Thumbnail */}
+              {/* Paired Hostel Photo Thumbnail */}
               <Link
-                href="/properties/sunrise-student-haven-pg-kolar-road"
+                href="/properties/shivalik-boys-hostel-kolar-bhopal"
                 className="flex items-center gap-3 pt-3 border-t border-[#E5E7EB] group"
               >
                 <div className="relative h-14 w-16 rounded-lg overflow-hidden shrink-0 bg-slate-100">
                   <Image
-                    src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=240&q=80"
-                    alt="Sunrise Haven PG bedroom"
+                    src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=240&q=80"
+                    alt="Shivalik Boys Hostel room"
                     fill
                     sizes="64px"
                     className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -178,10 +177,10 @@ export function HeroMotionVisual() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-[#202520] group-hover:text-[#113829] truncate">
-                    Sunrise Haven PG • Near Campus Gate
+                    Shivalik Boys Hostel • Kolar Road
                   </p>
                   <p className="text-[11px] text-[#6B7280] mt-0.5 truncate">
-                    ₹6,500/mo • Food + Wi-Fi Included
+                    ₹7,800/mo • Food + Wi-Fi Included
                   </p>
                   <p className="text-[10px] font-bold text-[#164E3B] mt-0.5">
                     2 Beds Available
@@ -216,15 +215,15 @@ export function HeroMotionVisual() {
           <div className="p-4 space-y-3.5">
             <div className="rounded-xl border border-[#E5E7EB] bg-[#FAF9F5] p-3.5 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#6B7280]">Sunrise Haven PG (2-Sharing)</span>
+                <span className="text-[#6B7280]">Shivalik Boys Hostel (2-Sharing)</span>
                 <span className="font-bold text-[#202520] tabular-nums">{formatINR(baseRent)}/mo</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B7280]">3 Daily Meals &amp; 200 Mbps Wi-Fi</span>
+                <span className="text-[#6B7280]">3 Daily Meals &amp; Wi-Fi</span>
                 <span className="font-semibold text-[#164E3B]">Included</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B7280]">Sub-metered Power (Govt. slab)</span>
+                <span className="text-[#6B7280]">Sub-metered Power (MPPKVVCL slab)</span>
                 <span className="font-semibold text-[#202520] tabular-nums">~{formatINR(electricity)}/mo</span>
               </div>
               <div className="flex justify-between">
@@ -300,7 +299,7 @@ export function HeroMotionVisual() {
               </div>
               <div className="col-span-2 pt-2 border-t border-[#E5E7EB] flex items-center gap-1.5 text-[11px] text-[#164E3B] font-semibold">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                <span>CCTV-monitored lanes, tiffin services &amp; clinics within 300 m</span>
+                <span>Bus stops, mess tiffins &amp; clinics within 300 m</span>
               </div>
             </div>
 

@@ -9,28 +9,28 @@ const CATEGORIES = [
   {
     title: "Student PGs & Hostels",
     subtitle: "3 daily meals, Wi-Fi & laundry",
-    count: "140+ places",
+    count: "24 verified",
     href: "/properties?type=pg",
     image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=700&q=80",
   },
   {
     title: "Co-Living Studios",
     subtitle: "Private room, shared lounge & gym",
-    count: "85+ places",
+    count: "14 verified",
     href: "/properties?type=coliving",
     image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=700&q=80",
   },
   {
     title: "Private Single Rooms",
     subtitle: "Attached bath & quiet study space",
-    count: "95+ places",
+    count: "18 verified",
     href: "/properties?type=pg&room=single",
     image: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=700&q=80",
   },
   {
     title: "Shared 2 & 3BHK Flats",
     subtitle: "Split rent directly with owners",
-    count: "110+ places",
+    count: "19 verified",
     href: "/properties?type=flat",
     image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=700&q=80",
   },
@@ -39,7 +39,7 @@ const CATEGORIES = [
 export function CategoriesSection() {
   return (
     <section className="relative bg-white border-b border-[#E5E7EB] py-12 md:py-16 overflow-hidden">
-      {/* Subtle architectural floorplan/blueprint linework continuation from Hero */}
+      {/* Subtle architectural floorplan grid continuation */}
       <div
         className="absolute inset-0 pointer-events-none select-none opacity-[0.045]"
         aria-hidden="true"
@@ -57,10 +57,10 @@ export function CategoriesSection() {
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#113829] tracking-tight">
-              Choose how you want to live.
+              Pick your setup
             </h2>
             <p className="text-sm text-[#6B7280] mt-0.5">
-              Hostels with daily meals, private rooms, or shared apartments.
+              Hostels with daily meals, private rooms, or flats shared with batchmates.
             </p>
           </div>
           <Link

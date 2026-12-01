@@ -29,12 +29,12 @@ export function Footer() {
               Cities
             </h3>
             <ul className="space-y-1.5 text-sm text-emerald-100/80">
+              <li><Link href="/properties?city=delhi" className="hover:text-white transition-colors">Delhi</Link></li>
+              <li><Link href="/properties?city=noida" className="hover:text-white transition-colors">Noida</Link></li>
               <li><Link href="/properties?city=bhopal" className="hover:text-white transition-colors">Bhopal</Link></li>
               <li><Link href="/properties?city=bangalore" className="hover:text-white transition-colors">Bangalore</Link></li>
               <li><Link href="/properties?city=mumbai" className="hover:text-white transition-colors">Mumbai</Link></li>
-              <li><Link href="/properties?city=delhi" className="hover:text-white transition-colors">Delhi NCR</Link></li>
               <li><Link href="/properties?city=pune" className="hover:text-white transition-colors">Pune</Link></li>
-              <li><Link href="/properties?city=hyderabad" className="hover:text-white transition-colors">Hyderabad</Link></li>
             </ul>
           </div>
 

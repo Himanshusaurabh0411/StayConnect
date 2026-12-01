@@ -49,10 +49,10 @@ function RoommateDashboardContent() {
     {
       id: "conn_1",
       userId: "u1",
-      displayName: "Arjun M.",
-      occupation: "Software Engineer",
+      displayName: "Devansh Verma",
+      occupation: "Backend Dev at a SaaS startup",
       city: "Bangalore",
-      localities: ["Koramangala", "HSR Layout"],
+      localities: ["HSR Sector 2", "Koramangala"],
       phone: "+91 98450 12345",
       isPhoneUnlocked: true,
       lastMessage: "Hey! Let us catch up at Starbucks Koramangala this Saturday?",
@@ -256,7 +256,7 @@ function RoommateDashboardContent() {
                     </div>
                     <div>
                       <h4 className="font-bold text-xs">
-                        {activeChatUser ? activeChatUser.displayName : "Arjun M."}
+                        {activeChatUser ? activeChatUser.displayName : "Devansh Verma"}
                       </h4>
                       <span className="text-[10px] text-slate-300">Active now • Verified</span>
                     </div>
