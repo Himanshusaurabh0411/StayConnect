@@ -18,7 +18,7 @@ export const DEMO_CITIES: City[] = [
   { id: "c3", name: "Bangalore", state: "Karnataka", slug: "bangalore", isActive: true, displayOrder: 1, latitude: 12.9716, longitude: 77.5946, imageUrl: "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=600&q=80" },
   { id: "c1", name: "Mumbai", state: "Maharashtra", slug: "mumbai", isActive: true, displayOrder: 2, latitude: 19.076, longitude: 72.8777, imageUrl: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=600&q=80" },
   { id: "c2", name: "Delhi NCR", state: "Delhi", slug: "delhi", isActive: true, displayOrder: 3, latitude: 28.7041, longitude: 77.1025, imageUrl: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=600&q=80" },
-  { id: "c4", name: "Hyderabad", state: "Telangana", slug: "hyderabad", isActive: true, displayOrder: 4, latitude: 17.385, longitude: 78.4867, imageUrl: "https://images.unsplash.com/photo-1605649487212-47bdab064df8?auto=format&fit=crop&w=600&q=80" },
+  { id: "c4", name: "Hyderabad", state: "Telangana", slug: "hyderabad", isActive: true, displayOrder: 4, latitude: 17.385, longitude: 78.4867, imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80" },
   { id: "c5", name: "Pune", state: "Maharashtra", slug: "pune", isActive: true, displayOrder: 5, latitude: 18.5204, longitude: 73.8567, imageUrl: "https://images.unsplash.com/photo-1598971861713-54ad16a7e72e?auto=format&fit=crop&w=600&q=80" },
   { id: "c6", name: "Chennai", state: "Tamil Nadu", slug: "chennai", isActive: true, displayOrder: 6, latitude: 13.0827, longitude: 80.2707, imageUrl: "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=600&q=80" },
 ];
@@ -143,9 +143,9 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [  {
     verificationLevel: 4,
     averageRating: 4.5,
     reviewCount: 210,
-    primaryImageUrl: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80",
     ],
@@ -635,9 +635,9 @@ export const DEMO_PROPERTIES: PropertyCardData[] = [  {
     verificationLevel: 4,
     averageRating: 4.6,
     reviewCount: 17,
-    primaryImageUrl: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
+    primaryImageUrl: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
     images: [
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
     ],

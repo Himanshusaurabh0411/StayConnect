@@ -46,7 +46,7 @@ const CURATED_CITIES = [
     name: "Hyderabad",
     staysCount: "240+ stays",
     hubs: "Madhapur, Gachibowli",
-    imageUrl: "https://images.unsplash.com/photo-1605649487212-47bdab064df8?auto=format&fit=crop&w=600&q=80",
+    imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80",
   },
 ];
 

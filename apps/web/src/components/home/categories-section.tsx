@@ -32,7 +32,7 @@ const CATEGORIES = [
     subtitle: "Split rent directly with owners",
     count: "110+ places",
     href: "/properties?type=flat",
-    image: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=700&q=80",
+    image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=700&q=80",
   },
 ];
 

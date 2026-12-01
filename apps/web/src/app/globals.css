@@ -83,22 +83,24 @@
   --shadow-popover: 0 12px 30px -6px rgba(22, 78, 59, 0.12), 0 8px 10px -6px rgba(32, 37, 32, 0.04);
 }
 
-* {
-  border-color: #E5E7EB;
-}
+@layer base {
+  * {
+    border-color: #E5E7EB;
+  }
 
-body {
-  background: transparent;
-  color: #202520;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    background: transparent;
+    color: #202520;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* Headings */
-h1, h2, h3, h4, .font-heading {
-  letter-spacing: -0.025em;
-  color: #202520;
+  /* Headings */
+  h1, h2, h3, h4, .font-heading {
+    letter-spacing: -0.025em;
+    color: #202520;
+  }
 }
 
 /* ── High-Craft Motion & Micro-interaction System (180ms–320ms spring curves) ── */

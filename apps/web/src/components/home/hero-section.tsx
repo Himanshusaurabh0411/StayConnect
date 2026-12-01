@@ -140,7 +140,7 @@ export function HeroSection() {
   return (
     <div className="relative w-full bg-[#faf9f5] pb-12 sm:pb-14">
       {/* ── Half-Page Dark 3D Architectural House Section (52vh on desktop) ── */}
-      <section className="relative w-full min-h-[460px] lg:h-[52vh] lg:min-h-[460px] lg:max-h-[560px] overflow-hidden bg-[#0a0f0d] pt-20 pb-14 lg:pt-16 lg:pb-10 flex items-center">
+      <section className="relative w-full min-h-[480px] lg:h-[52vh] lg:min-h-[480px] lg:max-h-[560px] overflow-hidden bg-[#0a0f0d] pt-20 pb-16 lg:pt-20 lg:pb-16 flex items-center">
         {/* 3D Perspective Background Layer */}
         <div
           className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
