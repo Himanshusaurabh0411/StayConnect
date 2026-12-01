@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Heart, Bell, Home, Plus, ShieldCheck, Fingerprint, Search, Sparkles } from "lucide-react";
+import { Menu, X, Heart, Home, Plus, ShieldCheck, Fingerprint, Search, Sparkles, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
@@ -73,19 +73,14 @@ export function Header() {
         )}
       >
       <div className="container-app flex h-16 items-center justify-between">
-        {/* Brand Logo with Forest Green House Icon */}
+        {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#164E3B] text-white shadow-xs group-hover:bg-[#103C2E] transition-colors">
-            <Home className="h-5 w-5 text-white" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#164E3B] text-white group-hover:bg-[#103C2E] transition-colors">
+            <Home className="h-4 w-4 text-white" />
           </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-extrabold tracking-[-0.025em] text-[#202520] leading-none">
-              Stay<span className="text-[#164E3B]">Connect</span>
-            </span>
-            <span className="text-[10px] font-semibold text-[#6B7280] tracking-wider uppercase mt-0.5">
-              Verified Stays • India
-            </span>
-          </div>
+          <span className="text-lg font-extrabold tracking-[-0.025em] text-[#202520]">
+            Stay<span className="text-[#164E3B]">Connect</span>
+          </span>
         </Link>
 
         {/* Center Desktop Navigation */}
@@ -110,48 +105,40 @@ export function Header() {
           })}
         </nav>
 
-        {/* Right Action Controls: Search, Heart, Bell, Sign In */}
+        {/* Right Action Controls */}
         <div className="hidden sm:flex items-center gap-2">
-          {/* Global Search Quick Trigger */}
           <button
             type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6B7280] bg-[#FAF9F6] border border-[#E5E7EB] hover:border-[#164E3B]/40 hover:text-[#202520] hover:bg-white transition-all cursor-pointer shadow-2xs"
-            title="Global search across cities and budget"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6B7280] bg-white border border-[#E5E7EB] hover:border-[#164E3B]/40 hover:text-[#202520] transition-colors cursor-pointer"
+            title="Search stays and cities"
           >
             <Search className="h-3.5 w-3.5 text-[#164E3B]" />
-            <span className="hidden xl:inline">Search Stays &amp; Hubs</span>
-            <span className="xl:hidden">Search</span>
+            <span>Search</span>
           </button>
 
-          {/* AI Search Agent Trigger */}
           <button
             type="button"
             onClick={() => {
               window.dispatchEvent(new KeyboardEvent("keydown", { key: "j", metaKey: true }));
             }}
-            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#164E3B] bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer shadow-2xs"
-            title="Ask AI Search Agent (Cmd+J)"
+            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#164E3B] bg-[#E7F0E8] hover:bg-[#D8EADB] transition-colors cursor-pointer"
+            title="Ask StayConnect assistant"
           >
-            <Sparkles className="h-3.5 w-3.5 text-amber-500 animate-pulse" />
-            <span>AI Search</span>
-            <kbd className="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-white border border-emerald-200 text-[#164E3B]">
-              ⌘J
-            </kbd>
+            <Sparkles className="h-3.5 w-3.5 text-[#164E3B]" />
+            <span>Ask AI</span>
           </button>
 
-          {/* All India State & District Directory Quick Button */}
           <button
             type="button"
             onClick={() => setIndiaPickerOpen(true)}
-            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] hover:bg-[#D8EADB] transition-all cursor-pointer shadow-2xs active:scale-95"
-            title="Explore All 28 States & 8 UTs Districts"
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#202520] hover:bg-[#F7F6F1] transition-colors cursor-pointer"
+            title="Browse states and districts across India"
           >
-            <span className="text-sm">🇮🇳</span>
-            <span>36 States</span>
+            <MapPin className="h-3.5 w-3.5 text-[#164E3B]" />
+            <span>All India</span>
           </button>
 
-          {/* Shortlist Drawer Trigger with dynamic counter */}
           <button
             type="button"
             onClick={openDrawer}
@@ -160,49 +147,32 @@ export function Header() {
           >
             <Heart className={cn("h-4 w-4", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
             {savedCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white shadow-2xs animate-in zoom-in">
+              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white">
                 {savedCount}
               </span>
             )}
           </button>
 
-          {/* Notifications button */}
           <button
             type="button"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] hover:bg-[#F7F6F1] hover:text-[#164E3B] transition-colors cursor-pointer"
-            aria-label="Notifications"
+            onClick={() => setAadhaarModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#202520] hover:bg-[#F7F6F1] transition-colors cursor-pointer"
+            title={isAadhaarVerified ? "Aadhaar Verified" : "Verify Aadhaar"}
           >
-            <Bell className="h-4 w-4 text-[#202520]" />
+            {isAadhaarVerified ? (
+              <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
+            ) : (
+              <Fingerprint className="h-3.5 w-3.5 text-[#164E3B]" />
+            )}
+            <span className="hidden md:inline">
+              {isAadhaarVerified ? "Verified" : "Verify ID"}
+            </span>
           </button>
 
-          {/* Aadhaar Verification Pill */}
-          {isAadhaarVerified ? (
-            <button
-              type="button"
-              onClick={() => setAadhaarModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] px-2.5 py-1.5 text-xs font-extrabold text-[#164E3B] hover:bg-[#d8e8da] transition-colors cursor-pointer shadow-2xs"
-              title="Aadhaar KYC Verified"
-            >
-              <ShieldCheck className="h-4 w-4 text-[#164E3B]" />
-              <span className="hidden md:inline">Aadhaar Verified</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAadhaarModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-bold text-[#164E3B] hover:bg-[#E7F0E8] transition-colors shadow-2xs cursor-pointer"
-              title="Verify your Aadhaar with UIDAI"
-            >
-              <Fingerprint className="h-4 w-4 text-[#164E3B]" />
-              <span className="hidden md:inline">Verify Aadhaar</span>
-            </button>
-          )}
-
-          {/* Sign In Pill Button */}
           <Button
             size="sm"
             asChild
-            className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-xs transition-colors"
+            className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-4 rounded-xl transition-colors"
           >
             <Link href="/auth/login">Sign In</Link>
           </Button>
@@ -299,8 +269,8 @@ export function Header() {
               }}
               className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#164E3B] bg-[#E7F0E8] flex items-center justify-between"
             >
-              <span>🇮🇳 Browse All 36 States &amp; Districts</span>
-              <span className="text-xs bg-[#164E3B] text-white px-1.5 py-0.5 rounded font-mono">780+</span>
+              <span>Browse all 36 states &amp; districts</span>
+              <MapPin className="h-4 w-4" />
             </button>
 
             <button

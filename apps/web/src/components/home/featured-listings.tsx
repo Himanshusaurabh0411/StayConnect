@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Flame, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PropertyCard } from "@/components/property/property-card";
 import { StayQuickViewModal } from "@/components/property/stay-quick-view-modal";
 import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button";
 import type { PropertyCardData } from "@/data/types";
 
 const TABS = [
-  { id: "all", label: "All Stays" },
+  { id: "all", label: "All" },
   { id: "pg_hostel", label: "PG & Hostels" },
-  { id: "flat", label: "Flats & 1/2BHK" },
+  { id: "flat", label: "Flats" },
   { id: "coliving", label: "Co-living" },
 ];
 
@@ -25,9 +25,7 @@ export function FeaturedListings() {
   const filteredProperties = React.useMemo(() => {
     if (activeTab === "all") return DEMO_PROPERTIES.slice(0, 6);
     if (activeTab === "pg_hostel") {
-      return DEMO_PROPERTIES.filter(
-        (p) => p.type === "pg" || p.type === "hostel"
-      );
+      return DEMO_PROPERTIES.filter((p) => p.type === "pg" || p.type === "hostel");
     }
     if (activeTab === "flat") {
       return DEMO_PROPERTIES.filter((p) => p.type === "flat");
@@ -39,39 +37,29 @@ export function FeaturedListings() {
   }, [activeTab]);
 
   return (
-    <section className="section bg-[#F7F6F1] border-b border-[#E5E7EB] py-14">
+    <section className="bg-[#FAF9F6] border-b border-[#E5E7EB] py-10 md:py-14">
       <div className="container-app">
-        {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-bold text-[#164E3B]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
-              <span>DIRECT OWNER INVENTORY</span>
-              <span className="text-[#6B7280]">•</span>
-              <span className="text-[#164E3B] flex items-center gap-1 font-extrabold">
-                100% Zero Brokerage
-              </span>
-            </div>
-            <h2 className="section-heading text-[#202520]">
-              Featured &amp; recently added stays
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#202520] tracking-tight">
+              Recently checked stays
             </h2>
-            <p className="section-subheading text-[#6B7280] max-w-2xl">
-              Independently verified student and professional accommodations. High-res architectural photography, transparent deposits, and direct contact numbers.
+            <p className="text-sm text-[#6B7280] mt-0.5">
+              Visited in person, direct owner numbers, no broker commission.
             </p>
           </div>
 
-          {/* Category Tabs & View All Button */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="inline-flex rounded-xl bg-white p-1 border border-[#E5E7EB] shadow-2xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl bg-white p-1 border border-[#E5E7EB]">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   type="button"
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === tab.id
-                      ? "bg-[#164E3B] text-white shadow-2xs"
-                      : "text-[#6B7280] hover:text-[#202520] hover:bg-[#F7F6F1]"
+                      ? "bg-[#164E3B] text-white"
+                      : "text-[#6B7280] hover:text-[#202520]"
                   }`}
                 >
                   {tab.label}
@@ -83,18 +71,17 @@ export function FeaturedListings() {
               variant="outline"
               size="sm"
               asChild
-              className="hidden sm:inline-flex text-xs font-bold border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] shadow-2xs"
+              className="hidden sm:inline-flex text-xs font-bold border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520]"
             >
               <Link href="/properties">
-                View All Stays
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                View all
+                <ArrowRight className="ml-1 h-3.5 w-3.5" />
               </Link>
             </Button>
           </div>
         </div>
 
-        {/* 3-column Grid with Production Quality Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredProperties.map((property) => (
             <PropertyCard
               key={property.id}
@@ -106,22 +93,20 @@ export function FeaturedListings() {
           ))}
         </div>
 
-        {/* Mobile View All CTA */}
-        <div className="mt-8 text-center sm:hidden">
+        <div className="mt-6 text-center sm:hidden">
           <Button
             variant="outline"
             asChild
             className="w-full text-xs font-bold border-[#E5E7EB] bg-white text-[#202520]"
           >
             <Link href="/properties">
-              View All 100+ Stays
+              View all stays
               <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Link>
           </Button>
         </div>
       </div>
 
-      {/* Rich Stay Detail Quick View Modal */}
       {quickViewProperty && (
         <StayQuickViewModal
           isOpen={Boolean(quickViewProperty)}
@@ -131,7 +116,6 @@ export function FeaturedListings() {
         />
       )}
 
-      {/* Owner Direct Connect Modal */}
       {connectModalProperty && (
         <OwnerConnectModal
           isOpen={Boolean(connectModalProperty)}

@@ -179,15 +179,14 @@ export function PropertyCard({
         <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/50 via-black/20 to-transparent z-10" />
 
         {/* Top Left Badge: Verified Stay or Popular */}
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-20">
+        <div className="absolute top-2.5 left-2.5 z-20">
           {property.isVerified ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-white/95 backdrop-blur-md px-2 py-0.5 text-[10px] font-extrabold text-[#164E3B] shadow-xs border border-emerald-100">
+            <span className="inline-flex items-center gap-1 rounded-md bg-white/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-[#164E3B] shadow-xs">
               <ShieldCheck className="h-3 w-3 text-[#164E3B]" />
-              Verified Stay
+              Checked
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#F4A261] text-[#202520] px-2 py-0.5 text-[10px] font-extrabold shadow-xs">
-              <Flame className="h-3 w-3 text-[#202520]" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#F4A261] text-[#202520] px-2 py-0.5 text-[10px] font-bold shadow-xs">
               Popular
             </span>
           )}
@@ -232,23 +231,6 @@ export function PropertyCard({
               }`}
             />
           </button>
-        </div>
-
-        {/* Bottom Left Photo Tag: Accommodation Type + Sharing */}
-        <div className="absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-md bg-black/60 backdrop-blur-md px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-            <span>
-              {property.type === "pg"
-                ? "🏠 PG"
-                : property.type === "hostel"
-                ? "🛏️ Hostel"
-                : property.type === "flat"
-                ? "🏢 Flat"
-                : "✨ Co-living"}
-            </span>
-            <span className="text-white/60">•</span>
-            <span className="capitalize">{sharingText}</span>
-          </span>
         </div>
 
         {/* Quick View Floating Pill on Image (Visible on hover) */}
@@ -306,63 +288,48 @@ export function PropertyCard({
       </div>
 
       {/* ── Content Details ── */}
-      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2">
-        {/* Row 1: Title + Zero Brokerage Pill */}
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2.5">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-extrabold text-sm sm:text-base text-[#202520] leading-snug line-clamp-1 tracking-tight group-hover:text-[#164E3B] transition-colors">
+            <h3 className="font-bold text-sm sm:text-base text-[#202520] leading-snug line-clamp-1 group-hover:text-[#164E3B] transition-colors">
               {property.name}
             </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-full shrink-0">
-              <ShieldCheck className="h-3 w-3 text-[#164E3B]" />
-              Zero Brokerage
-            </span>
-          </div>
-
-          {/* Row 2: Location + Distance + Student Proximity Badge */}
-          <div className="flex items-center flex-wrap gap-1.5 text-xs text-[#6B7280] mt-1">
-            <div className="flex items-center gap-1 truncate">
-              <MapPin className="h-3.5 w-3.5 text-[#164E3B] shrink-0" />
-              <span className="font-semibold text-[#202520]">{property.locality}, {property.city}</span>
+            <div className="flex items-center gap-1 text-xs font-bold text-[#202520] shrink-0 tabular-nums">
+              <Star className="h-3.5 w-3.5 fill-[#F4A261] text-[#F4A261]" />
+              <span>{property.averageRating ? property.averageRating.toFixed(1) : "4.5"}</span>
             </div>
-            {property.landmarkDistance && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 rounded-md shrink-0">
-                <span>📍 {property.landmarkDistance.replace("from ", "").slice(0, 30)}</span>
-              </span>
-            )}
           </div>
 
-          {/* Row 3: Rating */}
-          <div className="flex items-center gap-1 mt-1 text-xs font-bold text-[#202520] tabular-nums font-mono">
-            <Star className="h-3.5 w-3.5 fill-[#F4A261] text-[#F4A261]" />
-            <span>{property.averageRating ? property.averageRating.toFixed(1) : "4.5"}</span>
-            <span className="text-[11px] text-[#6B7280] font-normal font-sans">
-              ({property.reviewCount || 120} reviews)
-            </span>
-          </div>
+          <p className="text-xs text-[#6B7280] mt-1 truncate">
+            <span className="font-medium text-[#202520]">{property.locality}, {property.city}</span>
+            {property.landmarkDistance && (
+              <span> • {property.landmarkDistance.replace("from ", "")}</span>
+            )}
+          </p>
+
+          <p className="text-[11px] text-[#6B7280] mt-1 capitalize">
+            {PROPERTY_TYPE_LABELS[property.type] || property.type} • {sharingText} • {GENDER_LABELS[property.genderPreference] || property.genderPreference}
+          </p>
         </div>
 
-        {/* Row 4: Pricing & Deposit + CTA Action Buttons */}
-        <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
-          {/* Price */}
+        <div className="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
           <div>
             <div className="flex items-baseline gap-1">
-              <span className="text-base sm:text-lg font-black text-[#164E3B] tabular-nums font-mono tracking-tight">
+              <span className="text-base font-extrabold text-[#164E3B] tabular-nums">
                 {formatINR(showTrueCost ? trueAllInCost : property.monthlyRentMin)}
               </span>
-              <span className="text-xs text-[#6B7280] font-medium">/ mo</span>
+              <span className="text-xs text-[#6B7280]">/mo</span>
               {showTrueCost && (
-                <span className="text-[9px] font-extrabold text-[#164E3B] bg-[#E7F0E8] border border-[#C8DEC9] px-1.5 py-0.5 rounded ml-1 animate-in fade-in">
-                  All-In
+                <span className="text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] px-1.5 py-0.5 rounded ml-1">
+                  All-in
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-[#6B7280] tabular-nums font-mono">
-              ₹{property.securityDeposit} deposit • {sharingText}
+            <p className="text-[11px] text-[#6B7280] tabular-nums">
+              {formatINR(property.securityDeposit)} deposit
             </p>
           </div>
 
-          {/* Action Buttons: Quick Connect + View Details */}
           <div className="flex items-center gap-1.5 relative z-10 shrink-0">
             {onOpenContact && (
               <button
@@ -372,27 +339,11 @@ export function PropertyCard({
                   e.stopPropagation();
                   onOpenContact(property);
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#C8DEC9] bg-[#E7F0E8] hover:bg-[#D8EADB] text-[#164E3B] px-2.5 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-2xs"
-                title="Connect directly with verified owner (No Brokerage)"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                title="Message owner directly"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Connect</span>
-              </button>
-            )}
-
-            {onQuickView && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onQuickView(property);
-                }}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#FAF9F6] text-[#202520] px-2.5 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-2xs"
-                title="Quick preview stay details"
-              >
-                <Eye className="h-3.5 w-3.5 text-[#164E3B]" />
-                <span className="hidden sm:inline">Quick View</span>
+                <MessageCircle className="h-3.5 w-3.5 text-[#164E3B]" />
+                <span className="hidden md:inline">Message</span>
               </button>
             )}
 
@@ -403,20 +354,19 @@ export function PropertyCard({
                 e.stopPropagation();
                 window.location.assign(`/properties/${property.slug}`);
               }}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#164E3B] px-3 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-[#103C2E] active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#164E3B] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#103C2E] transition-colors cursor-pointer"
             >
-              <span>View Details</span>
+              <span>View</span>
               <ArrowRight className="h-3 w-3" />
             </button>
           </div>
         </div>
 
-        {/* Row 5: Amenities Icons Row */}
-        <div className="flex items-center gap-3 pt-1 border-t border-[#F7F6F1] text-[11px] text-[#6B7280]">
-          {displayAmenities.slice(0, 5).map((amenity) => (
-            <span key={amenity} className="inline-flex items-center gap-1">
+        <div className="flex items-center gap-3 pt-1 text-[11px] text-[#6B7280] truncate">
+          {displayAmenities.slice(0, 4).map((amenity) => (
+            <span key={amenity} className="inline-flex items-center gap-1 shrink-0">
               {AMENITY_ICONS[amenity] || null}
-              <span className="text-[10px] hidden sm:inline">{amenity}</span>
+              <span>{amenity}</span>
             </span>
           ))}
         </div>
