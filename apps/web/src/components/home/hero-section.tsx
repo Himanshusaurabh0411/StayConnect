@@ -4,7 +4,15 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Search, MapPin, ArrowRight, Star } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  Home,
+  BedDouble,
+  Building2,
+  ArrowRight,
+  Star,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HeroMotionVisual } from "@/components/home/hero-motion-visual";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
@@ -34,6 +42,43 @@ export function HeroSection() {
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
   const [isIndiaPickerOpen, setIsIndiaPickerOpen] = React.useState(false);
+
+  const parallaxBgRef = React.useRef<HTMLDivElement>(null);
+
+  // 60fps GPU-accelerated scroll parallax respecting prefers-reduced-motion
+  React.useEffect(() => {
+    const el = parallaxBgRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionQuery.matches) {
+      el.style.transform = "translate3d(0, 0, 0) scale(1)";
+      return;
+    }
+
+    let rafId: number | null = null;
+    const updateParallax = () => {
+      rafId = null;
+      const scrollY = window.scrollY || 0;
+      const clampedY = Math.min(scrollY, 900);
+      const translateY = clampedY * 0.25;
+      const scale = 1 + (clampedY / 900) * 0.08;
+      el.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const handleDetectLocation = () => {
     if (typeof window === "undefined" || !navigator.geolocation) {
@@ -68,7 +113,7 @@ export function HeroSection() {
       },
       () => {
         setIsDetectingLocation(false);
-        alert("Unable to retrieve your location. Please type your area name.");
+        alert("Unable to retrieve your location. Please enter your area manually.");
       }
     );
   };
@@ -100,65 +145,110 @@ export function HeroSection() {
     router.push(`/properties?${params.toString()}`);
   };
 
+  const categoryPills = [
+    { id: "all", label: "All Stays", icon: null },
+    { id: "pg", label: "Student PG", icon: Home },
+    { id: "hostel", label: "Hostel", icon: BedDouble },
+    { id: "flat", label: "Flatshare", icon: Building2 },
+  ];
+
   return (
-    <section className="bg-[#FAF9F6] pt-10 pb-12 md:pt-14 md:pb-16 border-b border-[#E5E7EB]">
-      <div className="container-app">
+    <section className="relative bg-[#FAF9F5] pt-10 pb-14 md:pt-16 md:pb-20 border-b border-[#E5E7EB] overflow-hidden">
+      {/* ── Photorealistic Scroll-Parallax Architectural Home Background ── */}
+      <div
+        className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none"
+        aria-hidden="true"
+      >
+        <div
+          ref={parallaxBgRef}
+          className="absolute -inset-y-12 inset-x-0 will-change-transform origin-center"
+        >
+          <Image
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85"
+            alt="Sunlit modern architectural residences with warm wood and greenery"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+        </div>
+
+        {/* Desktop warm cream-to-transparent glass wash for razor-sharp dark green text */}
+        <div
+          className="hidden sm:block absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(105deg, rgba(250, 249, 245, 0.94) 0%, rgba(250, 249, 245, 0.82) 52%, rgba(250, 249, 245, 0.45) 100%)",
+          }}
+        />
+
+        {/* Mobile (375px) enhanced legibility wash so text stays 100% readable */}
+        <div
+          className="sm:hidden absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(250, 249, 245, 0.95) 0%, rgba(250, 249, 245, 0.90) 60%, rgba(250, 249, 245, 0.78) 100%)",
+          }}
+        />
+      </div>
+
+      {/* ── Foreground Content ── */}
+      <div className="container-app relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Clean copy + focused search */}
+          {/* Left Column */}
           <div className="lg:col-span-7 space-y-5">
-            <p className="text-xs font-bold text-[#164E3B] tracking-wide uppercase">
-              Zero brokerage • Direct from verified owners
-            </p>
+            {/* Single clean eyebrow badge */}
+            <div className="inline-flex items-center rounded-full bg-[#E7F0E8]/95 backdrop-blur-xs border border-[#C8DEC9] px-3.5 py-1 text-xs font-bold text-[#113829] shadow-2xs">
+              Zero Brokerage • Verified Student Stays Across India
+            </div>
 
             <div className="space-y-3">
-              <h1 className="text-3xl sm:text-5xl font-black text-[#202520] tracking-tight leading-[1.1]">
-                Verified PGs, hostels, and flats without the broker fee.
+              <h1 className="text-4xl sm:text-5xl md:text-[52px] font-black text-[#113829] tracking-tight leading-[1.08]">
+                Find a place that feels like home.
               </h1>
-              <p className="text-base text-[#6B7280] max-w-xl leading-relaxed">
-                See the real monthly rent — including meals, electricity, and deposit — before you even book a visit.
+              <p className="text-base sm:text-lg text-[#202520]/80 max-w-xl leading-relaxed font-medium">
+                Verified PGs, hostels, and shared flats near your college or office — with upfront food, deposit, and electricity costs.
               </p>
             </div>
 
-            {/* Stay Type Quiet Text Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              {[
-                { id: "all", label: "All Stays" },
-                { id: "pg", label: "Student PG" },
-                { id: "hostel", label: "Hostels" },
-                { id: "flat", label: "Shared Flats" },
-              ].map((tab) => {
+            {/* Category Filter Pills with clean Lucide outline icons */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {categoryPills.map((tab) => {
+                const Icon = tab.icon;
                 const isActive = stayType === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setStayType(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-[#164E3B] text-white"
-                        : "bg-white text-[#6B7280] border border-[#E5E7EB] hover:text-[#202520]"
+                        ? "bg-[#113829] text-white shadow-xs"
+                        : "bg-white/90 backdrop-blur-xs text-[#202520] border border-[#E5E7EB] hover:border-[#113829]/40"
                     }`}
                   >
-                    {tab.label}
+                    {Icon && <Icon className="h-3.5 w-3.5 stroke-[2]" />}
+                    <span>{tab.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Clean Search Bar */}
+            {/* Frosted-Glass Search Bar */}
             <form
               onSubmit={handleSearchSubmit}
-              className={`rounded-2xl border transition-all duration-200 bg-white p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl ${
+              className={`rounded-2xl border transition-all duration-200 backdrop-blur-md bg-white/95 p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl ${
                 isInputFocused
-                  ? "border-[#164E3B] ring-3 ring-[#164E3B]/10 shadow-md"
-                  : "border-[#E5E7EB] shadow-sm"
+                  ? "border-[#113829] ring-3 ring-[#113829]/15 shadow-lg"
+                  : "border-[#E5E7EB] shadow-md"
               }`}
             >
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF9F6] border border-[#E5E7EB] sm:w-36 shrink-0">
-                <MapPin className="h-4 w-4 text-[#164E3B] shrink-0" />
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF9F5] border border-[#E5E7EB] sm:w-36 shrink-0">
+                <MapPin className="h-4 w-4 text-[#113829] shrink-0" />
                 <select
                   value={selectedCity}
                   onChange={(e) => setSelectedCity(e.target.value)}
+                  aria-label="Select city"
                   className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none cursor-pointer"
                 >
                   <option value="all">All India</option>
@@ -173,10 +263,10 @@ export function HeroSection() {
               </div>
 
               <div className="flex-1 relative">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF9F6] border border-[#E5E7EB]">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF9F5] border border-[#E5E7EB]">
                   <input
                     type="text"
-                    placeholder="Locality, college, or landmark..."
+                    placeholder="Locality, university, or landmark..."
                     value={searchQuery}
                     onFocus={() => {
                       setIsInputFocused(true);
@@ -196,9 +286,10 @@ export function HeroSection() {
                     type="button"
                     onClick={handleDetectLocation}
                     disabled={isDetectingLocation}
-                    className="text-[11px] font-bold text-[#164E3B] hover:underline shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#113829] bg-[#E7F0E8] hover:bg-[#D8EADB] px-2 py-1 rounded-lg shrink-0 cursor-pointer transition-colors"
                   >
-                    {isDetectingLocation ? "Locating..." : "Near me"}
+                    <MapPin className="h-3 w-3" />
+                    <span>{isDetectingLocation ? "Locating..." : "Near Me"}</span>
                   </button>
                 </div>
 
@@ -218,11 +309,14 @@ export function HeroSection() {
                           }
                           setShowSuggestions(false);
                         }}
-                        className="w-full text-left px-3 py-2.5 hover:bg-[#FAF9F6] flex items-center justify-between gap-2 text-xs cursor-pointer"
+                        className="w-full text-left px-3 py-2.5 hover:bg-[#FAF9F5] flex items-center justify-between gap-2 text-xs cursor-pointer"
                       >
-                        <div className="truncate">
-                          <span className="font-bold text-[#202520] block truncate">{loc.name}</span>
-                          <span className="text-[10px] text-[#6B7280]">{loc.subtitle || `${loc.city}, ${loc.state}`}</span>
+                        <div className="flex items-center gap-2 truncate">
+                          <MapPin className="h-3.5 w-3.5 text-[#113829] shrink-0" />
+                          <div className="truncate">
+                            <span className="font-bold text-[#202520] block truncate">{loc.name}</span>
+                            <span className="text-[10px] text-[#6B7280]">{loc.subtitle || `${loc.city}, ${loc.state}`}</span>
+                          </div>
                         </div>
                       </button>
                     ))}
@@ -232,16 +326,16 @@ export function HeroSection() {
 
               <Button
                 type="submit"
-                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-10 px-5 rounded-xl shrink-0 cursor-pointer"
+                className="bg-[#113829] hover:bg-[#0D2C20] text-white font-bold text-xs h-10 px-5 rounded-xl shrink-0 cursor-pointer"
               >
                 <Search className="mr-1.5 h-3.5 w-3.5" />
                 <span>Search</span>
               </Button>
             </form>
 
-            {/* Discreet links + concise social proof */}
+            {/* Bottom Links + Resident Rating */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1 max-w-2xl">
-              <div className="flex items-center gap-2.5 text-xs text-[#6B7280]">
+              <div className="flex items-center gap-2.5 text-xs text-[#202520]/80 font-medium">
                 <div className="flex items-center -space-x-1.5">
                   {RESIDENT_AVATARS.map((avatar, idx) => (
                     <div
@@ -258,7 +352,7 @@ export function HeroSection() {
                     </div>
                   ))}
                 </div>
-                <span className="inline-flex items-center gap-1 font-bold text-[#202520]">
+                <span className="inline-flex items-center gap-1 font-bold text-[#113829]">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   4.8
                 </span>
@@ -269,22 +363,23 @@ export function HeroSection() {
                 <button
                   type="button"
                   onClick={() => setIsIndiaPickerOpen(true)}
-                  className="text-[#164E3B] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#113829] hover:underline cursor-pointer"
                 >
-                  Browse all 36 states
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>All 36 States &amp; Districts</span>
                 </button>
                 <Link
                   href="/roommates"
-                  className="text-[#202520] hover:text-[#164E3B] inline-flex items-center gap-1"
+                  className="text-[#202520] hover:text-[#113829] inline-flex items-center gap-1"
                 >
-                  <span>Find a roommate</span>
+                  <span>Explore Roommates</span>
                   <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Grounded Real-Stay Card */}
+          {/* Right Column: Verified Flatmate & PG Preview Card */}
           <div className="lg:col-span-5">
             <HeroMotionVisual />
           </div>

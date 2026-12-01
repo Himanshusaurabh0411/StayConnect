@@ -186,26 +186,7 @@ export function AISearchAgentModal() {
 
   return (
     <>
-      {/* ── Persistent Floating AI Assistant Trigger Pill ── */}
-      <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40">
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          className="group relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#164E3B] to-[#103C2E] text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer border border-emerald-400/30"
-          title="Ask StayConnect AI Search Agent (Cmd+J)"
-        >
-          <div className="relative flex items-center justify-center">
-            <Sparkles className="h-4 w-4 text-amber-300 animate-pulse" />
-            <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-          </div>
-          <span className="text-xs font-black tracking-tight">Ask AI Search Agent</span>
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-white/20 border border-white/20 text-emerald-100">
-            ⌘J
-          </kbd>
-        </button>
-      </div>
-
-      {/* ── Portaled Full Interactive Dialogue Modal ── */}
+      {/* ── Portaled Full Interactive Dialogue Modal (no floating bottom-right pill) ── */}
       {isOpen &&
         createPortal(
           <div

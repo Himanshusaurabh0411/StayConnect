@@ -38,12 +38,26 @@ const CATEGORIES = [
 
 export function CategoriesSection() {
   return (
-    <section className="bg-white border-b border-[#E5E7EB] py-10 md:py-12">
-      <div className="container-app">
+    <section className="relative bg-white border-b border-[#E5E7EB] py-12 md:py-16 overflow-hidden">
+      {/* Subtle architectural floorplan/blueprint linework continuation from Hero */}
+      <div
+        className="absolute inset-0 pointer-events-none select-none opacity-[0.045]"
+        aria-hidden="true"
+        style={{
+          backgroundImage: `
+            linear-gradient(to right, #113829 1px, transparent 1px),
+            linear-gradient(to bottom, #113829 1px, transparent 1px),
+            radial-gradient(circle at 24px 24px, #113829 1px, transparent 1px)
+          `,
+          backgroundSize: "72px 72px, 72px 72px, 36px 36px",
+        }}
+      />
+
+      <div className="container-app relative z-10">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#202520] tracking-tight">
-              Browse by stay type
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#113829] tracking-tight">
+              Choose how you want to live.
             </h2>
             <p className="text-sm text-[#6B7280] mt-0.5">
               Hostels with daily meals, private rooms, or shared apartments.
@@ -51,7 +65,7 @@ export function CategoriesSection() {
           </div>
           <Link
             href="/properties"
-            className="text-xs font-bold text-[#164E3B] hover:underline inline-flex items-center gap-1 shrink-0"
+            className="text-xs font-bold text-[#113829] hover:underline inline-flex items-center gap-1 shrink-0"
           >
             <span>See all</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -63,7 +77,7 @@ export function CategoriesSection() {
             <Link
               key={item.title}
               href={item.href}
-              className="group rounded-2xl border border-[#E5E7EB] bg-[#FAF9F6] overflow-hidden hover:border-[#164E3B]/50 hover:shadow-md transition-all"
+              className="group rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden hover:border-[#113829]/50 hover:shadow-md transition-all"
             >
               <div className="relative h-36 w-full bg-slate-100 overflow-hidden">
                 <Image
@@ -76,7 +90,7 @@ export function CategoriesSection() {
               </div>
               <div className="p-3.5 bg-white">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[#202520] group-hover:text-[#164E3B] transition-colors truncate">
+                  <h3 className="text-sm font-bold text-[#202520] group-hover:text-[#113829] transition-colors truncate">
                     {item.title}
                   </h3>
                   <span className="text-[11px] font-semibold text-[#6B7280] shrink-0">

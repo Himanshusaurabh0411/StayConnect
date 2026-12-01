@@ -3,87 +3,318 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, ArrowRight, ShieldCheck, Users } from "lucide-react";
+import {
+  ShieldCheck,
+  Sun,
+  Utensils,
+  BookOpen,
+  ArrowRight,
+  MapPin,
+  Clock,
+  CheckCircle2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatINR } from "@/lib/utils";
+
+type PreviewTab = "roommate" | "cost" | "campus";
+
+const CAMPUSES = [
+  { id: "manit", name: "MANIT Bhopal", city: "Bhopal", dist: "450 m", walk: "6 min walk", avgRent: 6200 },
+  { id: "christ", name: "Christ University", city: "Bengaluru", dist: "600 m", walk: "8 min walk", avgRent: 9500 },
+  { id: "du", name: "DU North Campus", city: "Delhi", dist: "350 m", walk: "5 min walk", avgRent: 8200 },
+  { id: "symbi", name: "Symbiosis Viman Nagar", city: "Pune", dist: "800 m", walk: "10 min walk", avgRent: 8900 },
+];
 
 export function HeroMotionVisual() {
+  const [activeTab, setActiveTab] = React.useState<PreviewTab>("roommate");
+  const [sleepPref, setSleepPref] = React.useState<"early" | "night">("early");
+  const [dietPref, setDietPref] = React.useState<"veg" | "both">("veg");
+  const [studyPref, setStudyPref] = React.useState<"quiet" | "social">("quiet");
+  const [selectedCampus, setSelectedCampus] = React.useState(CAMPUSES[0]);
+
+  const baseRent = 6500;
+  const electricity = 550;
+  const stayConnectTotal = baseRent + electricity;
+  const brokerMonthlyTotal = baseRent + Math.round(baseRent / 10) + 1650 + 1000;
+
   return (
     <div className="relative w-full max-w-md mx-auto lg:ml-auto">
-      <div className="rounded-2xl bg-white border border-[#E5E7EB] shadow-[0_18px_45px_-18px_rgba(32,37,32,0.18)] overflow-hidden">
-        {/* Main Editorial Photo */}
-        <div className="relative aspect-[4/3] w-full bg-[#F7F6F1]">
-          <Image
-            src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=85"
-            alt="Sunlit furnished student room in Bhopal"
-            fill
-            sizes="(max-width: 1024px) 100vw, 440px"
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-
-          {/* Subtle single location tag */}
-          <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-xs font-semibold text-[#202520] shadow-xs">
-            <MapPin className="h-3.5 w-3.5 text-[#164E3B]" />
-            <span>Kolar Road, Bhopal</span>
-          </div>
-
-          {/* Caption inside photo */}
-          <div className="absolute bottom-3.5 inset-x-4 text-white">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <p className="text-xs text-white/80 font-medium">6 min walk to MANIT Gate</p>
-                <h3 className="text-lg font-bold tracking-tight leading-snug">
-                  Sunrise Haven PG
-                </h3>
-              </div>
-              <div className="text-right shrink-0">
-                <span className="text-lg font-extrabold tabular-nums">₹6,500</span>
-                <span className="text-xs text-white/80">/mo</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Clean, grounded summary strip */}
-        <div className="p-4 space-y-3.5 bg-white">
-          <div className="flex items-center justify-between text-xs text-[#6B7280]">
-            <span>Includes 3 meals, Wi-Fi &amp; housekeeping</span>
-            <span className="inline-flex items-center gap-1 font-semibold text-[#164E3B]">
+      <div className="rounded-2xl bg-white/95 backdrop-blur-md border border-[#E5E7EB] shadow-[0_20px_50px_-15px_rgba(17,56,41,0.18)] overflow-hidden">
+        {/* Card Header + Grounded Section Switcher */}
+        <div className="px-4 pt-3.5 pb-2.5 bg-[#FAF9F5] border-b border-[#E5E7EB]">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-extrabold text-[#113829] tracking-tight">
+              Verified Flatmate &amp; PG Preview
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#164E3B]">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Checked
+              <span>On-site checked</span>
             </span>
           </div>
 
-          {/* Real-feeling roommate peek */}
-          <Link
-            href="/roommates"
-            className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#FAF9F6] border border-[#E5E7EB] hover:border-[#164E3B]/40 transition-colors group"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative h-9 w-9 rounded-full overflow-hidden shrink-0">
-                <Image
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-                  alt="Ananya Iyer"
-                  fill
-                  sizes="36px"
-                  className="object-cover"
-                />
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-white p-1 border border-[#E5E7EB]">
+            <button
+              type="button"
+              onClick={() => setActiveTab("roommate")}
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer truncate ${
+                activeTab === "roommate"
+                  ? "bg-[#113829] text-white"
+                  : "text-[#6B7280] hover:text-[#202520]"
+              }`}
+            >
+              Roommate Match
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("cost")}
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer truncate ${
+                activeTab === "cost"
+                  ? "bg-[#113829] text-white"
+                  : "text-[#6B7280] hover:text-[#202520]"
+              }`}
+            >
+              True Cost Breakdown
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("campus")}
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer truncate ${
+                activeTab === "campus"
+                  ? "bg-[#113829] text-white"
+                  : "text-[#6B7280] hover:text-[#202520]"
+              }`}
+            >
+              Near Campus
+            </button>
+          </div>
+        </div>
+
+        {/* Tab 1: Roommate Match */}
+        {activeTab === "roommate" && (
+          <div className="p-4 space-y-3.5">
+            {/* Preference Chips with crisp monochrome Lucide icons */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setSleepPref(sleepPref === "early" ? "night" : "early")}
+                className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer ${
+                  sleepPref === "early"
+                    ? "bg-[#E7F0E8] border-[#C8DEC9] text-[#113829]"
+                    : "bg-[#FAF9F5] border-[#E5E7EB] text-[#6B7280]"
+                }`}
+              >
+                <Sun className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{sleepPref === "early" ? "Early Riser" : "Night Owl"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDietPref(dietPref === "veg" ? "both" : "veg")}
+                className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer ${
+                  dietPref === "veg"
+                    ? "bg-[#E7F0E8] border-[#C8DEC9] text-[#113829]"
+                    : "bg-[#FAF9F5] border-[#E5E7EB] text-[#6B7280]"
+                }`}
+              >
+                <Utensils className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{dietPref === "veg" ? "Pure Veg" : "Veg / Non-Veg"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStudyPref(studyPref === "quiet" ? "social" : "quiet")}
+                className={`flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer ${
+                  studyPref === "quiet"
+                    ? "bg-[#E7F0E8] border-[#C8DEC9] text-[#113829]"
+                    : "bg-[#FAF9F5] border-[#E5E7EB] text-[#6B7280]"
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{studyPref === "quiet" ? "Quiet Study" : "Social"}</span>
+              </button>
+            </div>
+
+            {/* Resident Profile */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#FAF9F5] p-3.5 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="relative h-11 w-11 rounded-full overflow-hidden shrink-0 border border-[#E5E7EB]">
+                  <Image
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
+                    alt="Ananya Iyer"
+                    fill
+                    sizes="44px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[#202520] truncate">
+                      Ananya Iyer
+                    </h3>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#E7F0E8] border border-[#C8DEC9] px-2 py-0.5 text-[10px] font-bold text-[#113829] shrink-0">
+                      <ShieldCheck className="h-3 w-3" />
+                      <span>Aadhaar Verified</span>
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#6B7280] mt-0.5 truncate">
+                    MANIT Bhopal • 2nd Year CSE
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-[#202520] truncate">
-                  Ananya I. <span className="font-normal text-[#6B7280]">• MANIT CS</span>
-                </p>
-                <p className="text-[11px] text-[#6B7280] truncate">
-                  Looking for a quiet 2-sharing roommate
-                </p>
+
+              {/* Paired Bedroom Photo Thumbnail */}
+              <Link
+                href="/properties/sunrise-student-haven-pg-kolar-road"
+                className="flex items-center gap-3 pt-3 border-t border-[#E5E7EB] group"
+              >
+                <div className="relative h-14 w-16 rounded-lg overflow-hidden shrink-0 bg-slate-100">
+                  <Image
+                    src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=240&q=80"
+                    alt="Sunrise Haven PG bedroom"
+                    fill
+                    sizes="64px"
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-[#202520] group-hover:text-[#113829] truncate">
+                    Sunrise Haven PG • Near Campus Gate
+                  </p>
+                  <p className="text-[11px] text-[#6B7280] mt-0.5 truncate">
+                    ₹6,500/mo • Food + Wi-Fi Included
+                  </p>
+                  <p className="text-[10px] font-bold text-[#164E3B] mt-0.5">
+                    2 Beds Available
+                  </p>
+                </div>
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                asChild
+                className="flex-1 bg-[#113829] hover:bg-[#0D2C20] text-white text-xs font-bold h-9 rounded-xl"
+              >
+                <Link href="/roommates">
+                  <span>View Roommate Profiles</span>
+                  <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="border-[#E5E7EB] text-[#202520] text-xs font-bold h-9 rounded-xl hover:bg-[#FAF9F5]"
+              >
+                <Link href="/properties?q=MANIT">See Stays</Link>
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: True Cost Breakdown */}
+        {activeTab === "cost" && (
+          <div className="p-4 space-y-3.5">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#FAF9F5] p-3.5 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#6B7280]">Sunrise Haven PG (2-Sharing)</span>
+                <span className="font-bold text-[#202520] tabular-nums">{formatINR(baseRent)}/mo</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#6B7280]">3 Daily Meals &amp; 200 Mbps Wi-Fi</span>
+                <span className="font-semibold text-[#164E3B]">Included</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#6B7280]">Sub-metered Power (Govt. slab)</span>
+                <span className="font-semibold text-[#202520] tabular-nums">~{formatINR(electricity)}/mo</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#6B7280]">Broker Commission</span>
+                <span className="font-bold text-[#164E3B]">₹0</span>
+              </div>
+              <div className="pt-2 border-t border-[#E5E7EB] flex justify-between items-baseline">
+                <span className="font-bold text-[#202520]">Estimated Monthly Total</span>
+                <span className="text-base font-extrabold text-[#113829] tabular-nums">
+                  {formatINR(stayConnectTotal)}/mo
+                </span>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#164E3B] shrink-0 group-hover:translate-x-0.5 transition-transform">
-              <Users className="h-3.5 w-3.5" />
-              <ArrowRight className="h-3 w-3" />
-            </span>
-          </Link>
-        </div>
+
+            <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] text-xs">
+              <span className="text-[#113829] font-medium">
+                Typical broker PG with hidden markups
+              </span>
+              <span className="font-bold text-rose-700 line-through tabular-nums">
+                {formatINR(brokerMonthlyTotal)}/mo
+              </span>
+            </div>
+
+            <Button
+              asChild
+              className="w-full bg-[#113829] hover:bg-[#0D2C20] text-white text-xs font-bold h-9 rounded-xl"
+            >
+              <Link href="/properties">
+                <span>Compare Transparent Stays</span>
+                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          </div>
+        )}
+
+        {/* Tab 3: Near Campus */}
+        {activeTab === "campus" && (
+          <div className="p-4 space-y-3.5">
+            <div className="grid grid-cols-2 gap-1.5">
+              {CAMPUSES.map((campus) => (
+                <button
+                  key={campus.id}
+                  type="button"
+                  onClick={() => setSelectedCampus(campus)}
+                  className={`p-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                    selectedCampus.id === campus.id
+                      ? "bg-[#113829] text-white border-[#113829]"
+                      : "bg-[#FAF9F5] border-[#E5E7EB] text-[#202520] hover:bg-white"
+                  }`}
+                >
+                  <p className="text-xs font-bold truncate">{campus.name}</p>
+                  <p className={`text-[10px] mt-0.5 ${selectedCampus.id === campus.id ? "text-emerald-200" : "text-[#6B7280]"}`}>
+                    {campus.city} • {campus.dist}
+                  </p>
+                </button>
+              ))}
+            </div>
+
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#FAF9F5] p-3.5 grid grid-cols-2 gap-3 text-xs">
+              <div className="space-y-0.5">
+                <span className="text-[11px] text-[#6B7280] flex items-center gap-1">
+                  <Clock className="h-3 w-3 text-[#164E3B]" />
+                  Campus Gate
+                </span>
+                <p className="font-bold text-[#202520]">{selectedCampus.walk}</p>
+              </div>
+              <div className="space-y-0.5">
+                <span className="text-[11px] text-[#6B7280] flex items-center gap-1">
+                  <MapPin className="h-3 w-3 text-[#164E3B]" />
+                  Avg. Student Rent
+                </span>
+                <p className="font-bold text-[#202520] tabular-nums">{formatINR(selectedCampus.avgRent)}/mo</p>
+              </div>
+              <div className="col-span-2 pt-2 border-t border-[#E5E7EB] flex items-center gap-1.5 text-[11px] text-[#164E3B] font-semibold">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                <span>CCTV-monitored lanes, tiffin services &amp; clinics within 300 m</span>
+              </div>
+            </div>
+
+            <Button
+              asChild
+              className="w-full bg-[#113829] hover:bg-[#0D2C20] text-white text-xs font-bold h-9 rounded-xl"
+            >
+              <Link href={`/properties?q=${encodeURIComponent(selectedCampus.name)}`}>
+                <span>Browse Stays Near {selectedCampus.name}</span>
+                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Heart, Home, Plus, ShieldCheck, Fingerprint, Search, Sparkles, MapPin } from "lucide-react";
+import { Menu, X, Heart, Home, Plus, ShieldCheck, Fingerprint, Search, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
@@ -111,22 +111,11 @@ export function Header() {
             type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6B7280] bg-white border border-[#E5E7EB] hover:border-[#164E3B]/40 hover:text-[#202520] transition-colors cursor-pointer"
-            title="Search stays and cities"
+            title="Search stays and hubs"
           >
             <Search className="h-3.5 w-3.5 text-[#164E3B]" />
-            <span>Search</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              window.dispatchEvent(new KeyboardEvent("keydown", { key: "j", metaKey: true }));
-            }}
-            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#164E3B] bg-[#E7F0E8] hover:bg-[#D8EADB] transition-colors cursor-pointer"
-            title="Ask StayConnect assistant"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#164E3B]" />
-            <span>Ask AI</span>
+            <span className="hidden xl:inline">Search Stays &amp; Hubs</span>
+            <span className="xl:hidden">Search</span>
           </button>
 
           <button
