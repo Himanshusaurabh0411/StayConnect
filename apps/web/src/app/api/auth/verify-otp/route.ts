@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
+import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { hashOtp, normalizeIndianPhone, signUserToken } from "@/lib/auth";
 import { otpVerifySchema } from "@/lib/validations";
@@ -30,6 +31,7 @@ export async function POST(req: NextRequest) {
       role,
       mode,
       displayName,
+      password,
       email,
       city,
       collegeName,
@@ -37,6 +39,10 @@ export async function POST(req: NextRequest) {
     } = parsed.data;
     const normalizedPhone = normalizeIndianPhone(parsed.data.phone);
     const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
+    const hashedPassword =
+      password && password.trim().length >= 6
+        ? await bcrypt.hash(password.trim(), 12)
+        : null;
 
     const ipLimit = await checkRateLimit(`otp:verify:ip:${ip}`, 20, 900);
     if (!ipLimit.allowed) return rateLimitExceededResponse(ipLimit.resetAt);
@@ -135,6 +141,7 @@ export async function POST(req: NextRequest) {
           data: {
             phone: normalizedPhone,
             email: cleanEmail,
+            ...(hashedPassword ? { passwordHash: hashedPassword } : {}),
             role: assignedRole,
             organizationId,
             isPhoneVerified: true,
@@ -166,6 +173,7 @@ export async function POST(req: NextRequest) {
             isPhoneVerified: true,
             lastLoginAt: new Date(),
             role: nextRole,
+            ...(hashedPassword ? { passwordHash: hashedPassword } : {}),
             ...(cleanEmail && !existing.email ? { email: cleanEmail } : {}),
             ...(organizationId && !existing.organizationId ? { organizationId } : {}),
             profile: existing.profile

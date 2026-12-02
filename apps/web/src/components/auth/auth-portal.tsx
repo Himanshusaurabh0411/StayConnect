@@ -17,6 +17,7 @@ import {
   MapPin,
   Mail,
   User,
+  Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -55,7 +56,7 @@ export function AuthPortal({
   const paramNext = searchParams?.get("next");
 
   const initialMode: "login" | "register" =
-    paramMode === "register" || paramMode === "signup"
+    paramMode === "register" || paramMode === "signup" || paramMode === "create"
       ? "register"
       : paramMode === "login"
       ? "login"
@@ -71,11 +72,13 @@ export function AuthPortal({
       : defaultRole;
 
   const [mode, setMode] = React.useState<"login" | "register">(initialMode);
+  const [loginMethod, setLoginMethod] = React.useState<"password" | "otp">("password");
   const [role, setRole] = React.useState<"student" | "owner">(initialRole);
   const [step, setStep] = React.useState<"details" | "otp">("details");
 
-  // Shared & Registration fields
+  // Credentials & Registration fields
   const [phone, setPhone] = React.useState(defaultPhone.replace(/\D/g, "").slice(-10));
+  const [password, setPassword] = React.useState("");
   const [fullName, setFullName] = React.useState(defaultName);
   const [email, setEmail] = React.useState("");
   const [city, setCity] = React.useState("Delhi");
@@ -96,10 +99,74 @@ export function AuthPortal({
     return () => clearInterval(id);
   }, [timer]);
 
-  const requestOtpChallenge = async () => {
-    if (mode === "register" && fullName.trim().length < 2) {
-      setErrorMsg("Please enter your full name (at least 2 characters) to register.");
+  const completeAuthRedirect = (user: any, successMsg: string) => {
+    window.dispatchEvent(new Event("stayconnect_auth_updated"));
+    triggerToast(successMsg, "success");
+
+    if (onAuthenticated) {
+      onAuthenticated(user);
       return;
+    }
+
+    const target =
+      paramNext ||
+      redirectTo ||
+      (user?.role === "admin"
+        ? "/admin"
+        : user?.role === "owner" || user?.role === "staff"
+        ? "/owner"
+        : "/properties");
+
+    router.push(target);
+    router.refresh();
+  };
+
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (phone.length < 10 || password.length < 6 || isLoading) {
+      setErrorMsg("Enter your 10-digit mobile number and password (min 6 characters).");
+      return;
+    }
+
+    setErrorMsg(null);
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone,
+          password,
+          role,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setErrorMsg(data.error || "Invalid phone number or password.");
+        return;
+      }
+
+      completeAuthRedirect(
+        data.user,
+        `Logged in as ${data.user?.displayName || data.user?.phone}!`
+      );
+    } catch {
+      setErrorMsg("Network error while logging in.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const requestOtpChallenge = async () => {
+    if (mode === "register") {
+      if (fullName.trim().length < 2) {
+        setErrorMsg("Please enter your full name (at least 2 characters) to create an account.");
+        return;
+      }
+      if (password && password.length < 6) {
+        setErrorMsg("Password must be at least 6 characters long.");
+        return;
+      }
     }
 
     setErrorMsg(null);
@@ -135,6 +202,10 @@ export function AuthPortal({
 
   const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "login" && loginMethod === "password") {
+      await handlePasswordLogin(e);
+      return;
+    }
     if (phone.length < 10 || isLoading) return;
     await requestOtpChallenge();
   };
@@ -179,6 +250,7 @@ export function AuthPortal({
               role,
               mode: "register",
               displayName: fullName.trim(),
+              ...(password.trim().length >= 6 ? { password: password.trim() } : {}),
               email: email.trim(),
               city,
               collegeName: role === "student" ? collegeName.trim() : "",
@@ -202,30 +274,12 @@ export function AuthPortal({
         return;
       }
 
-      window.dispatchEvent(new Event("stayconnect_auth_updated"));
-      triggerToast(
+      completeAuthRedirect(
+        data.user,
         mode === "register"
-          ? `Welcome to StayConnect, ${data.user?.displayName || "Verified Member"}!`
-          : "Signed in securely to StayConnect!",
-        "success"
+          ? `Account created! Welcome, ${data.user?.displayName || "Verified Member"}!`
+          : "Logged in securely to StayConnect!"
       );
-
-      if (onAuthenticated) {
-        onAuthenticated(data.user);
-        return;
-      }
-
-      const target =
-        paramNext ||
-        redirectTo ||
-        (data.user?.role === "admin"
-          ? "/admin"
-          : data.user?.role === "owner" || data.user?.role === "staff"
-          ? "/owner"
-          : "/properties");
-
-      router.push(target);
-      router.refresh();
     } catch {
       setErrorMsg("Network error while verifying OTP.");
     } finally {
@@ -235,7 +289,6 @@ export function AuthPortal({
 
   return (
     <div className="w-full max-w-md mx-auto space-y-5">
-      {/* Brand / Context Header */}
       <div className="text-center space-y-2">
         <Link href="/" className="inline-flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#164E3B] text-white shadow-sm">
@@ -249,12 +302,12 @@ export function AuthPortal({
           <h1 className="text-xl font-extrabold text-[#202520] tracking-tight">{embeddedTitle}</h1>
         )}
         <p className="text-xs text-[#6B7280]">
-          {embeddedSubtitle || "Verified Phone OTP Authentication • Zero Brokerage Platform"}
+          {embeddedSubtitle || "Verified Login & Account Registration • Zero Brokerage Platform"}
         </p>
       </div>
 
       <Card className="rounded-2xl border border-[#E5E7EB] bg-white shadow-lg p-6 sm:p-7 space-y-5">
-        {/* Sign In vs Sign Up Switcher */}
+        {/* Login vs Create a New Account Tabs */}
         <div className="grid grid-cols-2 rounded-xl bg-[#F7F6F1] p-1 border border-[#E5E7EB]">
           <button
             type="button"
@@ -270,7 +323,7 @@ export function AuthPortal({
             }`}
           >
             <LogIn className="h-3.5 w-3.5" />
-            <span>Sign In</span>
+            <span>Login</span>
           </button>
           <button
             type="button"
@@ -286,7 +339,7 @@ export function AuthPortal({
             }`}
           >
             <UserPlus className="h-3.5 w-3.5" />
-            <span>Sign Up (New)</span>
+            <span>Create a New Account</span>
           </button>
         </div>
 
@@ -294,7 +347,7 @@ export function AuthPortal({
         {!lockRole && (
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] block">
-              {mode === "register" ? "Register Account As:" : "Sign In As:"}
+              {mode === "register" ? "Create Account As:" : "Login As:"}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -317,9 +370,43 @@ export function AuthPortal({
                     : "bg-[#FAF9F6] text-[#202520] border-[#E5E7EB] hover:border-[#164E3B]/40"
                 }`}
               >
-                Property Owner
+                Property Owner / Host
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Password vs OTP Login Toggle */}
+        {mode === "login" && step === "details" && (
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF9F6] p-1 border border-[#E5E7EB]">
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMethod("password");
+                setErrorMsg(null);
+              }}
+              className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                loginMethod === "password"
+                  ? "bg-white text-[#164E3B] shadow-2xs border border-[#E5E7EB]"
+                  : "text-[#6B7280] hover:text-[#202520]"
+              }`}
+            >
+              Number + Password
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMethod("otp");
+                setErrorMsg(null);
+              }}
+              className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                loginMethod === "otp"
+                  ? "bg-white text-[#164E3B] shadow-2xs border border-[#E5E7EB]"
+                  : "text-[#6B7280] hover:text-[#202520]"
+              }`}
+            >
+              Number + OTP
+            </button>
           </div>
         )}
 
@@ -344,7 +431,7 @@ export function AuthPortal({
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder={role === "owner" ? "e.g. Rajeshwar Singh" : "e.g. Ananya Verma"}
+                    placeholder={role === "owner" ? "e.g. Himanshu Saurabh" : "e.g. Ananya Verma"}
                     className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-sm font-medium text-[#202520] focus:border-[#164E3B] focus:outline-none"
                   />
                 </div>
@@ -417,7 +504,7 @@ export function AuthPortal({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
                 <Phone className="h-3.5 w-3.5 text-[#164E3B]" />
-                <span>Mobile Phone Number (OTP Verification) *</span>
+                <span>Mobile Phone Number *</span>
               </label>
               <div className="flex items-center rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2.5 focus-within:border-[#164E3B]">
                 <span className="text-xs font-bold text-[#6B7280] mr-2">+91</span>
@@ -427,20 +514,39 @@ export function AuthPortal({
                   maxLength={10}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                  placeholder="98765 43210"
+                  placeholder="93183 75856"
                   className="w-full bg-transparent text-sm font-semibold text-[#202520] focus:outline-none"
                 />
               </div>
-              <p className="text-[11px] text-[#6B7280]">
-                {mode === "register"
-                  ? "We verify every phone number with a cryptographic 6-digit OTP before activating your account."
-                  : "Enter your 10-digit mobile number to receive a 6-digit login OTP."}
-              </p>
             </div>
+
+            {((mode === "login" && loginMethod === "password") || mode === "register") && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
+                  <Lock className="h-3.5 w-3.5 text-[#164E3B]" />
+                  <span>
+                    {mode === "register" ? "Create Password (Min 6 chars)" : "Password *"}
+                  </span>
+                </label>
+                <input
+                  required={mode === "login" && loginMethod === "password"}
+                  type="password"
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-sm font-medium text-[#202520] focus:border-[#164E3B] focus:outline-none"
+                />
+              </div>
+            )}
 
             <Button
               type="submit"
-              disabled={phone.length < 10 || isLoading}
+              disabled={
+                phone.length < 10 ||
+                (mode === "login" && loginMethod === "password" && password.length < 6) ||
+                isLoading
+              }
               className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-11 rounded-xl"
             >
               {isLoading ? (
@@ -449,8 +555,10 @@ export function AuthPortal({
                 <>
                   <span>
                     {mode === "register"
-                      ? `Send OTP & Create ${role === "owner" ? "Owner" : "Student"} Account`
-                      : "Send Verification OTP"}
+                      ? `Send Number OTP & Create ${role === "owner" ? "Host" : ""} Account`
+                      : loginMethod === "password"
+                      ? "Login to Account"
+                      : "Send Login OTP"}
                   </span>
                   <ArrowRight className="ml-1.5 h-4 w-4" />
                 </>
@@ -479,7 +587,7 @@ export function AuthPortal({
               </p>
               {isExistingUser === false && mode === "login" && (
                 <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1">
-                  New number detected — verify OTP to auto-create your {role} profile, or switch to Sign Up for full details.
+                  New number detected — verify OTP to activate your {role} account.
                 </p>
               )}
             </div>
@@ -541,8 +649,8 @@ export function AuthPortal({
                   <CheckCircle2 className="mr-1.5 h-4 w-4 text-emerald-300" />
                   <span>
                     {mode === "register"
-                      ? `Verify OTP & Activate ${role === "owner" ? "Owner" : "Student"} Account`
-                      : "Verify OTP & Continue"}
+                      ? `Verify OTP & Create ${role === "owner" ? "Host" : ""} Account`
+                      : "Verify OTP & Login"}
                   </span>
                 </>
               )}

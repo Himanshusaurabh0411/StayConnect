@@ -50,23 +50,35 @@ export function HeroSection() {
   const [isIndiaPickerOpen, setIsIndiaPickerOpen] = React.useState(false);
 
   const imgRef = React.useRef<HTMLImageElement>(null);
+  const house3dRef = React.useRef<HTMLImageElement>(null);
 
   // Direct JS ref scroll parallax updated inside requestAnimationFrame
   React.useEffect(() => {
     const imgEl = imgRef.current;
+    const houseEl = house3dRef.current;
     if (!imgEl || typeof window === "undefined") return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionQuery.matches) {
       imgEl.style.transform = "translate3d(0, 0px, 0) scale(1.08)";
+      if (houseEl) {
+        houseEl.style.transform = "perspective(1200px) translate3d(0, 0px, 0) scale(1)";
+      }
       return;
     }
 
     let rafId: number | null = null;
     const applyTransform = () => {
       rafId = null;
-      if (!imgRef.current) return;
-      imgRef.current.style.transform = `translate3d(0, ${window.scrollY * 0.35}px, 0) scale(1.08)`;
+      const y = window.scrollY;
+      if (imgRef.current) {
+        imgRef.current.style.transform = `translate3d(0, ${y * 0.32}px, 0) scale(1.08)`;
+      }
+      if (house3dRef.current) {
+        const tiltY = Math.min(y * 0.02, 8);
+        const zoom3d = 1 + Math.min(y * 0.00025, 0.08);
+        house3dRef.current.style.transform = `perspective(1200px) translate3d(0, ${y * -0.22}px, 0) rotateY(-${tiltY}deg) scale(${zoom3d})`;
+      }
     };
 
     const handleScroll = () => {
@@ -173,10 +185,18 @@ export function HeroSection() {
           ref={imgRef}
           src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
           alt="Modern residential architecture with sunlit greenery"
-          className="absolute left-0 -top-[10%] w-full h-[125%] object-cover object-center will-change-transform"
+          className="absolute left-0 -top-[10%] w-full h-[125%] object-cover object-center will-change-transform opacity-75"
           style={{ transform: "translate3d(0, 0px, 0) scale(1.08)" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/85 sm:via-[#faf9f5]/75 to-[#faf9f5]/45 sm:to-[#faf9f5]/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/85 sm:via-[#faf9f5]/78 to-[#faf9f5]/55 sm:to-[#faf9f5]/40" />
+        {/* 3D Isometric Architectural Residence (Scroll-Reactive Parallax Depth) */}
+        <img
+          ref={house3dRef}
+          src="/images/stayconnect-3d-house.jpg"
+          alt="3D architectural student apartment residence"
+          className="hidden md:block absolute right-[2%] lg:right-[16%] -bottom-6 w-[380px] lg:w-[490px] max-w-none object-contain mix-blend-multiply opacity-90 will-change-transform drop-shadow-2xl"
+          style={{ transform: "perspective(1200px) translate3d(0, 0px, 0) scale(1)" }}
+        />
       </div>
 
       {/* ── Foreground Content Layer (z-10) ── */}

@@ -67,6 +67,24 @@ async function main() {
     },
   });
 
+  await prisma.user.create({
+    data: {
+      phone: "+91 93183 75856",
+      role: "owner",
+      organizationId: org.id,
+      passwordHash: "$2b$12$PjasOEf0JeL8WxOzCe3kseJs3fzzAeeODigSWxFc2cj0cN52L3mXS",
+      isPhoneVerified: true,
+      profile: {
+        create: {
+          displayName: "Himanshu Saurabh",
+          occupation: "host",
+          city: "Delhi",
+          workplaceName: org.name,
+        },
+      },
+    },
+  });
+
   const staff = await prisma.user.create({
     data: {
       phone: "+91 98450 99887",

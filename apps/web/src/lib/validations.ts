@@ -25,6 +25,7 @@ export const otpVerifySchema = z.object({
   role: publicRoleSchema,
   mode: z.enum(["login", "register"]).default("login"),
   displayName: z.string().trim().min(2).max(80).optional(),
+  password: z.string().min(6, "Password must be at least 6 characters").max(100).optional().or(z.literal("")),
   email: z.string().trim().email("Enter a valid email address").optional().or(z.literal("")),
   city: z.string().trim().min(2).max(60).optional().or(z.literal("")),
   collegeName: z.string().trim().max(120).optional().or(z.literal("")),

@@ -1,18 +1,28 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import {
   MapPin,
   ExternalLink,
-  Layers,
   Navigation,
-  Compass,
-  Maximize2,
   ZoomIn,
   ZoomOut,
-  Sparkles,
-  CheckCircle2,
+  Compass,
 } from "lucide-react";
+
+const LeafletMapInner = dynamic(
+  () => import("./leaflet-map-inner").then((mod) => mod.LeafletMapInner),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex flex-col items-center justify-center bg-[#F7F6F1] text-[#164E3B] gap-2">
+        <Compass className="h-5 w-5 animate-spin" />
+        <span className="text-xs font-bold">Loading Interactive Map...</span>
+      </div>
+    ),
+  }
+);
 
 interface GoogleMapEmbedProps {
   locationName: string;
@@ -39,23 +49,15 @@ export function GoogleMapEmbed({
   showControls = true,
   pinTitle,
 }: GoogleMapEmbedProps) {
-  const [mapType, setMapType] = React.useState<"m" | "k">("m"); // 'm' = Roadmap, 'k' = Satellite
+  const [mapType, setMapType] = React.useState<"m" | "k">("m");
   const [currentZoom, setCurrentZoom] = React.useState(zoom);
-  const [isLoading, setIsLoading] = React.useState(true);
 
-  // Construct query string: prefer coordinates if provided, otherwise full place string
   const searchQuery = React.useMemo(() => {
     if (latitude && longitude && latitude !== 0 && longitude !== 0) {
       return `${latitude},${longitude}`;
     }
-    const parts = [locationName, locality, city, "India"].filter(Boolean);
-    return parts.join(", ");
+    return [locationName, locality, city, "India"].filter(Boolean).join(", ");
   }, [locationName, locality, city, latitude, longitude]);
-
-  const embedUrl = React.useMemo(() => {
-    const encoded = encodeURIComponent(searchQuery);
-    return `https://maps.google.com/maps?q=${encoded}&t=${mapType}&z=${currentZoom}&ie=UTF8&iwloc=&output=embed`;
-  }, [searchQuery, mapType, currentZoom]);
 
   const directGoogleMapsUrl = React.useMemo(() => {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
@@ -65,39 +67,34 @@ export function GoogleMapEmbed({
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(searchQuery)}`;
   }, [searchQuery]);
 
+  const singleMarker = React.useMemo(
+    () => [
+      {
+        id: "single-stay",
+        name: pinTitle || locationName,
+        locality,
+        city,
+        latitude,
+        longitude,
+      },
+    ],
+    [pinTitle, locationName, locality, city, latitude, longitude]
+  );
+
   return (
     <div
       className={`relative w-full rounded-2xl overflow-hidden border border-[#E5E7EB] bg-[#EDF3EC] shadow-sm select-none group ${className}`}
       style={{ height: typeof height === "number" ? `${height}px` : height }}
     >
-      {/* Loading Skeleton Indicator */}
-      {isLoading && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#F7F6F1] animate-pulse">
-          <div className="h-10 w-10 rounded-full bg-[#164E3B]/10 flex items-center justify-center text-[#164E3B] mb-2">
-            <Compass className="h-5 w-5 animate-spin" />
-          </div>
-          <span className="text-xs font-bold text-[#164E3B]">Loading Google Maps...</span>
-          <span className="text-[10px] text-[#6B7280]">{locationName}, {city}</span>
-        </div>
-      )}
-
-      {/* Google Maps iFrame */}
-      <iframe
-        title={`Google Map of ${locationName}`}
-        src={embedUrl}
-        width="100%"
-        height="100%"
-        className="w-full h-full border-0 filter contrast-[1.02]"
-        loading="lazy"
-        allowFullScreen
-        referrerPolicy="no-referrer-when-downgrade"
-        onLoad={() => setIsLoading(false)}
+      <LeafletMapInner
+        markers={singleMarker}
+        selectedId="single-stay"
+        mapType={mapType}
+        zoom={currentZoom}
       />
 
-      {/* ── Top Bar Overlay Controls ── */}
       {showControls && (
-        <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-          {/* Location Badge */}
+        <div className="absolute top-3 inset-x-3 z-[400] flex items-center justify-between gap-2 pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-2 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#E5E7EB] shadow-sm max-w-[70%] sm:max-w-none">
             <div className="h-5 w-5 rounded-md bg-[#164E3B] text-white flex items-center justify-center shrink-0">
               <MapPin className="h-3 w-3" />
@@ -112,7 +109,6 @@ export function GoogleMapEmbed({
             </div>
           </div>
 
-          {/* Map Type Switcher (Roadmap vs Satellite) */}
           <div className="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-xl border border-[#E5E7EB] shadow-sm">
             <button
               type="button"
@@ -140,10 +136,8 @@ export function GoogleMapEmbed({
         </div>
       )}
 
-      {/* ── Bottom Action Controls ── */}
       {showControls && (
-        <div className="absolute bottom-3 inset-x-3 z-20 flex items-center justify-between pointer-events-none">
-          {/* Open in Google Maps & Get Directions */}
+        <div className="absolute bottom-3 inset-x-3 z-[400] flex items-center justify-between pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-2">
             <a
               href={directionsUrl}
@@ -166,11 +160,10 @@ export function GoogleMapEmbed({
             </a>
           </div>
 
-          {/* Zoom Buttons */}
           <div className="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur-md rounded-xl border border-[#E5E7EB] shadow-sm p-1">
             <button
               type="button"
-              onClick={() => setCurrentZoom((z) => Math.min(z + 1, 20))}
+              onClick={() => setCurrentZoom((z) => Math.min(z + 1, 18))}
               className="h-7 w-7 rounded-lg text-[#202520] hover:bg-[#F7F6F1] flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Zoom in"
             >

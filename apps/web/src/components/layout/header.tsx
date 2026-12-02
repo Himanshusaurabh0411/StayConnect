@@ -134,7 +134,7 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all relative flex items-center gap-1.5",
+                  "px-3 py-1.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all relative flex items-center gap-1.5",
                   isActive
                     ? "text-[#164E3B] bg-[#E7F0E8] font-bold"
                     : "text-[#6B7280] hover:text-[#202520] hover:bg-[#F7F6F1]"
@@ -228,16 +228,16 @@ export function Header() {
                 size="sm"
                 variant="outline"
                 asChild
-                className="border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] font-bold text-xs h-9 px-3.5 rounded-xl transition-colors"
+                className="border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
               >
-                <Link href="/auth/login">Sign In</Link>
+                <Link href="/auth/login">Login</Link>
               </Button>
               <Button
                 size="sm"
                 asChild
-                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-3.5 rounded-xl transition-colors"
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
               >
-                <Link href="/auth/register">Sign Up</Link>
+                <Link href="/auth/register">Create Account</Link>
               </Button>
             </div>
           )}
@@ -381,7 +381,7 @@ export function Header() {
                   className="w-full border-[#E5E7EB] text-[#202520] font-bold text-xs h-9 rounded-xl justify-center"
                 >
                   <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
-                    Sign In
+                    Login
                   </Link>
                 </Button>
                 <Button
@@ -389,7 +389,7 @@ export function Header() {
                   className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 rounded-xl justify-center"
                 >
                   <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)}>
-                    Sign Up
+                    Create Account
                   </Link>
                 </Button>
               </div>
