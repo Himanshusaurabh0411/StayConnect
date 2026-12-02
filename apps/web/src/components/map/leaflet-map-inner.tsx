@@ -112,7 +112,7 @@ export function LeafletMapInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch between Esri World Street Map (no API key watermark) and Satellite (Esri World Imagery)
+  // Switch between OpenStreetMap Humanitarian Street Map (full India zoom coverage) and Satellite (Esri World Imagery capped at native zoom 16)
   React.useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -121,19 +121,20 @@ export function LeafletMapInner({
       map.removeLayer(tileLayerRef.current);
     }
 
-    const tileUrl =
-      mapType === "k"
-        ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
-
-    const attribution =
-      mapType === "k"
-        ? "Tiles &copy; Esri World Imagery"
-        : "Tiles &copy; Esri &mdash; OpenStreetMap contributors";
+    const isSatellite = mapType === "k";
+    const tileUrl = isSatellite
+      ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      : "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png";
 
     const layer = L.tileLayer(tileUrl, {
-      attribution,
-      maxZoom: 19,
+      ...(isSatellite
+        ? { attribution: "Tiles &copy; Esri World Imagery", maxNativeZoom: 16, maxZoom: 18 }
+        : {
+            attribution: "&copy; OpenStreetMap contributors, Tiles by Humanitarian OSM",
+            subdomains: ["a", "b", "c"],
+            maxNativeZoom: 19,
+            maxZoom: 19,
+          }),
     }).addTo(map);
 
     tileLayerRef.current = layer;
