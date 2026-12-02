@@ -87,13 +87,23 @@ export function LeafletMapInner({
     mapRef.current = map;
     markerLayerRef.current = layerGroup;
 
-    // Ensure proper sizing after flex/grid mount
+    // Watch container size changes so toggling hidden/visible on mobile renders full tiles cleanly
     const resizeTimer = setTimeout(() => {
       map.invalidateSize();
     }, 150);
 
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        if (!mapRef.current) return;
+        mapRef.current.invalidateSize({ animate: false });
+      });
+      observer.observe(el);
+    }
+
     return () => {
       clearTimeout(resizeTimer);
+      observer?.disconnect();
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
@@ -102,7 +112,7 @@ export function LeafletMapInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch between Street (Voyager/OSM) and Satellite (Esri World Imagery)
+  // Switch between Esri World Street Map (no API key watermark) and Satellite (Esri World Imagery)
   React.useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -114,12 +124,12 @@ export function LeafletMapInner({
     const tileUrl =
       mapType === "k"
         ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+        : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
 
     const attribution =
       mapType === "k"
-        ? "Tiles &copy; Esri"
-        : "&copy; OpenStreetMap &copy; CARTO";
+        ? "Tiles &copy; Esri World Imagery"
+        : "Tiles &copy; Esri &mdash; OpenStreetMap contributors";
 
     const layer = L.tileLayer(tileUrl, {
       attribution,
