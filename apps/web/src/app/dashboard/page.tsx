@@ -22,6 +22,9 @@ import {
   OwnerProperty,
   DashboardTimeframe,
 } from "@/context/host-dashboard-context";
+import { Suspense } from "react";
+import { AuthPortal } from "@/components/auth/auth-portal";
+import { Loader2, Lock } from "lucide-react";
 import { DashboardSidebar, DashboardTab } from "@/components/dashboard/dashboard-sidebar";
 import { DashboardKpis } from "@/components/dashboard/dashboard-kpis";
 import { OccupancyFunnelAnalytics } from "@/components/dashboard/occupancy-funnel-analytics";
@@ -184,6 +187,70 @@ function DashboardContent() {
 }
 
 export default function HostDashboardPage() {
+  const [checkingAuth, setCheckingAuth] = React.useState(true);
+  const [hostUser, setHostUser] = React.useState<any>(null);
+
+  const verifyHostSession = React.useCallback(async () => {
+    setCheckingAuth(true);
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      const user = data.authenticated && data.user ? data.user : null;
+      setHostUser(user);
+    } catch {
+      setHostUser(null);
+    } finally {
+      setCheckingAuth(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    verifyHostSession();
+    const handler = () => verifyHostSession();
+    window.addEventListener("stayconnect_auth_updated", handler);
+    return () => window.removeEventListener("stayconnect_auth_updated", handler);
+  }, [verifyHostSession]);
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-[75vh] bg-[#FAF9F6] flex items-center justify-center">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#6B7280]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#164E3B]" />
+          <span>Verifying Host Dashboard session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const isAuthorized =
+    hostUser &&
+    (hostUser.role === "owner" || hostUser.role === "staff" || hostUser.role === "admin");
+
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-[82vh] bg-[#FAF9F6] py-12 px-4">
+        <div className="max-w-md mx-auto space-y-4">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#164E3B]">
+            <Lock className="h-3.5 w-3.5" />
+            <span>Owner Authentication Required for Host Dashboard</span>
+          </div>
+          <Suspense fallback={<div className="text-xs text-[#6B7280]">Loading authentication...</div>}>
+            <AuthPortal
+              defaultMode="register"
+              defaultRole="owner"
+              lockRole={true}
+              defaultPhone={hostUser?.phone || ""}
+              defaultName={hostUser?.profile?.displayName || ""}
+              embeddedTitle={hostUser ? "Activate Host Dashboard Access" : "Host Sign In / Register"}
+              embeddedSubtitle="Verify your mobile number via OTP to access property analytics, visits, and sub-meter billing"
+              onAuthenticated={() => verifyHostSession()}
+            />
+          </Suspense>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <HostDashboardProvider>
       <DashboardContent />

@@ -217,8 +217,8 @@ export function HostDashboardProvider({ children }: { children: React.ReactNode 
   React.useEffect(() => {
     async function loadData() {
       try {
-        // Fetch properties
-        const propRes = await fetch("/api/properties");
+        // Fetch host-owned properties strictly when authenticated
+        const propRes = await fetch("/api/properties?hostOnly=true", { cache: "no-store" });
         if (propRes.ok) {
           const propData = await propRes.json();
           if (propData.properties && propData.properties.length > 0) {

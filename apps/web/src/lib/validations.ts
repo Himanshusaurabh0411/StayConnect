@@ -16,14 +16,24 @@ export const publicRoleSchema = z.enum(["student", "owner"]).default("student");
 export const otpRequestSchema = z.object({
   phone: phoneSchema,
   role: publicRoleSchema,
-  purpose: z.enum(["login", "verify"]).default("login"),
+  purpose: z.enum(["login", "register", "verify"]).default("login"),
 });
 
 export const otpVerifySchema = z.object({
   phone: phoneSchema,
   otp: z.string().trim().regex(/^\d{6}$/, "OTP must be 6 digits"),
   role: publicRoleSchema,
+  mode: z.enum(["login", "register"]).default("login"),
   displayName: z.string().trim().min(2).max(80).optional(),
+  email: z.string().trim().email("Enter a valid email address").optional().or(z.literal("")),
+  city: z.string().trim().min(2).max(60).optional().or(z.literal("")),
+  collegeName: z.string().trim().max(120).optional().or(z.literal("")),
+  organizationName: z.string().trim().max(120).optional().or(z.literal("")),
+});
+
+export const registerWithOtpSchema = otpVerifySchema.extend({
+  mode: z.literal("register").default("register"),
+  displayName: z.string().trim().min(2, "Full name is required (min 2 characters)").max(80),
 });
 
 export const userLoginSchema = z.object({

@@ -3,13 +3,22 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Heart, Home, Plus, ShieldCheck, Fingerprint, Search, MapPin } from "lucide-react";
+import { Menu, X, Heart, Home, Plus, ShieldCheck, Fingerprint, Search, MapPin, LogOut, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
 import { CommandPalette } from "@/components/search/command-palette";
 import { useShortlist } from "@/context/shortlist-context";
 import { cn } from "@/lib/utils";
+
+interface HeaderAuthUser {
+  id: string;
+  phone: string;
+  role: string;
+  profile?: {
+    displayName?: string | null;
+  } | null;
+}
 
 export function Header() {
   const pathname = usePathname();
@@ -20,6 +29,7 @@ export function Header() {
   const [indiaPickerOpen, setIndiaPickerOpen] = React.useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
+  const [authUser, setAuthUser] = React.useState<HeaderAuthUser | null>(null);
 
   // Smooth scroll listener for frosted-glass header transition past 40px
   React.useEffect(() => {
@@ -56,9 +66,40 @@ export function Header() {
     return () => window.removeEventListener("stayconnect_aadhaar_updated", checkAadhaar);
   }, []);
 
+  // Sync authenticated user session (/api/auth/me)
+  React.useEffect(() => {
+    let active = true;
+    const loadSession = async () => {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active) {
+          setAuthUser(data.authenticated && data.user ? data.user : null);
+        }
+      } catch {}
+    };
+
+    loadSession();
+    window.addEventListener("stayconnect_auth_updated", loadSession);
+    return () => {
+      active = false;
+      window.removeEventListener("stayconnect_auth_updated", loadSession);
+    };
+  }, [pathname]);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setAuthUser(null);
+      window.dispatchEvent(new Event("stayconnect_auth_updated"));
+    } catch {}
+  };
+
   const navLinks = [
     { label: "Find Stays", href: "/properties" },
     { label: "Roommates", href: "/roommates" },
+    { label: "Owner Portal", href: "/owner" },
     { label: "Host Dashboard", href: "/dashboard" },
   ];
 
@@ -158,13 +199,48 @@ export function Header() {
             </span>
           </button>
 
-          <Button
-            size="sm"
-            asChild
-            className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-4 rounded-xl transition-colors"
-          >
-            <Link href="/auth/login">Sign In</Link>
-          </Button>
+          {authUser ? (
+            <div className="flex items-center gap-1.5">
+              <Link
+                href={authUser.role === "owner" || authUser.role === "staff" || authUser.role === "admin" ? "/owner" : "/properties"}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1.5 text-xs font-bold text-[#164E3B] hover:bg-[#D8E9DA] transition-colors"
+              >
+                <UserCheck className="h-3.5 w-3.5" />
+                <span className="max-w-[110px] truncate">
+                  {authUser.profile?.displayName || authUser.phone}
+                </span>
+                <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#164E3B] text-white">
+                  {authUser.role}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                title="Sign Out"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#6B7280] hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                asChild
+                className="border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] font-bold text-xs h-9 px-3.5 rounded-xl transition-colors"
+              >
+                <Link href="/auth/login">Sign In</Link>
+              </Button>
+              <Button
+                size="sm"
+                asChild
+                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-3.5 rounded-xl transition-colors"
+              >
+                <Link href="/auth/register">Sign Up</Link>
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Mobile Menu Toggle Button */}
@@ -276,14 +352,48 @@ export function Header() {
           </nav>
 
           <div className="pt-2 border-t border-[#E5E7EB] flex flex-col gap-2">
-            <Button
-              asChild
-              className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 rounded-xl justify-center"
-            >
-              <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
-                Sign In
-              </Link>
-            </Button>
+            {authUser ? (
+              <>
+                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] text-xs font-bold text-[#164E3B]">
+                  <span>{authUser.profile?.displayName || authUser.phone}</span>
+                  <span className="uppercase text-[10px] px-2 py-0.5 rounded bg-[#164E3B] text-white">
+                    {authUser.role}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    handleSignOut();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full border-red-200 text-red-700 font-bold text-xs h-9 rounded-xl justify-center"
+                >
+                  <LogOut className="mr-1.5 h-3.5 w-3.5" />
+                  Sign Out
+                </Button>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  asChild
+                  className="w-full border-[#E5E7EB] text-[#202520] font-bold text-xs h-9 rounded-xl justify-center"
+                >
+                  <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
+                    Sign In
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 rounded-xl justify-center"
+                >
+                  <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)}>
+                    Sign Up
+                  </Link>
+                </Button>
+              </div>
+            )}
             <Button
               variant="outline"
               asChild
@@ -291,7 +401,7 @@ export function Header() {
             >
               <Link href="/owner" onClick={() => setMobileMenuOpen(false)}>
                 <Plus className="mr-1 h-3.5 w-3.5 text-[#164E3B]" />
-                Post Property (Free)
+                Owner Portal (Register &amp; List Free)
               </Link>
             </Button>
           </div>

@@ -21,6 +21,14 @@ export async function GET(req: NextRequest) {
           phone: true,
           email: true,
           role: true,
+          isPhoneVerified: true,
+          organization: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
           profile: true,
         },
       });

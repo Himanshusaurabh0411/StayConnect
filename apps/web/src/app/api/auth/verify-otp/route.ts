@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomInt } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { hashOtp, normalizeIndianPhone, signUserToken } from "@/lib/auth";
 import { otpVerifySchema } from "@/lib/validations";
@@ -24,7 +25,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const {
+      otp,
+      role,
+      mode,
+      displayName,
+      email,
+      city,
+      collegeName,
+      organizationName,
+    } = parsed.data;
     const normalizedPhone = normalizeIndianPhone(parsed.data.phone);
+    const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
+
     const ipLimit = await checkRateLimit(`otp:verify:ip:${ip}`, 20, 900);
     if (!ipLimit.allowed) return rateLimitExceededResponse(ipLimit.resetAt);
 
@@ -51,7 +64,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const submittedHash = hashOtp(normalizedPhone, parsed.data.otp);
+    const submittedHash = hashOtp(normalizedPhone, otp);
     if (submittedHash !== challenge.codeHash) {
       await prisma.otpCode.update({
         where: { id: challenge.id },
@@ -70,45 +83,112 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Consume OTP & upsert user inside transaction
+    if (cleanEmail) {
+      const emailOwner = await prisma.user.findUnique({
+        where: { email: cleanEmail },
+        select: { phone: true },
+      });
+      if (emailOwner && emailOwner.phone !== normalizedPhone) {
+        return NextResponse.json(
+          { error: "This email address is already registered to another account." },
+          { status: 409 }
+        );
+      }
+    }
+
     const user = await prisma.$transaction(async (tx) => {
       await tx.otpCode.update({
         where: { id: challenge.id },
         data: { consumedAt: new Date() },
       });
 
+      let organizationId: string | null = null;
+      if (role === "owner" && organizationName && organizationName.trim().length >= 2) {
+        const baseSlug = organizationName
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)+/g, "");
+        const slug = `${baseSlug || "host"}-${randomInt(1000, 9999)}`;
+        const org = await tx.organization.create({
+          data: {
+            name: organizationName.trim(),
+            slug,
+          },
+        });
+        organizationId = org.id;
+      }
+
       let existing = await tx.user.findUnique({
         where: { phone: normalizedPhone },
-        include: { profile: true },
+        include: { profile: true, organization: true },
       });
 
+      const resolvedName =
+        displayName?.trim() ||
+        existing?.profile?.displayName ||
+        (role === "owner" ? "Property Host" : "StayConnect Student");
+
       if (!existing) {
-        const assignedRole = parsed.data.role === "owner" ? "owner" : "student";
+        const assignedRole = role === "owner" ? "owner" : "student";
         existing = await tx.user.create({
           data: {
             phone: normalizedPhone,
+            email: cleanEmail,
             role: assignedRole,
+            organizationId,
             isPhoneVerified: true,
             lastLoginAt: new Date(),
             profile: {
               create: {
-                displayName:
-                  parsed.data.displayName ||
-                  (assignedRole === "owner" ? "Property Host" : "StayConnect Student"),
+                displayName: resolvedName,
                 occupation: assignedRole === "owner" ? "host" : "student",
+                city: city?.trim() || null,
+                collegeName: collegeName?.trim() || null,
+                workplaceName: organizationName?.trim() || null,
               },
             },
           },
-          include: { profile: true },
+          include: { profile: true, organization: true },
         });
       } else {
+        // Never allow demoting/modifying an existing admin; allow student -> owner upgrade during verified OTP registration
+        const nextRole =
+          existing.role === "admin" || existing.role === "staff"
+            ? existing.role
+            : role === "owner" && (mode === "register" || challenge.purpose === "register")
+            ? "owner"
+            : existing.role;
+
         existing = await tx.user.update({
           where: { id: existing.id },
           data: {
             isPhoneVerified: true,
             lastLoginAt: new Date(),
+            role: nextRole,
+            ...(cleanEmail && !existing.email ? { email: cleanEmail } : {}),
+            ...(organizationId && !existing.organizationId ? { organizationId } : {}),
+            profile: existing.profile
+              ? {
+                  update: {
+                    ...(displayName?.trim() ? { displayName: displayName.trim() } : {}),
+                    ...(city?.trim() ? { city: city.trim() } : {}),
+                    ...(collegeName?.trim() ? { collegeName: collegeName.trim() } : {}),
+                    ...(organizationName?.trim() ? { workplaceName: organizationName.trim() } : {}),
+                    ...(nextRole === "owner" ? { occupation: "host" } : {}),
+                  },
+                }
+              : {
+                  create: {
+                    displayName: resolvedName,
+                    occupation: nextRole === "owner" ? "host" : "student",
+                    city: city?.trim() || null,
+                    collegeName: collegeName?.trim() || null,
+                    workplaceName: organizationName?.trim() || null,
+                  },
+                },
           },
-          include: { profile: true },
+          include: { profile: true, organization: true },
         });
       }
 
@@ -133,11 +213,14 @@ export async function POST(req: NextRequest) {
 
     await recordAuditLog({
       actorUserId: user.id,
-      action: "AUTH_OTP_VERIFIED",
+      action:
+        mode === "register"
+          ? `AUTH_${user.role.toUpperCase()}_REGISTERED`
+          : "AUTH_OTP_VERIFIED",
       entityType: "User",
       entityId: user.id,
       ipAddress: ip,
-      metadata: { role: user.role },
+      metadata: { role: user.role, mode },
     });
 
     const res = NextResponse.json({
@@ -145,8 +228,11 @@ export async function POST(req: NextRequest) {
       user: {
         id: user.id,
         phone: user.phone,
+        email: user.email,
         role: user.role,
         displayName: user.profile?.displayName,
+        city: user.profile?.city,
+        organizationName: user.organization?.name || user.profile?.workplaceName || null,
         isPhoneVerified: user.isPhoneVerified,
       },
     });

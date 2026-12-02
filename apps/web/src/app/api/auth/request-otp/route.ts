@@ -80,6 +80,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       phone: normalizedPhone,
+      isExistingUser: Boolean(existingUser),
       expiresInSeconds: 600,
       deliveryMode: hasSmsGateway ? "sms" : "sandbox",
       // Exposed only when external SMS provider is not provisioned yet
