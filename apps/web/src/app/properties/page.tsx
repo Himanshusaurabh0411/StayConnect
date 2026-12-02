@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { PropertyCard } from "@/components/property/property-card";
 import { PropertyMapView } from "@/components/property/property-map-view";
+import { Scroll3DHouseBackdrop } from "@/components/ui/scroll-3d-house-backdrop";
 import { PropertySkeleton } from "@/components/property/property-skeleton";
 import { SmartFiltersModal } from "@/components/property/smart-filters-modal";
 import { CompareTray } from "@/components/property/compare-tray";
@@ -205,9 +206,10 @@ function PropertiesSearchContent() {
   };
 
   return (
-    <div className="bg-[#F7F6F1] min-h-screen pb-20">
+    <div className="relative bg-[#F7F6F1]/85 min-h-screen pb-20">
+      <Scroll3DHouseBackdrop opacityClass="opacity-[0.14]" />
       {/* ── 1. Top Hero & Search Command Bar (Matching Screenshot) ── */}
-      <section className="bg-white border-b border-[#E5E7EB] pt-6 pb-5 shadow-xs">
+      <section className="relative z-10 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB] pt-6 pb-5 shadow-xs">
         <div className="container-app space-y-4">
           {/* Header Title & Subheadline */}
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
@@ -524,7 +526,7 @@ function PropertiesSearchContent() {
       </section>
 
       {/* ── 2. Split-View Content Area (55% Left Listings, 45% Right Map) ── */}
-      <div className="container-app pt-6">
+      <div className="container-app relative z-10 pt-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column (55% - 7 cols): Property Cards List */}
           <div className={`lg:col-span-7 space-y-4 ${mobileMapView ? "hidden lg:block" : "block"}`}>

@@ -71,13 +71,17 @@ export function HeroSection() {
     const applyTransform = () => {
       rafId = null;
       const y = window.scrollY;
+      const progress = Math.min(y / 650, 1);
       if (imgRef.current) {
-        imgRef.current.style.transform = `translate3d(0, ${y * 0.32}px, 0) scale(1.08)`;
+        imgRef.current.style.transform = `perspective(1200px) translate3d(0, ${y * 0.28}px, 0) scale(${1.06 + progress * 0.08})`;
       }
       if (house3dRef.current) {
-        const tiltY = Math.min(y * 0.02, 8);
-        const zoom3d = 1 + Math.min(y * 0.00025, 0.08);
-        house3dRef.current.style.transform = `perspective(1200px) translate3d(0, ${y * -0.22}px, 0) rotateY(-${tiltY}deg) scale(${zoom3d})`;
+        const tiltY = -8 + progress * 16;
+        const tiltX = progress * 10;
+        const moveX = -progress * 45;
+        const moveY = y * 0.42;
+        const zoom3d = 1 + progress * 0.14;
+        house3dRef.current.style.transform = `perspective(1200px) translate3d(${moveX}px, ${moveY}px, ${progress * 50}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${zoom3d})`;
       }
     };
 
@@ -185,17 +189,17 @@ export function HeroSection() {
           ref={imgRef}
           src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
           alt="Modern residential architecture with sunlit greenery"
-          className="absolute left-0 -top-[10%] w-full h-[125%] object-cover object-center will-change-transform opacity-75"
-          style={{ transform: "translate3d(0, 0px, 0) scale(1.08)" }}
+          className="absolute left-0 -top-[10%] w-full h-[125%] object-cover object-center will-change-transform opacity-70"
+          style={{ transform: "perspective(1200px) translate3d(0, 0px, 0) scale(1.06)" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/85 sm:via-[#faf9f5]/78 to-[#faf9f5]/55 sm:to-[#faf9f5]/40" />
-        {/* 3D Isometric Architectural Residence (Scroll-Reactive Parallax Depth) */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/82 sm:via-[#faf9f5]/72 to-[#faf9f5]/45 sm:to-[#faf9f5]/25" />
+        {/* 3D Isometric Architectural Residence (Scroll-Reactive 3D Parallax Depth) */}
         <img
           ref={house3dRef}
           src="/images/stayconnect-3d-house.jpg"
           alt="3D architectural student apartment residence"
-          className="hidden md:block absolute right-[2%] lg:right-[16%] -bottom-6 w-[380px] lg:w-[490px] max-w-none object-contain mix-blend-multiply opacity-90 will-change-transform drop-shadow-2xl"
-          style={{ transform: "perspective(1200px) translate3d(0, 0px, 0) scale(1)" }}
+          className="hidden sm:block absolute right-[2%] md:right-[18%] lg:right-[27%] bottom-2 w-[300px] md:w-[400px] lg:w-[470px] max-w-none object-contain mix-blend-multiply opacity-95 will-change-transform drop-shadow-2xl"
+          style={{ transform: "perspective(1200px) translate3d(0px, 0px, 0px) rotateY(-8deg) scale(1)" }}
         />
       </div>
 
@@ -405,7 +409,7 @@ export function HeroSection() {
           </div>
 
           {/* Right Column: Live Roommate & PG Match Card */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 lg:max-w-[390px] lg:ml-auto w-full">
             <HeroMotionVisual />
           </div>
         </div>
