@@ -52,9 +52,20 @@ export function TokenPaymentModal({
   const [isPaid, setIsPaid] = React.useState(false);
   const [bookingId, setBookingId] = React.useState("");
   const [timeLeft, setTimeLeft] = React.useState(600); // 10 minutes
+  const [guestName, setGuestName] = React.useState("");
+  const [guestPhone, setGuestPhone] = React.useState("");
 
   React.useEffect(() => {
     setMounted(true);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.authenticated && data.user) {
+          setGuestName(data.user.profile?.displayName || "");
+          setGuestPhone((data.user.phone || "").replace(/\D/g, "").slice(-10));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Countdown timer for session hold
@@ -97,6 +108,12 @@ export function TokenPaymentModal({
   };
 
   const handleSimulatePayment = async () => {
+    const cleanPhone = guestPhone.replace(/\D/g, "").slice(-10);
+    if (guestName.trim().length < 2 || cleanPhone.length !== 10) {
+      triggerToast("Please enter your full name and 10-digit mobile number.", "error");
+      return;
+    }
+
     setIsProcessing(true);
     try {
       const res = await fetch("/api/bookings", {
@@ -104,8 +121,8 @@ export function TokenPaymentModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           propertyId: property.id,
-          guestName: "Student Guest",
-          guestPhone: "+91 98765 43210",
+          guestName: guestName.trim(),
+          guestPhone: cleanPhone,
           moveInDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
           tokenAmount,
           monthlyRent: property.monthlyRentMin,
@@ -115,20 +132,21 @@ export function TokenPaymentModal({
       });
 
       const data = await res.json();
-      const generatedId = data.booking?.bookingCode || `SC-B${Math.floor(1000 + Math.random() * 9000)}`;
+      if (!res.ok || !data.booking?.bookingCode) {
+        setIsProcessing(false);
+        triggerToast(data.error || "Unable to reserve bed right now.", "error");
+        return;
+      }
 
+      const generatedId = data.booking.bookingCode;
       setBookingId(generatedId);
       setIsProcessing(false);
       setIsPaid(true);
       triggerToast(`Token payment successful! Bed reserved (Code: ${generatedId}).`, "success");
       if (onSuccess) onSuccess(generatedId);
     } catch {
-      const generatedId = `SC-B${Math.floor(1000 + Math.random() * 9000)}`;
-      setBookingId(generatedId);
       setIsProcessing(false);
-      setIsPaid(true);
-      triggerToast(`Token payment successful! Bed reserved (Code: ${generatedId}).`, "success");
-      if (onSuccess) onSuccess(generatedId);
+      triggerToast("Network error during booking reservation.", "error");
     }
   };
 
@@ -187,6 +205,33 @@ export function TokenPaymentModal({
                 <span className="font-mono font-black text-amber-700 bg-white px-2 py-0.5 rounded-lg border border-amber-300">
                   {formatTime(timeLeft)}
                 </span>
+              </div>
+
+              {/* Guest Contact Details (Auto-filled for logged-in tenants) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-[#202520] block">Resident Full Name *</label>
+                  <input
+                    required
+                    type="text"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    placeholder="e.g. Ananya Verma"
+                    className="w-full h-9 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-xs font-semibold text-[#202520] focus:border-[#164E3B] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-[#202520] block">Mobile Number (+91) *</label>
+                  <input
+                    required
+                    type="tel"
+                    maxLength={10}
+                    value={guestPhone}
+                    onChange={(e) => setGuestPhone(e.target.value.replace(/\D/g, ""))}
+                    placeholder="10-digit mobile number"
+                    className="w-full h-9 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-xs font-semibold text-[#202520] focus:border-[#164E3B] focus:outline-none"
+                  />
+                </div>
               </div>
 
               {/* Plan Selector (Standard ₹999 vs Priority ₹1999) */}

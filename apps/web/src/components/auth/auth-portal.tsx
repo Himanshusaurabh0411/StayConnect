@@ -115,7 +115,7 @@ export function AuthPortal({
         ? "/admin"
         : user?.role === "owner" || user?.role === "staff"
         ? "/owner"
-        : "/properties");
+        : "/my-stays");
 
     router.push(target);
     router.refresh();
@@ -514,7 +514,7 @@ export function AuthPortal({
                   maxLength={10}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                  placeholder="93183 75856"
+                  placeholder="98765 43210"
                   className="w-full bg-transparent text-sm font-semibold text-[#202520] focus:outline-none"
                 />
               </div>

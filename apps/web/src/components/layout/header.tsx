@@ -202,7 +202,7 @@ export function Header() {
           {authUser ? (
             <div className="flex items-center gap-1.5">
               <Link
-                href={authUser.role === "owner" || authUser.role === "staff" || authUser.role === "admin" ? "/owner" : "/properties"}
+                href={authUser.role === "owner" || authUser.role === "staff" || authUser.role === "admin" ? "/owner" : "/my-stays"}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1.5 text-xs font-bold text-[#164E3B] hover:bg-[#D8E9DA] transition-colors"
               >
                 <UserCheck className="h-3.5 w-3.5" />
