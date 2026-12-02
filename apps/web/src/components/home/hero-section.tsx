@@ -49,40 +49,31 @@ export function HeroSection() {
   const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
   const [isIndiaPickerOpen, setIsIndiaPickerOpen] = React.useState(false);
 
-  const imgRef = React.useRef<HTMLImageElement>(null);
   const house3dRef = React.useRef<HTMLImageElement>(null);
 
-  // Direct JS ref scroll parallax updated inside requestAnimationFrame
+  // Smooth GPU-accelerated 3D scroll motion on the single background house
   React.useEffect(() => {
-    const imgEl = imgRef.current;
     const houseEl = house3dRef.current;
-    if (!imgEl || typeof window === "undefined") return;
+    if (!houseEl || typeof window === "undefined") return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionQuery.matches) {
-      imgEl.style.transform = "translate3d(0, 0px, 0) scale(1.08)";
-      if (houseEl) {
-        houseEl.style.transform = "perspective(1200px) translate3d(0, 0px, 0) scale(1)";
-      }
+      houseEl.style.transform = "perspective(1200px) translate3d(0, 0px, 0) scale(1)";
       return;
     }
 
     let rafId: number | null = null;
     const applyTransform = () => {
       rafId = null;
+      if (!house3dRef.current) return;
       const y = window.scrollY;
       const progress = Math.min(y / 650, 1);
-      if (imgRef.current) {
-        imgRef.current.style.transform = `perspective(1200px) translate3d(0, ${y * 0.28}px, 0) scale(${1.06 + progress * 0.08})`;
-      }
-      if (house3dRef.current) {
-        const tiltY = -8 + progress * 16;
-        const tiltX = progress * 10;
-        const moveX = -progress * 45;
-        const moveY = y * 0.42;
-        const zoom3d = 1 + progress * 0.14;
-        house3dRef.current.style.transform = `perspective(1200px) translate3d(${moveX}px, ${moveY}px, ${progress * 50}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${zoom3d})`;
-      }
+      const tiltY = -8 + progress * 16;
+      const tiltX = progress * 10;
+      const moveX = -progress * 45;
+      const moveY = y * 0.42;
+      const zoom3d = 1 + progress * 0.14;
+      house3dRef.current.style.transform = `perspective(1200px) translate3d(${moveX}px, ${moveY}px, ${progress * 50}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${zoom3d})`;
     };
 
     const handleScroll = () => {
@@ -179,28 +170,20 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden min-h-[90vh] flex items-center pt-10 pb-14 md:pt-14 md:pb-20 border-b border-[#E5E7EB]">
-      {/* ── Dedicated Background Layer (z-0) with Direct <img> & Scroll Parallax ── */}
+    <section className="relative overflow-hidden min-h-[90vh] flex items-center pt-10 pb-14 md:pt-14 md:pb-20 border-b border-[#E5E7EB] bg-[#FAF9F5]">
+      {/* ── Dedicated Background Layer (z-0) with Single Scroll-Reactive 3D House ── */}
       <div
         className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
         aria-hidden="true"
       >
         <img
-          ref={imgRef}
-          src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
-          alt="Modern residential architecture with sunlit greenery"
-          className="absolute left-0 -top-[10%] w-full h-[125%] object-cover object-center will-change-transform opacity-70"
-          style={{ transform: "perspective(1200px) translate3d(0, 0px, 0) scale(1.06)" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/82 sm:via-[#faf9f5]/72 to-[#faf9f5]/45 sm:to-[#faf9f5]/25" />
-        {/* 3D Isometric Architectural Residence (Scroll-Reactive 3D Parallax Depth) */}
-        <img
           ref={house3dRef}
           src="/images/stayconnect-3d-house.jpg"
           alt="3D architectural student apartment residence"
-          className="hidden sm:block absolute right-[2%] md:right-[18%] lg:right-[27%] bottom-2 w-[300px] md:w-[400px] lg:w-[470px] max-w-none object-contain mix-blend-multiply opacity-95 will-change-transform drop-shadow-2xl"
+          className="absolute right-[-12%] sm:right-[2%] lg:right-[16%] top-8 sm:top-6 w-[340px] sm:w-[460px] lg:w-[560px] max-w-none object-contain mix-blend-multiply opacity-90 will-change-transform drop-shadow-2xl"
           style={{ transform: "perspective(1200px) translate3d(0px, 0px, 0px) rotateY(-8deg) scale(1)" }}
         />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#FAF9F5]/90 via-[#FAF9F5]/35 to-transparent" />
       </div>
 
       {/* ── Foreground Content Layer (z-10) ── */}
