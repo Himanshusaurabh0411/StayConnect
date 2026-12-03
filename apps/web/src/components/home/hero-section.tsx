@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import FoldText from "@/components/ui/fold-text";
 import { HeroMotionVisual } from "@/components/home/hero-motion-visual";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
 
@@ -190,7 +191,27 @@ export function HeroSection() {
 
             <div className="space-y-3">
               <h1 className="text-4xl sm:text-5xl md:text-[54px] font-black text-[#113829] tracking-tight leading-[1.08]">
-                Find a place that feels like home.
+                <FoldText
+                  text="Find a place that feels like home."
+                  foldStyle="paper"
+                  splitBy="char"
+                  hinge="top"
+                  trigger="mount"
+                  foldAngle={92}
+                  duration={0.65}
+                  stagger={0.028}
+                  staggerFrom="start"
+                  ease="power3.out"
+                  hoverRefold={true}
+                  refoldRadius={140}
+                  refoldAngle={45}
+                  perspective={700}
+                  creaseShading={0.55}
+                  fontSize="clamp(2.25rem, 4.2vw, 3.375rem)"
+                  fontWeight={900}
+                  color="#113829"
+                  style={{ lineHeight: 1.08, letterSpacing: "-0.025em" }}
+                />
               </h1>
               <p className="text-base sm:text-lg text-[#202520]/85 max-w-xl leading-relaxed font-medium">
                 Verified PGs, hostels, and shared flats near Delhi University, Amity Noida, and major campuses — with upfront food and electricity costs.

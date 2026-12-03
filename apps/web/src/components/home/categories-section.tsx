@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import FoldText from "@/components/ui/fold-text";
 
 const CATEGORIES = [
   {
@@ -57,7 +58,27 @@ export function CategoriesSection() {
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#113829] tracking-tight">
-              Pick your setup
+              <FoldText
+                text="Pick your setup"
+                foldStyle="paper"
+                splitBy="char"
+                hinge="top"
+                trigger="scroll"
+                foldAngle={92}
+                duration={0.65}
+                stagger={0.035}
+                staggerFrom="start"
+                ease="power3.out"
+                hoverRefold={true}
+                refoldRadius={140}
+                refoldAngle={45}
+                perspective={700}
+                creaseShading={0.55}
+                fontSize="clamp(1.25rem, 2vw, 1.5rem)"
+                fontWeight={800}
+                color="#113829"
+                style={{ lineHeight: 1.2, letterSpacing: "-0.025em" }}
+              />
             </h2>
             <p className="text-sm text-[#6B7280] mt-0.5">
               Hostels with daily meals, private rooms, or flats shared with batchmates.
