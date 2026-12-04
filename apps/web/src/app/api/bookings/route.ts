@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   getCurrentUser,
   getCurrentGuest,
+  requireAuth,
   normalizeIndianPhone,
 } from "@/lib/auth";
 import { bookingReserveSchema } from "@/lib/validations";
@@ -16,11 +17,15 @@ import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser(req);
     const guest = await getCurrentGuest(req);
+    let user = null;
 
-    if (!user && !guest) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    if (!guest) {
+      const auth = await requireAuth(req);
+      if (auth.error || !auth.user) {
+        return NextResponse.json({ error: auth.error || "Authentication required" }, { status: auth.status });
+      }
+      user = auth.user;
     }
 
     const { searchParams } = new URL(req.url);

@@ -22,10 +22,31 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { AuthPortal } from "@/components/auth/auth-portal";
 import { formatINR } from "@/lib/utils";
 
 function RoommateDashboardContent() {
+  const [authLoading, setAuthLoading] = React.useState(true);
+  const [authUser, setAuthUser] = React.useState<{ id: string; phone: string; role: string } | null>(null);
   const [activeTab, setActiveTab] = React.useState<"connected" | "incoming" | "sent" | "profile">("connected");
+
+  React.useEffect(() => {
+    const checkAuth = async () => {
+      setAuthLoading(true);
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = await res.json();
+        setAuthUser(data.authenticated && data.user ? data.user : null);
+      } catch {
+        setAuthUser(null);
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+    checkAuth();
+    window.addEventListener("stayconnect_auth_updated", checkAuth);
+    return () => window.removeEventListener("stayconnect_auth_updated", checkAuth);
+  }, []);
 
   // State for incoming requests
   const [incomingRequests, setIncomingRequests] = React.useState([
@@ -104,6 +125,27 @@ function RoommateDashboardContent() {
     ]);
     setInputMsg("");
   };
+
+  if (authLoading) {
+    return (
+      <div className="bg-[#F7F6F1] min-h-screen py-16 text-center text-xs text-[#6B7280]">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return (
+      <div className="bg-[#F7F6F1] min-h-screen py-12 px-4">
+        <AuthPortal
+          embeddedTitle="Roommate Hub"
+          embeddedSubtitle="Sign in to view connection requests and unlocked contacts"
+          redirectTo="/roommates/dashboard"
+          onAuthenticated={(u) => setAuthUser(u)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background-alt min-h-screen py-8">

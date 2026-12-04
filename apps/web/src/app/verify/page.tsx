@@ -21,10 +21,31 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
+import { AuthPortal } from "@/components/auth/auth-portal";
 import { triggerToast } from "@/components/ui/toast-provider";
 
 export default function VerificationCenterPage() {
+  const [authLoading, setAuthLoading] = React.useState(true);
+  const [authUser, setAuthUser] = React.useState<{ id: string; phone: string; role: string } | null>(null);
   const [modalOpen, setModalOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkAuth = async () => {
+      setAuthLoading(true);
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = await res.json();
+        setAuthUser(data.authenticated && data.user ? data.user : null);
+      } catch {
+        setAuthUser(null);
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+    checkAuth();
+    window.addEventListener("stayconnect_auth_updated", checkAuth);
+    return () => window.removeEventListener("stayconnect_auth_updated", checkAuth);
+  }, []);
   const [activeTab, setActiveTab] = React.useState<"aadhaar" | "student" | "pan">("aadhaar");
 
   // Aadhaar State
@@ -156,6 +177,27 @@ export default function VerificationCenterPage() {
       setPanLoading(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div className="bg-[#F7F6F1] min-h-screen py-16 text-center text-xs text-[#6B7280]">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return (
+      <div className="bg-[#F7F6F1] min-h-screen py-12 px-4">
+        <AuthPortal
+          embeddedTitle="Verification Center"
+          embeddedSubtitle="Sign in to verify your Aadhaar, Student ID, or Landlord PAN"
+          redirectTo="/verify"
+          onAuthenticated={(u) => setAuthUser(u)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[#F7F6F1] min-h-screen py-10">

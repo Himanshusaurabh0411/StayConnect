@@ -37,12 +37,25 @@ export const registerWithOtpSchema = otpVerifySchema.extend({
   displayName: z.string().trim().min(2, "Full name is required (min 2 characters)").max(80),
 });
 
-export const userLoginSchema = z.object({
+export const userLoginSchema = z
+  .object({
+    identifier: z.string().trim().min(3, "Enter your 10-digit mobile or email").max(120).optional(),
+    phone: z.string().trim().max(20).optional(),
+    email: z.string().trim().email("Enter a valid email address").optional(),
+    password: z.string().min(6, "Password must be at least 6 characters").optional(),
+    otp: z.string().trim().regex(/^\d{6}$/, "OTP must be 6 digits").optional(),
+    role: publicRoleSchema,
+    displayName: z.string().trim().min(2).max(80).optional(),
+  })
+  .refine(
+    (data) => Boolean((data.identifier && data.identifier.length >= 3) || data.phone || data.email),
+    { message: "Mobile number or email address is required", path: ["identifier"] }
+  );
+
+export const passwordResetSchema = z.object({
   phone: phoneSchema,
-  password: z.string().min(6, "Password must be at least 6 characters").optional(),
-  otp: z.string().trim().regex(/^\d{6}$/, "OTP must be 6 digits").optional(),
-  role: publicRoleSchema,
-  displayName: z.string().trim().min(2).max(80).optional(),
+  otp: z.string().trim().regex(/^\d{6}$/, "OTP must be 6 digits"),
+  newPassword: z.string().min(6, "Password must be at least 6 characters").max(100),
 });
 
 export const guestLoginSchema = z.object({

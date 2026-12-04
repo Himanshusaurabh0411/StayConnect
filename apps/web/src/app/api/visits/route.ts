@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser, normalizeIndianPhone } from "@/lib/auth";
+import { getCurrentUser, requireAuth, normalizeIndianPhone } from "@/lib/auth";
 import { propertyVisitSchema } from "@/lib/validations";
 import {
   checkRateLimit,
@@ -11,10 +11,11 @@ import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser(req);
-    if (!user) {
-      return NextResponse.json({ error: "Login required" }, { status: 401 });
+    const auth = await requireAuth(req);
+    if (auth.error || !auth.user) {
+      return NextResponse.json({ error: auth.error || "Login required" }, { status: auth.status });
     }
+    const user = auth.user;
 
     const { searchParams } = new URL(req.url);
     const propertyId = searchParams.get("propertyId");

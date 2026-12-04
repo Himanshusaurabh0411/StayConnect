@@ -71,14 +71,16 @@ export function AuthPortal({
       ? "student"
       : defaultRole;
 
-  const [mode, setMode] = React.useState<"login" | "register">(initialMode);
+  const [mode, setMode] = React.useState<"login" | "register" | "reset">(initialMode);
   const [loginMethod, setLoginMethod] = React.useState<"password" | "otp">("password");
   const [role, setRole] = React.useState<"student" | "owner">(initialRole);
   const [step, setStep] = React.useState<"details" | "otp">("details");
 
   // Credentials & Registration fields
+  const [identifier, setIdentifier] = React.useState(defaultPhone.replace(/\D/g, "").slice(-10));
   const [phone, setPhone] = React.useState(defaultPhone.replace(/\D/g, "").slice(-10));
   const [password, setPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
   const [fullName, setFullName] = React.useState(defaultName);
   const [email, setEmail] = React.useState("");
   const [city, setCity] = React.useState("Delhi");
@@ -108,8 +110,13 @@ export function AuthPortal({
       return;
     }
 
+    const safeNext =
+      paramNext && paramNext.startsWith("/") && !paramNext.startsWith("//")
+        ? paramNext
+        : null;
+
     const target =
-      paramNext ||
+      safeNext ||
       redirectTo ||
       (user?.role === "admin"
         ? "/admin"
@@ -123,8 +130,9 @@ export function AuthPortal({
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phone.length < 10 || password.length < 6 || isLoading) {
-      setErrorMsg("Enter your 10-digit mobile number and password (min 6 characters).");
+    const cleanId = identifier.trim();
+    if (cleanId.length < 3 || password.length < 6 || isLoading) {
+      setErrorMsg("Enter your 10-digit mobile or email and password (min 6 characters).");
       return;
     }
 
@@ -135,14 +143,14 @@ export function AuthPortal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          phone,
+          identifier: cleanId,
           password,
           role,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setErrorMsg(data.error || "Invalid phone number or password.");
+        setErrorMsg(data.error || "Invalid credentials.");
         return;
       }
 
@@ -163,8 +171,8 @@ export function AuthPortal({
         setErrorMsg("Please enter your full name (at least 2 characters) to create an account.");
         return;
       }
-      if (password && password.length < 6) {
-        setErrorMsg("Password must be at least 6 characters long.");
+      if (password.length < 6) {
+        setErrorMsg("Please choose a password with at least 6 characters.");
         return;
       }
     }
@@ -178,7 +186,7 @@ export function AuthPortal({
         body: JSON.stringify({
           phone,
           role,
-          purpose: mode === "register" ? "register" : "login",
+          purpose: mode === "register" ? "register" : mode === "reset" ? "verify" : "login",
         }),
       });
       const data = await res.json();
@@ -238,9 +246,33 @@ export function AuthPortal({
       return;
     }
 
+    if (mode === "reset" && newPassword.trim().length < 6) {
+      setErrorMsg("Enter a new password of at least 6 characters.");
+      return;
+    }
+
     setErrorMsg(null);
     setIsLoading(true);
     try {
+      if (mode === "reset") {
+        const res = await fetch("/api/auth/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            phone,
+            otp: code,
+            newPassword: newPassword.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          setErrorMsg(data.error || "Unable to reset password.");
+          return;
+        }
+        completeAuthRedirect(data.user, "Password updated and signed in!");
+        return;
+      }
+
       const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/verify-otp";
       const payload =
         mode === "register"
@@ -250,7 +282,7 @@ export function AuthPortal({
               role,
               mode: "register",
               displayName: fullName.trim(),
-              ...(password.trim().length >= 6 ? { password: password.trim() } : {}),
+              password: password.trim(),
               email: email.trim(),
               city,
               collegeName: role === "student" ? collegeName.trim() : "",
@@ -294,20 +326,26 @@ export function AuthPortal({
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#164E3B] text-white shadow-sm">
             <Building2 className="h-5 w-5 text-emerald-300" />
           </div>
-          <span className="text-2xl font-extrabold text-[#202520]">
+          <span className="text-2xl font-bold text-[#202520]">
             Stay<span className="text-[#164E3B]">Connect</span>
           </span>
         </Link>
         {embeddedTitle && (
-          <h1 className="text-xl font-extrabold text-[#202520] tracking-tight">{embeddedTitle}</h1>
+          <h1 className="text-xl font-bold text-[#202520] tracking-tight">{embeddedTitle}</h1>
         )}
         <p className="text-xs text-[#6B7280]">
-          {embeddedSubtitle || "Verified Login & Account Registration • Zero Brokerage Platform"}
+          {embeddedSubtitle || "Sign in or register for zero-brokerage housing across India"}
         </p>
       </div>
 
+      {paramNext && (
+        <div className="rounded-xl border border-[#C8DEC9] bg-[#E7F0E8]/70 px-3.5 py-2.5 text-xs text-[#113829] text-center">
+          Sign in required to continue to <span className="font-semibold">{paramNext}</span>
+        </div>
+      )}
+
       <Card className="rounded-2xl border border-[#E5E7EB] bg-white shadow-lg p-6 sm:p-7 space-y-5">
-        {/* Login vs Create a New Account Tabs */}
+        {/* Login vs Create Account Tabs */}
         <div className="grid grid-cols-2 rounded-xl bg-[#F7F6F1] p-1 border border-[#E5E7EB]">
           <button
             type="button"
@@ -316,8 +354,8 @@ export function AuthPortal({
               setStep("details");
               setErrorMsg(null);
             }}
-            className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              mode === "login"
+            className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              mode === "login" || mode === "reset"
                 ? "bg-white text-[#164E3B] shadow-xs border border-[#E5E7EB]"
                 : "text-[#6B7280] hover:text-[#202520]"
             }`}
@@ -332,28 +370,28 @@ export function AuthPortal({
               setStep("details");
               setErrorMsg(null);
             }}
-            className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               mode === "register"
                 ? "bg-[#164E3B] text-white shadow-xs"
                 : "text-[#6B7280] hover:text-[#202520]"
             }`}
           >
             <UserPlus className="h-3.5 w-3.5" />
-            <span>Create a New Account</span>
+            <span>Create Account</span>
           </button>
         </div>
 
         {/* Role Selector */}
-        {!lockRole && (
+        {!lockRole && mode !== "reset" && (
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] block">
-              {mode === "register" ? "Create Account As:" : "Login As:"}
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] block">
+              {mode === "register" ? "Create Account As:" : "Sign In As:"}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setRole("student")}
-                className={`py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                className={`py-2 px-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                   role === "student"
                     ? "bg-[#164E3B] text-white border-[#164E3B] shadow-2xs"
                     : "bg-[#FAF9F6] text-[#202520] border-[#E5E7EB] hover:border-[#164E3B]/40"
@@ -364,7 +402,7 @@ export function AuthPortal({
               <button
                 type="button"
                 onClick={() => setRole("owner")}
-                className={`py-2 px-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                className={`py-2 px-3 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                   role === "owner"
                     ? "bg-[#164E3B] text-white border-[#164E3B] shadow-2xs"
                     : "bg-[#FAF9F6] text-[#202520] border-[#E5E7EB] hover:border-[#164E3B]/40"
@@ -385,13 +423,13 @@ export function AuthPortal({
                 setLoginMethod("password");
                 setErrorMsg(null);
               }}
-              className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                 loginMethod === "password"
                   ? "bg-white text-[#164E3B] shadow-2xs border border-[#E5E7EB]"
                   : "text-[#6B7280] hover:text-[#202520]"
               }`}
             >
-              Number + Password
+              Mobile / Email + Password
             </button>
             <button
               type="button"
@@ -399,13 +437,30 @@ export function AuthPortal({
                 setLoginMethod("otp");
                 setErrorMsg(null);
               }}
-              className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                 loginMethod === "otp"
                   ? "bg-white text-[#164E3B] shadow-2xs border border-[#E5E7EB]"
                   : "text-[#6B7280] hover:text-[#202520]"
               }`}
             >
               Number + OTP
+            </button>
+          </div>
+        )}
+
+        {mode === "reset" && (
+          <div className="flex items-center justify-between text-xs bg-[#FAF9F6] px-3 py-2 rounded-xl border border-[#E5E7EB]">
+            <span className="font-semibold text-[#202520]">Reset Password via OTP</span>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setStep("details");
+                setErrorMsg(null);
+              }}
+              className="text-[#164E3B] font-semibold underline cursor-pointer"
+            >
+              Back to Login
             </button>
           </div>
         )}
@@ -431,7 +486,7 @@ export function AuthPortal({
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder={role === "owner" ? "e.g. Himanshu Saurabh" : "e.g. Ananya Verma"}
+                    placeholder={role === "owner" ? "e.g. Rajesh Sharma" : "e.g. Ananya Verma"}
                     className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-sm font-medium text-[#202520] focus:border-[#164E3B] focus:outline-none"
                   />
                 </div>
@@ -440,7 +495,7 @@ export function AuthPortal({
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
                       <Building2 className="h-3.5 w-3.5 text-[#164E3B]" />
-                      <span>PG / Hostel / Property Brand Name</span>
+                      <span>PG / Hostel Brand Name</span>
                     </label>
                     <input
                       type="text"
@@ -453,13 +508,13 @@ export function AuthPortal({
                 ) : (
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-[#202520]">
-                      College / University or Workplace (Optional)
+                      College or Workplace (Optional)
                     </label>
                     <input
                       type="text"
                       value={collegeName}
                       onChange={(e) => setCollegeName(e.target.value)}
-                      placeholder="e.g. Amity University Noida / DU North Campus"
+                      placeholder="e.g. Amity University / DU North Campus"
                       className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-sm font-medium text-[#202520] focus:border-[#164E3B] focus:outline-none"
                     />
                   </div>
@@ -501,40 +556,72 @@ export function AuthPortal({
               </>
             )}
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
-                <Phone className="h-3.5 w-3.5 text-[#164E3B]" />
-                <span>Mobile Phone Number *</span>
-              </label>
-              <div className="flex items-center rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2.5 focus-within:border-[#164E3B]">
-                <span className="text-xs font-bold text-[#6B7280] mr-2">+91</span>
+            {mode === "login" && loginMethod === "password" ? (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
+                  <User className="h-3.5 w-3.5 text-[#164E3B]" />
+                  <span>Mobile Number or Email *</span>
+                </label>
                 <input
                   required
-                  type="tel"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                  placeholder="98765 43210"
-                  className="w-full bg-transparent text-sm font-semibold text-[#202520] focus:outline-none"
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="9876543210 or you@example.com"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-sm font-medium text-[#202520] focus:border-[#164E3B] focus:outline-none"
                 />
               </div>
-            </div>
+            ) : (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
+                  <Phone className="h-3.5 w-3.5 text-[#164E3B]" />
+                  <span>Mobile Phone Number *</span>
+                </label>
+                <div className="flex items-center rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2.5 focus-within:border-[#164E3B]">
+                  <span className="text-xs font-bold text-[#6B7280] mr-2">+91</span>
+                  <input
+                    required
+                    type="tel"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                    placeholder="98765 43210"
+                    className="w-full bg-transparent text-sm font-semibold text-[#202520] focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
 
             {((mode === "login" && loginMethod === "password") || mode === "register") && (
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
-                  <Lock className="h-3.5 w-3.5 text-[#164E3B]" />
-                  <span>
-                    {mode === "register" ? "Create Password (Min 6 chars)" : "Password *"}
-                  </span>
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
+                    <Lock className="h-3.5 w-3.5 text-[#164E3B]" />
+                    <span>
+                      {mode === "register" ? "Create Password (Min 6 chars) *" : "Password *"}
+                    </span>
+                  </label>
+                  {mode === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("reset");
+                        setStep("details");
+                        setErrorMsg(null);
+                      }}
+                      className="text-[11px] font-semibold text-[#164E3B] hover:underline cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
                 <input
-                  required={mode === "login" && loginMethod === "password"}
+                  required
                   type="password"
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  placeholder="Enter password (min 6 chars)"
                   className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-sm font-medium text-[#202520] focus:border-[#164E3B] focus:outline-none"
                 />
               </div>
@@ -543,11 +630,11 @@ export function AuthPortal({
             <Button
               type="submit"
               disabled={
-                phone.length < 10 ||
-                (mode === "login" && loginMethod === "password" && password.length < 6) ||
-                isLoading
+                (mode === "login" && loginMethod === "password"
+                  ? identifier.trim().length < 3 || password.length < 6
+                  : phone.length < 10) || isLoading
               }
-              className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-11 rounded-xl"
+              className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-semibold text-xs h-11 rounded-xl cursor-pointer"
             >
               {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -555,7 +642,9 @@ export function AuthPortal({
                 <>
                   <span>
                     {mode === "register"
-                      ? `Send Number OTP & Create ${role === "owner" ? "Host" : ""} Account`
+                      ? `Send OTP & Create ${role === "owner" ? "Owner" : "Student"} Account`
+                      : mode === "reset"
+                      ? "Send Password Reset OTP"
                       : loginMethod === "password"
                       ? "Login to Account"
                       : "Send Login OTP"}
@@ -580,7 +669,7 @@ export function AuthPortal({
                     setStep("details");
                     setErrorMsg(null);
                   }}
-                  className="text-[#164E3B] font-bold underline cursor-pointer"
+                  className="text-[#164E3B] font-semibold underline cursor-pointer"
                 >
                   Edit
                 </button>
@@ -607,6 +696,24 @@ export function AuthPortal({
                 />
               ))}
             </div>
+
+            {mode === "reset" && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#202520] flex items-center gap-1">
+                  <Lock className="h-3.5 w-3.5 text-[#164E3B]" />
+                  <span>New Password (Min 6 chars) *</span>
+                </label>
+                <input
+                  required
+                  type="password"
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Choose a new password"
+                  className="w-full h-10 px-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F6] text-sm font-medium text-[#202520] focus:border-[#164E3B] focus:outline-none"
+                />
+              </div>
+            )}
 
             {sandboxOtpHint && (
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-800">
@@ -640,7 +747,7 @@ export function AuthPortal({
             <Button
               type="submit"
               disabled={otp.join("").length !== 6 || isLoading}
-              className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-11 rounded-xl"
+              className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-semibold text-xs h-11 rounded-xl cursor-pointer"
             >
               {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -649,7 +756,9 @@ export function AuthPortal({
                   <CheckCircle2 className="mr-1.5 h-4 w-4 text-emerald-300" />
                   <span>
                     {mode === "register"
-                      ? `Verify OTP & Create ${role === "owner" ? "Host" : ""} Account`
+                      ? `Verify OTP & Create ${role === "owner" ? "Owner" : "Student"} Account`
+                      : mode === "reset"
+                      ? "Verify OTP & Set New Password"
                       : "Verify OTP & Login"}
                   </span>
                 </>
@@ -660,7 +769,7 @@ export function AuthPortal({
 
         <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-center gap-2 text-[11px] text-[#6B7280]">
           <ShieldCheck className="h-4 w-4 text-[#164E3B] shrink-0" />
-          <span>Encrypted HTTP-only Sessions • 100% Zero Brokerage</span>
+          <span>Encrypted HTTP-only Sessions · Zero Brokerage</span>
         </div>
       </Card>
     </div>

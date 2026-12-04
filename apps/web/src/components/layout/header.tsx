@@ -99,6 +99,7 @@ export function Header() {
   const navLinks = [
     { label: "Find Stays", href: "/properties" },
     { label: "Roommates", href: "/roommates" },
+    ...(authUser ? [{ label: "My Stays", href: "/my-stays" }] : []),
     { label: "Owner Portal", href: "/owner" },
     { label: "Admin Portal", href: "/admin" },
   ];
@@ -177,6 +178,19 @@ export function Header() {
 
           {authUser ? (
             <div className="flex items-center gap-1.5">
+              <Link
+                href="/verify"
+                title="KYC & Verification Center"
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
+                  isAadhaarVerified
+                    ? "bg-[#E7F0E8] border-[#C8DEC9] text-[#113829]"
+                    : "bg-white border-[#E5E7EB] text-[#6B7280] hover:text-[#113829]"
+                )}
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
+                <span className="hidden xl:inline">{isAadhaarVerified ? "KYC Verified" : "Verify ID"}</span>
+              </Link>
               <Link
                 href={
                   authUser.role === "admin"
@@ -301,6 +315,24 @@ export function Header() {
                 </span>
               )}
             </button>
+            {authUser && (
+              <>
+                <Link
+                  href="/roommates/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#113829]"
+                >
+                  Roommate Hub
+                </Link>
+                <Link
+                  href="/verify"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#113829]"
+                >
+                  Verification Center
+                </Link>
+              </>
+            )}
             <Link
               href="/safety"
               onClick={() => setMobileMenuOpen(false)}

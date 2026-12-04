@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
 
     if (useLocalSandboxFallback()) {
       const store = getLocalSandboxState();
-      const sUser = user ? store.users.find((u) => u.id === user.userId) ?? null : null;
+      const sUser = user ? store.users.find((u) => u.id === user.userId && u.isActive) ?? null : null;
       return NextResponse.json({
         authenticated: Boolean(sUser),
         user: sUser
@@ -35,13 +35,14 @@ export async function GET(req: NextRequest) {
 
     let userDetails = null;
     if (user) {
-      userDetails = await prisma.user.findUnique({
+      const found = await prisma.user.findUnique({
         where: { id: user.userId },
         select: {
           id: true,
           phone: true,
           email: true,
           role: true,
+          isActive: true,
           isPhoneVerified: true,
           organization: {
             select: {
@@ -53,6 +54,7 @@ export async function GET(req: NextRequest) {
           profile: true,
         },
       });
+      userDetails = found && found.isActive ? found : null;
     }
 
     let bookingDetails = null;
@@ -68,7 +70,7 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({
-      authenticated: true,
+      authenticated: Boolean(userDetails || bookingDetails),
       user: userDetails,
       guest: bookingDetails,
     });
