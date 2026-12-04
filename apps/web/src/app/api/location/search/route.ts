@@ -1,4 +1,8 @@
 import { NextResponse } from 'next/server';
+import {
+  INDIA_STATES_AND_DISTRICTS,
+  resolveStateCityCoords,
+} from '@/data/india-states-districts';
 
 export interface LocationItem {
   id: string;
@@ -110,16 +114,54 @@ export async function GET(request: Request) {
       });
     }
 
-    // 2. Query search across curated Indian colleges, localities, and transit points
+    // 2. Query search across curated Indian colleges, localities, transit points + all 28 States, 8 UTs & districts
     let localMatches = POPULAR_INDIAN_LOCATIONS.filter(item => {
       if (!query) return true;
       return (
         item.name.toLowerCase().includes(query) ||
         item.city.toLowerCase().includes(query) ||
+        item.state.toLowerCase().includes(query) ||
         item.subtitle.toLowerCase().includes(query) ||
         (item.popularFor && item.popularFor.toLowerCase().includes(query))
       );
     });
+
+    if (query) {
+      for (const s of INDIA_STATES_AND_DISTRICTS) {
+        const stateMatches = s.state.toLowerCase().includes(query) || s.capital.toLowerCase().includes(query);
+        if (stateMatches && !localMatches.some((m) => m.name.toLowerCase() === s.capital.toLowerCase())) {
+          const resolved = resolveStateCityCoords(s.capital) || resolveStateCityCoords(s.state);
+          localMatches.push({
+            id: `state-${s.code.toLowerCase()}`,
+            name: s.capital,
+            type: 'city',
+            city: s.capital,
+            state: s.state,
+            lat: resolved?.coords[0] ?? 22.5,
+            lng: resolved?.coords[1] ?? 78.96,
+            subtitle: `${s.state} (${s.type === 'ut' ? 'Union Territory' : 'State'})`,
+          });
+        }
+        for (const d of s.districts) {
+          const cleanDistrict = d.split(' (')[0];
+          if (d.toLowerCase().includes(query) && !localMatches.some((m) => m.name.toLowerCase() === cleanDistrict.toLowerCase())) {
+            const resolved = resolveStateCityCoords(cleanDistrict) || resolveStateCityCoords(s.state);
+            localMatches.push({
+              id: `dist-${s.code.toLowerCase()}-${cleanDistrict.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+              name: cleanDistrict,
+              type: 'city',
+              city: cleanDistrict,
+              state: s.state,
+              lat: resolved?.coords[0] ?? 22.5,
+              lng: resolved?.coords[1] ?? 78.96,
+              subtitle: `District in ${s.state}`,
+            });
+          }
+          if (localMatches.length >= 12) break;
+        }
+        if (localMatches.length >= 12) break;
+      }
+    }
 
     // If user passed coordinates, calculate distance for all matches
     if (userLat !== null && userLng !== null && !isNaN(userLat) && !isNaN(userLng)) {

@@ -1,34 +1,24 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Search,
   MapPin,
-  ArrowRight,
   ShieldCheck,
 } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
 import { Button } from "@/components/ui/button";
 import FoldText from "@/components/ui/fold-text";
 import { HeroMotionVisual } from "@/components/home/hero-motion-visual";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
-
-const RESIDENT_AVATARS = [
-  {
-    name: "Siddharth Deshmukh",
-    url: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    name: "Sneha Bansal",
-    url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80",
-  },
-  {
-    name: "Rishabh Tiwari",
-    url: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&q=80",
-  },
-];
+import {
+  INDIA_STATES_AND_DISTRICTS,
+  MAJOR_INDIAN_HUB_OPTIONS,
+} from "@/data/india-states-districts";
 
 const HERO_CITY_PILLS = [
   { id: "all", label: "All NCR & India" },
@@ -50,37 +40,123 @@ export function HeroSection() {
   const [isDetectingLocation, setIsDetectingLocation] = React.useState(false);
   const [isIndiaPickerOpen, setIsIndiaPickerOpen] = React.useState(false);
 
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const tiltLayerRef = React.useRef<HTMLDivElement>(null);
   const imgRef = React.useRef<HTMLImageElement>(null);
+  const cardRef = React.useRef<HTMLDivElement>(null);
 
-  // Direct JS ref scroll parallax updated inside requestAnimationFrame
+  // GSAP ScrollTrigger + subtle pointer 3D depth parallax on the real architectural photo
   React.useEffect(() => {
+    const sectionEl = sectionRef.current;
+    const tiltEl = tiltLayerRef.current;
     const imgEl = imgRef.current;
-    if (!imgEl || typeof window === "undefined") return;
+    const cardEl = cardRef.current;
+    if (!sectionEl || !imgEl || typeof window === "undefined") return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionQuery.matches) {
-      imgEl.style.transform = "translate3d(0, 0px, 0) scale(1.08)";
+      gsap.set(imgEl, {
+        transformPerspective: 1100,
+        x: 0,
+        y: 0,
+        z: 0,
+        rotateX: 0,
+        rotateY: 0,
+        scale: 1.08,
+      });
       return;
     }
 
-    let rafId: number | null = null;
-    const applyTransform = () => {
-      rafId = null;
-      if (!imgRef.current) return;
-      imgRef.current.style.transform = `translate3d(0, ${window.scrollY * 0.35}px, 0) scale(1.08)`;
-    };
+    const ctx = gsap.context(() => {
+      gsap.set(imgEl, {
+        transformPerspective: 1100,
+        transformOrigin: "62% 45%",
+        xPercent: 2,
+        y: -15,
+        z: 0,
+        rotateX: 0,
+        rotateY: -7,
+        scale: 1.12,
+      });
 
-    const handleScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(applyTransform);
+      gsap.to(imgEl, {
+        y: 170,
+        xPercent: -4,
+        z: 90,
+        rotateX: 9,
+        rotateY: 8,
+        scale: 1.24,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.35,
+        },
+      });
+
+      if (cardEl) {
+        gsap.set(cardEl, {
+          transformPerspective: 1200,
+          transformOrigin: "50% 50%",
+          y: 0,
+          z: 0,
+          rotateX: 0,
+          rotateY: 2,
+        });
+
+        gsap.to(cardEl, {
+          y: -48,
+          z: 35,
+          rotateX: 2.5,
+          rotateY: -3,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.35,
+          },
+        });
       }
-    };
+    }, sectionRef);
 
-    applyTransform();
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    let cleanupPointer = () => {};
+    if (tiltEl) {
+      gsap.set(tiltEl, { transformPerspective: 1200, transformOrigin: "50% 50%" });
+      const rx = gsap.quickTo(tiltEl, "rotateX", { duration: 0.55, ease: "power2.out" });
+      const ry = gsap.quickTo(tiltEl, "rotateY", { duration: 0.55, ease: "power2.out" });
+      const px = gsap.quickTo(tiltEl, "x", { duration: 0.55, ease: "power2.out" });
+      const py = gsap.quickTo(tiltEl, "y", { duration: 0.55, ease: "power2.out" });
+
+      const onMove = (e: MouseEvent) => {
+        const rect = sectionEl.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+        const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+        ry(nx * 6);
+        rx(-ny * 4);
+        px(-nx * 18);
+        py(-ny * 12);
+      };
+
+      const onLeave = () => {
+        ry(0);
+        rx(0);
+        px(0);
+        py(0);
+      };
+
+      sectionEl.addEventListener("mousemove", onMove, { passive: true });
+      sectionEl.addEventListener("mouseleave", onLeave);
+      cleanupPointer = () => {
+        sectionEl.removeEventListener("mousemove", onMove);
+        sectionEl.removeEventListener("mouseleave", onLeave);
+      };
+    }
+
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      cleanupPointer();
+      ctx.revert();
     };
   }, []);
 
@@ -164,20 +240,29 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden min-h-[90vh] flex items-center pt-10 pb-14 md:pt-14 md:pb-20 border-b border-[#E5E7EB]">
-      {/* ── Dedicated Background Layer (z-0) with Direct <img> & Scroll Parallax ── */}
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden min-h-[90vh] flex items-center pt-10 pb-14 md:pt-14 md:pb-20 border-b border-[#E5E7EB] bg-[#FAF9F5]"
+    >
+      {/* ── Dedicated Background Layer (z-0) with Real Architectural Photo & Multi-Plane 3D ScrollTrigger ── */}
       <div
         className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
         aria-hidden="true"
+        style={{ perspective: "1100px" }}
       >
-        <img
-          ref={imgRef}
-          src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
-          alt="Modern residential architecture with sunlit greenery"
-          className="absolute left-0 -top-[10%] w-full h-[125%] object-cover object-center will-change-transform"
-          style={{ transform: "translate3d(0, 0px, 0) scale(1.08)" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/85 sm:via-[#faf9f5]/75 to-[#faf9f5]/45 sm:to-[#faf9f5]/25" />
+        <div ref={tiltLayerRef} className="w-full h-full will-change-transform">
+          <img
+            ref={imgRef}
+            src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
+            alt="Modern sunlit residential architecture with courtyard pool and palm greenery"
+            className="absolute -left-[8%] -top-[10%] w-[116%] h-[134%] max-w-none object-cover object-center will-change-transform"
+            style={{
+              transform: "perspective(1100px) rotateY(-7deg) scale(1.12)",
+              transformOrigin: "62% 45%",
+            }}
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#faf9f5]/95 via-[#faf9f5]/72 sm:via-[#faf9f5]/52 to-transparent" />
       </div>
 
       {/* ── Foreground Content Layer (z-10) ── */}
@@ -185,14 +270,10 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center rounded-full bg-[#E7F0E8]/95 backdrop-blur-xs border border-[#C8DEC9] px-3.5 py-1 text-xs font-bold text-[#113829] shadow-2xs">
-              Zero Brokerage • Verified Student Stays Across Delhi NCR &amp; India
-            </div>
-
             <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl md:text-[54px] font-black text-[#113829] tracking-tight leading-[1.08]">
+              <h1 className="text-3xl sm:text-4xl md:text-[48px] font-bold text-[#113829] tracking-tight leading-[1.12]">
                 <FoldText
-                  text="Find a place that feels like home."
+                  text="Student stays, direct from owners."
                   foldStyle="paper"
                   splitBy="char"
                   hinge="top"
@@ -207,14 +288,14 @@ export function HeroSection() {
                   refoldAngle={45}
                   perspective={700}
                   creaseShading={0.55}
-                  fontSize="clamp(2.25rem, 4.2vw, 3.375rem)"
-                  fontWeight={900}
+                  fontSize="clamp(2rem, 3.8vw, 3rem)"
+                  fontWeight={700}
                   color="#113829"
-                  style={{ lineHeight: 1.08, letterSpacing: "-0.025em" }}
+                  style={{ lineHeight: 1.12, letterSpacing: "-0.02em" }}
                 />
               </h1>
-              <p className="text-base sm:text-lg text-[#202520]/85 max-w-xl leading-relaxed font-medium">
-                Verified PGs, hostels, and shared flats near Delhi University, Amity Noida, and major campuses — with upfront food and electricity costs.
+              <p className="text-base sm:text-lg text-[#202520]/80 max-w-xl leading-relaxed font-normal">
+                Search checked PGs, hostels, and shared flats near your college with transparent monthly bills.
               </p>
             </div>
 
@@ -227,10 +308,10 @@ export function HeroSection() {
                     key={cityPill.id}
                     type="button"
                     onClick={() => handleCityPillClick(cityPill.id)}
-                    className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                       isActive
                         ? "bg-[#113829] text-white shadow-xs"
-                        : "bg-white/95 backdrop-blur-xs text-[#202520] border border-[#E5E7EB] hover:border-[#113829]/40"
+                        : "bg-white/95 backdrop-blur-xs text-[#202520] border border-[#E5E7EB] hover:border-[#113829]/40 hover:text-[#113829]"
                     }`}
                   >
                     <span>{cityPill.label}</span>
@@ -253,18 +334,24 @@ export function HeroSection() {
                 <select
                   value={selectedCity}
                   onChange={(e) => handleCityPillClick(e.target.value)}
-                  aria-label="Select city"
-                  className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none cursor-pointer"
+                  aria-label="Select city or state"
+                  className="w-full bg-transparent text-xs font-medium text-[#113829] focus:outline-none cursor-pointer"
                 >
-                  <option value="all">All NCR &amp; India</option>
-                  <option value="delhi">Delhi</option>
-                  <option value="noida">Noida</option>
-                  <option value="bhopal">Bhopal</option>
-                  <option value="bangalore">Bangalore</option>
-                  <option value="mumbai">Mumbai</option>
-                  <option value="pune">Pune</option>
-                  <option value="hyderabad">Hyderabad</option>
-                  <option value="chennai">Chennai</option>
+                  <option value="all">All India (36 States)</option>
+                  <optgroup label="Major Student Cities">
+                    {MAJOR_INDIAN_HUB_OPTIONS.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="All 28 States &amp; 8 Union Territories">
+                    {INDIA_STATES_AND_DISTRICTS.map((s) => (
+                      <option key={s.code} value={s.state.toLowerCase()}>
+                        {s.state}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               </div>
 
@@ -292,7 +379,7 @@ export function HeroSection() {
                       setSearchQuery(e.target.value);
                       setShowSuggestions(true);
                     }}
-                    className="w-full bg-transparent text-xs font-semibold text-[#202520] focus:outline-none placeholder:text-[#6B7280] placeholder:font-normal"
+                    className="w-full bg-transparent text-xs font-semibold text-[#113829] focus:outline-none placeholder:text-[#6B7280] placeholder:font-normal"
                   />
                   <button
                     type="button"
@@ -315,11 +402,7 @@ export function HeroSection() {
                           const targetCity = (loc.city || selectedCity || "").toLowerCase();
                           const nextParams = new URLSearchParams();
                           if (targetCity && targetCity !== "all") {
-                            const normalizedCity = ["delhi", "noida", "bhopal", "bangalore", "mumbai", "pune", "hyderabad", "chennai"].includes(targetCity)
-                              ? targetCity
-                              : targetCity === "bengaluru"
-                              ? "bangalore"
-                              : selectedCity;
+                            const normalizedCity = targetCity === "bengaluru" ? "bangalore" : targetCity;
                             if (normalizedCity && normalizedCity !== "all") {
                               setSelectedCity(normalizedCity);
                               nextParams.set("city", normalizedCity);
@@ -336,12 +419,12 @@ export function HeroSection() {
                         <div className="flex items-center gap-2 truncate">
                           <MapPin className="h-3.5 w-3.5 text-[#113829] shrink-0" />
                           <div className="truncate">
-                            <span className="font-bold text-[#202520] block truncate">{loc.name}</span>
+                            <span className="font-bold text-[#113829] block truncate">{loc.name}</span>
                             <span className="text-[10px] text-[#6B7280]">{loc.subtitle || `${loc.city}, ${loc.state}`}</span>
                           </div>
                         </div>
                         {loc.city && (
-                          <span className="text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] px-2 py-0.5 rounded shrink-0">
+                          <span className="text-[10px] font-bold text-[#113829] bg-[#E7F0E8] px-2 py-0.5 rounded shrink-0">
                             {loc.city}
                           </span>
                         )}
@@ -360,53 +443,26 @@ export function HeroSection() {
               </Button>
             </form>
 
-            {/* Bottom Links + Grounded Verification Copy */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 max-w-2xl">
-              <div className="flex items-center gap-2.5 text-xs text-[#202520]/85 font-medium">
-                <div className="flex items-center -space-x-1.5">
-                  {RESIDENT_AVATARS.map((avatar, idx) => (
-                    <div
-                      key={idx}
-                      className="relative h-6 w-6 rounded-full ring-2 ring-white overflow-hidden shrink-0"
-                    >
-                      <Image
-                        src={avatar.url}
-                        alt={avatar.name}
-                        width={24}
-                        height={24}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#113829]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
-                  <span>Verified across 6 student hubs • Direct owner listings</span>
-                </span>
-              </div>
+            {/* Clean Single-Line Verification Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 max-w-2xl text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#113829]">
+                <ShieldCheck className="h-4 w-4 text-[#164E3B] shrink-0" />
+                <span>Checked listings · Direct owner contact · No brokerage</span>
+              </span>
 
-              <div className="flex items-center gap-4 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setIsIndiaPickerOpen(true)}
-                  className="inline-flex items-center gap-1 text-[#113829] hover:underline cursor-pointer"
-                >
-                  <MapPin className="h-3.5 w-3.5" />
-                  <span>Browse student cities</span>
-                </button>
-                <Link
-                  href="/roommates"
-                  className="text-[#202520] hover:text-[#113829] inline-flex items-center gap-1"
-                >
-                  <span>Explore Roommates</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsIndiaPickerOpen(true)}
+                className="inline-flex items-center gap-1 font-semibold text-[#113829] hover:underline cursor-pointer shrink-0"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                <span>All 36 States &amp; UTs</span>
+              </button>
             </div>
           </div>
 
           {/* Right Column: Live Roommate & PG Match Card */}
-          <div className="lg:col-span-5">
+          <div ref={cardRef} className="lg:col-span-5 will-change-transform">
             <HeroMotionVisual />
           </div>
         </div>

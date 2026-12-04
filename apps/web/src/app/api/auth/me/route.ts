@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getCurrentUser, getCurrentGuest } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { prisma, useLocalSandboxFallback } from "@/lib/prisma";
+import { getLocalSandboxState } from "@/lib/local-sandbox-store";
 
 export async function GET(req: NextRequest) {
   try {
@@ -10,6 +11,26 @@ export async function GET(req: NextRequest) {
 
     if (!user && !guest) {
       return NextResponse.json({ authenticated: false, user: null, guest: null });
+    }
+
+    if (useLocalSandboxFallback()) {
+      const store = getLocalSandboxState();
+      const sUser = user ? store.users.find((u) => u.id === user.userId) ?? null : null;
+      return NextResponse.json({
+        authenticated: Boolean(sUser),
+        user: sUser
+          ? {
+              id: sUser.id,
+              phone: sUser.phone,
+              email: sUser.email,
+              role: sUser.role,
+              isPhoneVerified: sUser.isPhoneVerified,
+              organization: sUser.organization ?? null,
+              profile: sUser.profile,
+            }
+          : null,
+        guest: null,
+      });
     }
 
     let userDetails = null;

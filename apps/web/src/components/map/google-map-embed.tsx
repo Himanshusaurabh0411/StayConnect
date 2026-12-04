@@ -163,7 +163,7 @@ export function GoogleMapEmbed({
           <div className="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur-md rounded-xl border border-[#E5E7EB] shadow-sm p-1">
             <button
               type="button"
-              onClick={() => setCurrentZoom((z) => Math.min(z + 1, 18))}
+              onClick={() => setCurrentZoom((z) => Math.min(z + 1, 20))}
               className="h-7 w-7 rounded-lg text-[#202520] hover:bg-[#F7F6F1] flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Zoom in"
             >

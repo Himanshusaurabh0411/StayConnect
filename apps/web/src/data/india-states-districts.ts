@@ -441,6 +441,168 @@ export const INDIA_STATES_AND_DISTRICTS: StateDistrictData[] = [
   }
 ];
 
+export const MAJOR_INDIAN_HUB_OPTIONS = [
+  { id: "delhi", label: "Delhi" },
+  { id: "noida", label: "Noida" },
+  { id: "bhopal", label: "Bhopal" },
+  { id: "bangalore", label: "Bangalore" },
+  { id: "mumbai", label: "Mumbai" },
+  { id: "pune", label: "Pune" },
+  { id: "hyderabad", label: "Hyderabad" },
+  { id: "chennai", label: "Chennai" },
+  { id: "jaipur", label: "Jaipur" },
+  { id: "lucknow", label: "Lucknow" },
+  { id: "indore", label: "Indore" },
+  { id: "patna", label: "Patna" },
+  { id: "chandigarh", label: "Chandigarh" },
+  { id: "kolkata", label: "Kolkata" },
+  { id: "ahmedabad", label: "Ahmedabad" },
+  { id: "kochi", label: "Kochi" },
+  { id: "kota", label: "Kota" },
+  { id: "bhubaneswar", label: "Bhubaneswar" },
+  { id: "guwahati", label: "Guwahati" },
+  { id: "dehradun", label: "Dehradun" },
+] as const;
+
+export const INDIA_STATE_AND_CITY_COORDS: Record<string, [number, number]> = {
+  // Major Student & Metro Cities
+  delhi: [28.6139, 77.209],
+  "new delhi": [28.6139, 77.209],
+  noida: [28.5355, 77.391],
+  "greater noida": [28.4744, 77.504],
+  gurgaon: [28.4595, 77.0266],
+  gurugram: [28.4595, 77.0266],
+  bhopal: [23.2599, 77.4126],
+  indore: [22.7196, 75.8577],
+  bangalore: [12.9716, 77.5946],
+  bengaluru: [12.9716, 77.5946],
+  mumbai: [19.076, 72.8777],
+  pune: [18.5204, 73.8567],
+  hyderabad: [17.385, 78.4867],
+  chennai: [13.0827, 80.2707],
+  jaipur: [26.9124, 75.7873],
+  kota: [25.2138, 75.8648],
+  lucknow: [26.8467, 80.9462],
+  kanpur: [26.4499, 80.3319],
+  varanasi: [25.3176, 82.9739],
+  prayagraj: [25.4358, 81.8463],
+  patna: [25.5941, 85.1376],
+  chandigarh: [30.7333, 76.7794],
+  kolkata: [22.5726, 88.3639],
+  ahmedabad: [23.0225, 72.5714],
+  surat: [21.1702, 72.8311],
+  vadodara: [22.3072, 73.1812],
+  kochi: [9.9312, 76.2673],
+  thiruvananthapuram: [8.5241, 76.9366],
+  coimbatore: [11.0168, 76.9558],
+  nagpur: [21.1458, 79.0882],
+  bhubaneswar: [20.2961, 85.8245],
+  guwahati: [26.1445, 91.7362],
+  dehradun: [30.3165, 78.0322],
+  ranchi: [23.3441, 85.3096],
+  raipur: [21.2514, 81.6296],
+  visakhapatnam: [17.6868, 83.2185],
+  vijayawada: [16.5062, 80.648],
+  tirupati: [13.6288, 79.4192],
+  // All 28 States & 8 Union Territories
+  "andhra pradesh": [15.9129, 79.74],
+  "arunachal pradesh": [27.0844, 93.6053],
+  itanagar: [27.0844, 93.6053],
+  assam: [26.2006, 92.9376],
+  dispur: [26.1433, 91.7898],
+  bihar: [25.0961, 85.3131],
+  chhattisgarh: [21.2787, 81.8661],
+  goa: [15.2993, 74.124],
+  panaji: [15.4909, 73.8278],
+  gujarat: [22.2587, 71.1924],
+  gandhinagar: [23.2156, 72.6369],
+  haryana: [29.0588, 76.0856],
+  "himachal pradesh": [31.1048, 77.1734],
+  shimla: [31.1048, 77.1734],
+  jharkhand: [23.6102, 85.2799],
+  karnataka: [15.3173, 75.7139],
+  kerala: [10.8505, 76.2711],
+  "madhya pradesh": [22.9734, 78.6569],
+  maharashtra: [19.7515, 75.7139],
+  manipur: [24.6637, 93.9063],
+  imphal: [24.817, 93.9368],
+  meghalaya: [25.467, 91.3662],
+  shillong: [25.5788, 91.8933],
+  mizoram: [23.1645, 92.9376],
+  aizawl: [23.7271, 92.7176],
+  nagaland: [26.1584, 94.5624],
+  kohima: [25.6751, 94.1086],
+  odisha: [20.9517, 85.0985],
+  punjab: [31.1471, 75.3412],
+  amritsar: [31.634, 74.8723],
+  ludhiana: [30.901, 75.8573],
+  rajasthan: [27.0238, 74.2179],
+  sikkim: [27.533, 88.5122],
+  gangtok: [27.3314, 88.6138],
+  "tamil nadu": [11.1271, 78.6569],
+  telangana: [18.1124, 79.0193],
+  tripura: [23.9408, 91.9882],
+  agartala: [23.8315, 91.2868],
+  "uttar pradesh": [26.8467, 80.9462],
+  uttarakhand: [30.0668, 79.0193],
+  "west bengal": [22.9868, 87.855],
+  "andaman and nicobar islands": [11.7401, 92.6586],
+  "port blair": [11.6234, 92.7265],
+  "dadra and nagar haveli and daman and diu": [20.3974, 72.8328],
+  daman: [20.3974, 72.8328],
+  "jammu and kashmir": [33.7782, 76.5762],
+  srinagar: [34.0837, 74.7973],
+  jammu: [32.7266, 74.857],
+  ladakh: [34.1526, 77.577],
+  leh: [34.1526, 77.577],
+  lakshadweep: [10.5667, 72.6417],
+  kavaratti: [10.5667, 72.6417],
+  puducherry: [11.9416, 79.8083],
+  pondicherry: [11.9416, 79.8083],
+};
+
+const CITY_TO_STATE_MAP: Record<string, string> = {
+  delhi: "Delhi",
+  noida: "Uttar Pradesh",
+  bhopal: "Madhya Pradesh",
+  bangalore: "Karnataka",
+  bengaluru: "Karnataka",
+  mumbai: "Maharashtra",
+  pune: "Maharashtra",
+  hyderabad: "Telangana",
+  chennai: "Tamil Nadu",
+};
+
+export function getStateForCity(city: string): string | null {
+  return CITY_TO_STATE_MAP[city.trim().toLowerCase()] || null;
+}
+
+export function resolveStateCityCoords(cityOrState?: string | null): { coords: [number, number]; isState: boolean } | null {
+  if (!cityOrState) return null;
+  const key = cityOrState.trim().toLowerCase();
+  if (!key || key === "all") return null;
+
+  if (INDIA_STATE_AND_CITY_COORDS[key]) {
+    const isState = INDIA_STATES_AND_DISTRICTS.some(
+      (s) => s.state.toLowerCase() === key && key !== "delhi" && key !== "chandigarh" && key !== "puducherry"
+    );
+    return { coords: INDIA_STATE_AND_CITY_COORDS[key], isState };
+  }
+
+  // Try matching any state or its capital or districts
+  for (const s of INDIA_STATES_AND_DISTRICTS) {
+    if (s.state.toLowerCase() === key || s.code.toLowerCase() === key) {
+      const c = INDIA_STATE_AND_CITY_COORDS[s.state.toLowerCase()] || INDIA_STATE_AND_CITY_COORDS[s.capital.toLowerCase()];
+      if (c) return { coords: c, isState: true };
+    }
+    if (s.capital.toLowerCase().includes(key) || s.districts.some((d) => d.toLowerCase().includes(key))) {
+      const c = INDIA_STATE_AND_CITY_COORDS[s.capital.toLowerCase()] || INDIA_STATE_AND_CITY_COORDS[s.state.toLowerCase()];
+      if (c) return { coords: c, isState: false };
+    }
+  }
+  return null;
+}
+
 export function getAllIndianStates(): string[] {
   return INDIA_STATES_AND_DISTRICTS.map((s) => s.state);
 }

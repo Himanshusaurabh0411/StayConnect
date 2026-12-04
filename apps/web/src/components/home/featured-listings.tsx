@@ -49,11 +49,11 @@ export function FeaturedListings() {
       <div className="container-app">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#202520] tracking-tight">
-              Recently checked stays
+            <h2 className="text-xl sm:text-2xl font-bold text-[#202520] tracking-tight">
+              Featured stays
             </h2>
             <p className="text-sm text-[#6B7280] mt-0.5">
-              Visited in person across Noida, Delhi, and major student hubs — no broker commission.
+              Checked owner listings across Delhi, Noida, and major student hubs.
             </p>
           </div>
 

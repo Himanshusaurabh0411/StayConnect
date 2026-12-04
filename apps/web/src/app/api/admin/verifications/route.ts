@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { prisma, useLocalSandboxFallback } from "@/lib/prisma";
+import { getLocalSandboxState, saveLocalSandboxState } from "@/lib/local-sandbox-store";
 import { requireAdmin } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/audit";
 import { getClientIp } from "@/lib/rate-limit";
@@ -21,6 +22,12 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
+
+    if (useLocalSandboxFallback()) {
+      const all = getLocalSandboxState().verifications;
+      const filtered = status && status !== "all" ? all.filter((v) => v.status === status) : all;
+      return NextResponse.json({ verifications: filtered, count: filtered.length });
+    }
 
     const verifications = await prisma.kycVerification.findMany({
       where: status && status !== "all" ? { status } : undefined,
@@ -56,6 +63,36 @@ export async function PATCH(req: NextRequest) {
     }
 
     const { id, decision, verificationLevel, reviewerNotes } = parsed.data;
+
+    if (useLocalSandboxFallback()) {
+      const store = getLocalSandboxState();
+      const target = store.verifications.find((v) => v.id === id);
+      if (!target) {
+        return NextResponse.json({ error: "Verification record not found" }, { status: 404 });
+      }
+      target.status = decision;
+      target.reviewerNotes = reviewerNotes ?? target.reviewerNotes;
+      if (decision === "verified" && target.property) {
+        const prop = store.properties.find((p) => p.id === target.property?.id);
+        if (prop) {
+          prop.isVerified = true;
+          prop.verificationLevel = verificationLevel ?? 3;
+        }
+      }
+      saveLocalSandboxState(store);
+
+      await recordAuditLog({
+        actorUserId: auth.user.userId,
+        action: `ADMIN_KYC_${decision.toUpperCase()}`,
+        entityType: "KycVerification",
+        entityId: id,
+        ipAddress: getClientIp(req),
+        metadata: { propertyId: target.property?.id, verificationLevel },
+      });
+
+      return NextResponse.json({ success: true, verification: target });
+    }
+
     const existing = await prisma.kycVerification.findUnique({ where: { id } });
     if (!existing) {
       return NextResponse.json({ error: "Verification record not found" }, { status: 404 });

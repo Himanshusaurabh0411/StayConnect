@@ -15,12 +15,12 @@ export function Footer() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#164E3B] text-white">
                 <Home className="h-4 w-4 text-white" />
               </div>
-              <span className="text-lg font-extrabold tracking-[-0.025em] text-white">
+              <span className="text-lg font-bold tracking-[-0.02em] text-white">
                 Stay<span className="text-[#F4A261]">Connect</span>
               </span>
             </Link>
             <p className="text-sm text-emerald-100/80 max-w-sm leading-relaxed">
-              Verified PGs, hostels, and shared flats directly from property owners across India — with zero brokerage.
+              Verified PGs, hostels, and shared flats listed directly by property owners across India.
             </p>
           </div>
 
@@ -48,6 +48,7 @@ export function Footer() {
               <li><Link href="/properties?type=coliving" className="hover:text-white transition-colors">Co-living</Link></li>
               <li><Link href="/roommates" className="hover:text-white transition-colors">Roommates</Link></li>
               <li><Link href="/owner" className="hover:text-white transition-colors">List your property</Link></li>
+              <li><Link href="/admin" className="hover:text-white transition-colors">Admin portal</Link></li>
             </ul>
           </div>
 

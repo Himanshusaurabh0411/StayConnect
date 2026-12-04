@@ -2,7 +2,8 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 import { createHash } from "crypto";
-import { prisma } from "./prisma";
+import { prisma, useLocalSandboxFallback } from "./prisma";
+import { getLocalSandboxState } from "./local-sandbox-store";
 
 const DEV_FALLBACK_SECRET =
   "stayconnect_local_dev_only_secret_key_change_in_production_64chars";
@@ -156,6 +157,32 @@ export async function requireAuth(req?: NextRequest) {
   const tokenUser = await getCurrentUser(req);
   if (!tokenUser) {
     return { error: "Unauthorized. Please sign in.", status: 401, user: null };
+  }
+
+  if (useLocalSandboxFallback()) {
+    const store = getLocalSandboxState();
+    const sUser = store.users.find((u) => u.id === tokenUser.userId);
+    if (!sUser || !sUser.isActive) {
+      return { error: "Account not found or suspended.", status: 401, user: null };
+    }
+    if (
+      tokenUser.tokenVersion !== undefined &&
+      sUser.tokenVersion !== tokenUser.tokenVersion
+    ) {
+      return { error: "Session revoked. Please sign in again.", status: 401, user: null };
+    }
+    return {
+      error: null,
+      status: 200,
+      user: {
+        userId: sUser.id,
+        role: sUser.role,
+        organizationId: sUser.organizationId,
+        phone: sUser.phone,
+        email: sUser.email,
+        tokenVersion: sUser.tokenVersion,
+      } satisfies UserSessionPayload,
+    };
   }
 
   // Enforce live DB state: ensures suspended accounts and revoked tokenVersions are rejected

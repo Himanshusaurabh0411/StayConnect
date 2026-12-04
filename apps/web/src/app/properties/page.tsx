@@ -26,7 +26,6 @@ import {
 } from "lucide-react";
 import { PropertyCard } from "@/components/property/property-card";
 import { PropertyMapView } from "@/components/property/property-map-view";
-import { Scroll3DHouseBackdrop } from "@/components/ui/scroll-3d-house-backdrop";
 import { PropertySkeleton } from "@/components/property/property-skeleton";
 import { SmartFiltersModal } from "@/components/property/smart-filters-modal";
 import { CompareTray } from "@/components/property/compare-tray";
@@ -34,6 +33,11 @@ import { OwnerConnectModal } from "@/components/property/owner-connect-modal";
 import { StayQuickViewModal } from "@/components/property/stay-quick-view-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
 import { ClayHouse3D, ClayPin3D } from "@/components/ui/clay-icons-3d";
+import {
+  INDIA_STATES_AND_DISTRICTS,
+  MAJOR_INDIAN_HUB_OPTIONS,
+  getStateForCity,
+} from "@/data/india-states-districts";
 import { DEMO_PROPERTIES } from "@/data/demo-data";
 import { Button } from "@/components/ui/button";
 import { formatINR } from "@/lib/utils";
@@ -114,9 +118,14 @@ function PropertiesSearchContent() {
   // Filter Computation
   const filteredProperties = React.useMemo(() => {
     return DEMO_PROPERTIES.filter((property) => {
-      // 1. City Filter
-      if (selectedCity !== "all" && property.city.toLowerCase() !== selectedCity.toLowerCase()) {
-        return false;
+      // 1. City or State Filter
+      if (selectedCity !== "all") {
+        const target = selectedCity.toLowerCase().trim();
+        const propCity = property.city.toLowerCase();
+        const propState = getStateForCity(property.city)?.toLowerCase();
+        if (propCity !== target && propState !== target) {
+          return false;
+        }
       }
 
       // 2. Search Query (Name, locality, landmarks, city)
@@ -206,25 +215,18 @@ function PropertiesSearchContent() {
   };
 
   return (
-    <div className="relative bg-[#F7F6F1]/85 min-h-screen pb-20">
-      <Scroll3DHouseBackdrop opacityClass="opacity-[0.14]" />
-      {/* ── 1. Top Hero & Search Command Bar (Matching Screenshot) ── */}
-      <section className="relative z-10 bg-white/95 backdrop-blur-xs border-b border-[#E5E7EB] pt-6 pb-5 shadow-xs">
+    <div className="bg-[#F7F6F1] min-h-screen pb-20">
+      {/* ── 1. Top Hero & Search Command Bar ── */}
+      <section className="bg-white border-b border-[#E5E7EB] pt-6 pb-5 shadow-xs">
         <div className="container-app space-y-4">
-          {/* Header Title & Subheadline */}
+          {/* Header Title */}
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-black text-[#202520] tracking-tight">
-                Find Your <span className="text-[#164E3B]">Perfect Stay</span>
-              </h1>
-              <p className="text-xs sm:text-sm font-semibold text-[#6B7280] mt-1 flex items-center gap-1.5">
-                <span>Zero Brokerage</span>
-                <span className="text-slate-300">•</span>
-                <span>Verified Properties</span>
-                <span className="text-slate-300">•</span>
-                <span>Across India</span>
-              </p>
-            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#202520] tracking-tight">
+              Find Your <span className="text-[#164E3B]">Perfect Stay</span>
+            </h1>
+            <span className="text-xs font-semibold text-[#6B7280]">
+              {filteredProperties.length} stays available
+            </span>
           </div>
 
           {/* Segmented Search Command Bar (City | Locality | Move-in | Budget | Type | Search) */}
@@ -239,18 +241,24 @@ function PropertiesSearchContent() {
                   setSelectedCity(nextCity);
                   if (nextCity !== "all") setSearchQuery("");
                 }}
-                aria-label="Filter by city"
+                aria-label="Filter by city or state"
                 className="w-full bg-transparent text-xs font-bold text-[#202520] focus:outline-none cursor-pointer"
               >
-                <option value="all">All NCR &amp; India</option>
-                <option value="delhi">Delhi</option>
-                <option value="noida">Noida</option>
-                <option value="bhopal">Bhopal</option>
-                <option value="bangalore">Bangalore</option>
-                <option value="mumbai">Mumbai</option>
-                <option value="pune">Pune</option>
-                <option value="hyderabad">Hyderabad</option>
-                <option value="chennai">Chennai</option>
+                <option value="all">All India (36 States)</option>
+                <optgroup label="Major Student Cities">
+                  {MAJOR_INDIAN_HUB_OPTIONS.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="All 28 States &amp; 8 Union Territories">
+                  {INDIA_STATES_AND_DISTRICTS.map((s) => (
+                    <option key={s.code} value={s.state.toLowerCase()}>
+                      {s.state}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 
@@ -468,59 +476,11 @@ function PropertiesSearchContent() {
             <button
               type="button"
               onClick={() => setSmartFiltersOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold transition-all duration-200 active-press shrink-0 cursor-pointer border border-[#E5E7EB] bg-[#E7F0E8] text-[#164E3B] hover:bg-[#D8EADB]"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-all duration-200 active-press shrink-0 cursor-pointer border border-[#E5E7EB] bg-[#E7F0E8] text-[#164E3B] hover:bg-[#D8EADB]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>All Filters</span>
             </button>
-          </div>
-
-          {/* Indian Student Localities & Campus Proximity Strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide text-xs pt-2 border-t border-[#E5E7EB]/70">
-            <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider shrink-0 pr-1 flex items-center gap-1">
-              <MapPin className="h-3 w-3 text-[#164E3B]" />
-              <span>Student Hubs:</span>
-            </span>
-
-            {/* City Locality chips */}
-            {[
-              { label: "All NCR & India", query: "", city: "all" },
-              { label: "Delhi (All)", query: "", city: "delhi" },
-              { label: "Noida (All)", query: "", city: "noida" },
-              { label: "Sector 125 & 126 (Noida)", query: "Sector 12", city: "noida" },
-              { label: "Sector 62 (Noida)", query: "Sector 62", city: "noida" },
-              { label: "Sector 15 Metro (Noida)", query: "Sector 15", city: "noida" },
-              { label: "Kamla Nagar (Delhi)", query: "Kamla Nagar", city: "delhi" },
-              { label: "Mukherjee Nagar (Delhi)", query: "Mukherjee Nagar", city: "delhi" },
-              { label: "Laxmi Nagar (Delhi)", query: "Laxmi Nagar", city: "delhi" },
-              { label: "Green Park (Delhi)", query: "Green Park", city: "delhi" },
-              { label: "Kolar Road (Bhopal)", query: "Kolar", city: "bhopal" },
-              { label: "Koramangala (BLR)", query: "Koramangala", city: "bangalore" },
-              { label: "Vile Parle (Mumbai)", query: "Vile Parle", city: "mumbai" },
-            ].map((hub) => {
-              const isActive =
-                hub.query === ""
-                  ? selectedCity.toLowerCase() === hub.city && searchQuery === ""
-                  : searchQuery.toLowerCase().includes(hub.query.toLowerCase()) &&
-                    (hub.city === "all" || selectedCity.toLowerCase() === hub.city);
-              return (
-                <button
-                  key={hub.label}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCity(hub.city);
-                    setSearchQuery(hub.query);
-                  }}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all shrink-0 cursor-pointer border ${
-                    isActive
-                      ? "bg-[#164E3B] text-white border-[#164E3B] shadow-2xs font-bold"
-                      : "bg-[#F7F6F1] text-[#202520] border-[#E5E7EB] hover:bg-white hover:border-slate-300"
-                  }`}
-                >
-                  <span>{hub.label}</span>
-                </button>
-              );
-            })}
           </div>
         </div>
       </section>
@@ -730,7 +690,7 @@ function PropertiesSearchContent() {
             )}
           </div>
 
-          {/* Right Column (45% - 5 cols): Sticky Map + Trust Badges */}
+          {/* Right Column (45% - 5 cols): Sticky Map */}
           <div className={`lg:col-span-5 sticky top-20 space-y-4 ${mobileMapView ? "block" : "hidden lg:block"}`}>
             {/* Interactive Map View */}
             <PropertyMapView
@@ -738,31 +698,8 @@ function PropertiesSearchContent() {
               selectedPropertyId={selectedPropertyId}
               hoveredPropertyId={hoveredPropertyId}
               onSelectProperty={handleSelectFromMap}
+              focusLocation={searchQuery.trim() || (selectedCity !== "all" ? selectedCity : null)}
             />
-
-            {/* Trust Indicator Card matching Top Right in Reference Screenshot */}
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xs flex items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#202520]">
-                  <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
-                  <span>Verified Listings</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs font-bold text-[#202520]">
-                  <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
-                  <span>Zero Brokerage Guaranteed</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs font-bold text-[#202520]">
-                  <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0" />
-                  <span>Trusted Student Community</span>
-                </div>
-              </div>
-              <div className="text-right pl-4 border-l border-[#E5E7EB]">
-                <p className="text-xs font-black text-[#164E3B] italic">
-                  &ldquo;Your Next Home Awaits!&rdquo;
-                </p>
-                <span className="text-[10px] text-[#6B7280] block mt-0.5">StayConnect India</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>

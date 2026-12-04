@@ -6,474 +6,1230 @@ import Link from "next/link";
 import {
   ShieldCheck,
   Building2,
-  FileText,
   AlertTriangle,
   Star,
-  CheckCircle2,
-  XCircle,
-  Eye,
-  TrendingUp,
-  Search,
-  Filter,
   Check,
   X,
   FileCheck,
-  UserCheck,
-  MapPin,
+  Users,
   Clock,
-  Sparkles,
+  Search,
+  RefreshCw,
+  LogOut,
+  Lock,
+  Loader2,
+  PauseCircle,
+  PlayCircle,
+  Archive,
+  Trash2,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { formatINR, formatIndianNumber } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { AuthPortal } from "@/components/auth/auth-portal";
+import { triggerToast } from "@/components/ui/toast-provider";
+import { formatINR } from "@/lib/utils";
+
+interface AuthUser {
+  id: string;
+  phone: string;
+  email?: string | null;
+  role: string;
+  profile?: {
+    displayName?: string | null;
+  } | null;
+}
+
+interface AdminMetrics {
+  totalProperties: number;
+  verifiedProperties: number;
+  totalUsers: number;
+  totalBookings: number;
+  pendingKyc: number;
+  pendingReports: number;
+  estimatedBrokerageSavedINR: number;
+}
+
+interface AdminProperty {
+  id: string;
+  name: string;
+  slug: string;
+  type: string;
+  locality: string;
+  city: string;
+  state: string;
+  monthlyRentMin: number;
+  totalBeds: number;
+  availableBeds: number;
+  isVerified: boolean;
+  verificationLevel: number;
+  isActive: boolean;
+  isPaused: boolean;
+  owner?: {
+    id: string;
+    phone: string;
+    email?: string | null;
+    profile?: { displayName?: string | null } | null;
+  };
+  _count?: {
+    bookings: number;
+    visits: number;
+    reviews: number;
+    reports: number;
+  };
+}
+
+interface AdminVerification {
+  id: string;
+  type: string;
+  status: string;
+  maskedDocRef?: string | null;
+  documentRef?: string | null;
+  auditToken?: string | null;
+  reviewerNotes?: string | null;
+  createdAt: string;
+  user?: {
+    id: string;
+    phone: string;
+    role: string;
+    profile?: { displayName?: string | null } | null;
+  } | null;
+  property?: {
+    id: string;
+    name: string;
+    city: string;
+    locality: string;
+    verificationLevel: number;
+  } | null;
+}
+
+interface AdminReport {
+  id: string;
+  targetType: string;
+  category: string;
+  description: string;
+  status: string;
+  resolutionNotes?: string | null;
+  createdAt: string;
+  property?: {
+    id: string;
+    name: string;
+    city: string;
+    isPaused: boolean;
+  } | null;
+  reporter?: {
+    phone: string;
+    profile?: { displayName?: string | null } | null;
+  } | null;
+  reportedUser?: {
+    phone: string;
+    profile?: { displayName?: string | null } | null;
+  } | null;
+}
+
+interface AdminUserRow {
+  id: string;
+  phone: string;
+  email?: string | null;
+  role: "student" | "owner" | "staff" | "admin";
+  isPhoneVerified: boolean;
+  isActive: boolean;
+  lastLoginAt?: string | null;
+  createdAt: string;
+  profile?: {
+    displayName?: string | null;
+    city?: string | null;
+    occupation?: string | null;
+  } | null;
+  _count?: {
+    properties: number;
+    bookings: number;
+  };
+}
+
+interface AdminReview {
+  id: string;
+  reviewerName: string;
+  stayDurationMonths: number;
+  overallRating: number;
+  comment: string;
+  isVerifiedResident: boolean;
+  createdAt: string;
+  property?: {
+    id: string;
+    name: string;
+    city: string;
+    locality: string;
+    slug: string;
+  } | null;
+}
+
+interface AdminAuditLog {
+  id: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  metadataJson: string;
+  createdAt: string;
+  actor?: {
+    id: string;
+    phone: string;
+    role: string;
+  } | null;
+}
+
+type AdminTab = "properties" | "verifications" | "reports" | "users" | "audit";
+
+function formatShortDate(iso?: string | null) {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  } catch {
+    return "—";
+  }
+}
 
 function AdminDashboardContent() {
-  const [activeTab, setActiveTab] = React.useState<"verifications" | "reports" | "reviews" | "audit">("verifications");
+  const [authUser, setAuthUser] = React.useState<AuthUser | null>(null);
+  const [checkingAuth, setCheckingAuth] = React.useState(true);
+  const [loadingData, setLoadingData] = React.useState(false);
 
-  // Verification review queue
-  const [verificationQueue, setVerificationQueue] = React.useState([
-    {
-      id: "ver_1",
-      propertyId: "p1",
-      propertyName: "Sri Balaji Mens PG (Koramangala 5th Block)",
-      ownerName: "Ramesh Sundaram (+91 98450 12345)",
-      levelRequested: 3,
-      levelLabel: "Level 3: Property Documents",
-      documentType: "BESCOM Electricity Bill & Municipal Property Tax Receipt (2025-26)",
-      submittedTime: "Today, 9:30 AM",
-      status: "pending",
-      docSnippet: "BESCOM Consumer ID: 04918237 | Billing Address matches Koramangala 4th Block parcel.",
-    },
-    {
-      id: "ver_2",
-      propertyId: "p2",
-      propertyName: "Green Valley Ladies Hostel (Andheri West)",
-      ownerName: "Sunita Mehra (+91 98200 67890)",
-      levelRequested: 4,
-      levelLabel: "Level 4: Physical Ground Inspection",
-      documentType: "Field Executive Ground Audit Form & Geotagged Kitchen Photos",
-      submittedTime: "Today, 11:15 AM",
-      status: "pending",
-      docSnippet: "Field auditor confirmed 40 functional beds, clean mess hygiene, operational CCTV.",
-    },
-    {
-      id: "ver_3",
-      propertyId: "p3",
-      propertyName: "Metro Heights 2BHK Flat (Hauz Khas)",
-      ownerName: "Vikram Malhotra (+91 98110 54321)",
-      levelRequested: 2,
-      levelLabel: "Level 2: Owner Identity Check",
-      documentType: "Government Aadhaar (Masked UID) & Registered Sale Deed",
-      submittedTime: "Today, 2:45 PM",
-      status: "pending",
-      docSnippet: "Aadhaar verified via DigiLocker token. Name matches electricity meter connection.",
-    },
-  ]);
+  const [activeTab, setActiveTab] = React.useState<AdminTab>("properties");
 
-  // Fraud & safety reports queue
-  const [reportsQueue, setReportsQueue] = React.useState([
-    {
-      id: "rep_1",
-      targetType: "Property Listing",
-      targetTitle: "Cozy PG Indiranagar (Unverified Listing)",
-      reporterName: "Rahul Verma (Student, Christ Univ)",
-      category: "Fraud / Viewing Fee",
-      description: "Owner demanded ₹2000 advance viewing deposit before sharing the physical gate location.",
-      status: "pending",
-      time: "2 hours ago",
-    },
-    {
-      id: "rep_2",
-      targetType: "Roommate Profile",
-      targetTitle: "Profile: Aman_K24",
-      reporterName: "Divya N. (UX Designer)",
-      category: "Unsolicited Spam",
-      description: "Sending commercial broker links inside roommate connection chat messages.",
-      status: "pending",
-      time: "4 hours ago",
-    },
-  ]);
+  const [metrics, setMetrics] = React.useState<AdminMetrics | null>(null);
+  const [properties, setProperties] = React.useState<AdminProperty[]>([]);
+  const [verifications, setVerifications] = React.useState<AdminVerification[]>([]);
+  const [reports, setReports] = React.useState<AdminReport[]>([]);
+  const [users, setUsers] = React.useState<AdminUserRow[]>([]);
+  const [reviews, setReviews] = React.useState<AdminReview[]>([]);
+  const [auditLogs, setAuditLogs] = React.useState<AdminAuditLog[]>([]);
 
-  const handleVerificationDecision = (id: string, action: "approved" | "rejected") => {
-    setVerificationQueue((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: action } : item)),
+  const [propertyQuery, setPropertyQuery] = React.useState("");
+  const [propertyFilter, setPropertyFilter] = React.useState<"all" | "verified" | "unverified" | "paused" | "archived">("all");
+  const [userQuery, setUserQuery] = React.useState("");
+  const [userRoleFilter, setUserRoleFilter] = React.useState<"all" | "student" | "owner" | "staff" | "admin">("all");
+  const [kycFilter, setKycFilter] = React.useState<"pending" | "all">("pending");
+  const [reportFilter, setReportFilter] = React.useState<"pending" | "all">("pending");
+  const [busyId, setBusyId] = React.useState<string | null>(null);
+
+  const loadSession = React.useCallback(async () => {
+    setCheckingAuth(true);
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!res.ok) {
+        setAuthUser(null);
+        return;
+      }
+      const data = await res.json();
+      setAuthUser(data.authenticated && data.user ? data.user : null);
+    } catch {
+      setAuthUser(null);
+    } finally {
+      setCheckingAuth(false);
+    }
+  }, []);
+
+  const loadAdminWorkspace = React.useCallback(async () => {
+    setLoadingData(true);
+    try {
+      const [analyticsRes, propsRes, verRes, repRes, usersRes, revRes] = await Promise.all([
+        fetch("/api/admin/analytics", { cache: "no-store" }),
+        fetch("/api/admin/properties", { cache: "no-store" }),
+        fetch("/api/admin/verifications?status=all", { cache: "no-store" }),
+        fetch("/api/admin/reports?status=all", { cache: "no-store" }),
+        fetch("/api/admin/users", { cache: "no-store" }),
+        fetch("/api/admin/reviews", { cache: "no-store" }),
+      ]);
+
+      if (analyticsRes.ok) {
+        const aData = await analyticsRes.json();
+        setMetrics(aData.metrics || null);
+        setAuditLogs(Array.isArray(aData.recentAuditLogs) ? aData.recentAuditLogs : []);
+      }
+      if (propsRes.ok) {
+        const pData = await propsRes.json();
+        setProperties(Array.isArray(pData.properties) ? pData.properties : []);
+      }
+      if (verRes.ok) {
+        const vData = await verRes.json();
+        setVerifications(Array.isArray(vData.verifications) ? vData.verifications : []);
+      }
+      if (repRes.ok) {
+        const rData = await repRes.json();
+        setReports(Array.isArray(rData.reports) ? rData.reports : []);
+      }
+      if (usersRes.ok) {
+        const uData = await usersRes.json();
+        setUsers(Array.isArray(uData.users) ? uData.users : []);
+      }
+      if (revRes.ok) {
+        const rvData = await revRes.json();
+        setReviews(Array.isArray(rvData.reviews) ? rvData.reviews : []);
+      }
+    } catch {
+      triggerToast("Could not load admin workspace data", "error");
+    } finally {
+      setLoadingData(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadSession();
+    const onAuthUpdate = () => loadSession();
+    window.addEventListener("stayconnect_auth_updated", onAuthUpdate);
+    return () => window.removeEventListener("stayconnect_auth_updated", onAuthUpdate);
+  }, [loadSession]);
+
+  React.useEffect(() => {
+    if (authUser?.role === "admin") {
+      loadAdminWorkspace();
+    }
+  }, [authUser, loadAdminWorkspace]);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setAuthUser(null);
+      window.dispatchEvent(new Event("stayconnect_auth_updated"));
+      triggerToast("Signed out", "info");
+    } catch {}
+  };
+
+  const handlePropertyUpdate = async (
+    id: string,
+    patch: { isVerified?: boolean; verificationLevel?: number; isPaused?: boolean; isActive?: boolean },
+    label: string
+  ) => {
+    setBusyId(id);
+    try {
+      const res = await fetch("/api/admin/properties", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...patch }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        triggerToast(data.error || "Property update failed", "error");
+        return;
+      }
+      triggerToast(label, "success");
+      await loadAdminWorkspace();
+    } catch {
+      triggerToast("Network error while updating property", "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleKycDecision = async (id: string, decision: "verified" | "rejected") => {
+    setBusyId(id);
+    try {
+      const res = await fetch("/api/admin/verifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          decision,
+          verificationLevel: decision === "verified" ? 3 : undefined,
+          reviewerNotes:
+            decision === "verified" ? "Approved in Admin Portal" : "Rejected in Admin Portal",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        triggerToast(data.error || "Failed to update verification", "error");
+        return;
+      }
+      triggerToast(`KYC marked ${decision}`, "success");
+      await loadAdminWorkspace();
+    } catch {
+      triggerToast("Network error during KYC update", "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleReportResolve = async (
+    id: string,
+    status: "resolved" | "dismissed",
+    pauseProperty = false
+  ) => {
+    setBusyId(id);
+    try {
+      const res = await fetch("/api/admin/reports", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          status,
+          pauseProperty,
+          resolutionNotes: pauseProperty
+            ? "Resolved and listing paused by Admin"
+            : `Marked ${status} by Admin`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        triggerToast(data.error || "Failed to update report", "error");
+        return;
+      }
+      triggerToast(pauseProperty ? "Report resolved & property paused" : `Report ${status}`, "success");
+      await loadAdminWorkspace();
+    } catch {
+      triggerToast("Network error resolving report", "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleUserUpdate = async (
+    id: string,
+    patch: { role?: "student" | "owner" | "staff" | "admin"; isActive?: boolean },
+    msg: string
+  ) => {
+    setBusyId(id);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...patch }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        triggerToast(data.error || "Failed to update user", "error");
+        return;
+      }
+      triggerToast(msg, "success");
+      await loadAdminWorkspace();
+    } catch {
+      triggerToast("Network error updating user", "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleReviewVerified = async (id: string, nextVal: boolean) => {
+    setBusyId(id);
+    try {
+      const res = await fetch("/api/admin/reviews", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, isVerifiedResident: nextVal }),
+      });
+      if (!res.ok) {
+        triggerToast("Failed to update review", "error");
+        return;
+      }
+      triggerToast(nextVal ? "Marked verified stay review" : "Unmarked verified badge", "success");
+      await loadAdminWorkspace();
+    } catch {
+      triggerToast("Network error updating review", "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDeleteReview = async (id: string) => {
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/reviews?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        triggerToast("Failed to delete review", "error");
+        return;
+      }
+      triggerToast("Review removed", "success");
+      await loadAdminWorkspace();
+    } catch {
+      triggerToast("Network error deleting review", "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  if (checkingAuth) {
+    return (
+      <div className="bg-[#F7F6F1] min-h-screen py-16 flex flex-col items-center justify-center gap-3 text-sm text-[#6B7280]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#164E3B]" />
+        <span>Checking administrator session...</span>
+      </div>
     );
-  };
+  }
 
-  const handleResolveReport = (id: string) => {
-    setReportsQueue((prev) => prev.filter((r) => r.id !== id));
-  };
+  if (!authUser) {
+    return (
+      <div className="bg-[#F7F6F1] min-h-screen py-12 px-4">
+        <div className="max-w-md mx-auto space-y-4">
+          <AuthPortal
+            embeddedTitle="Admin Portal"
+            embeddedSubtitle="Sign in with an administrator account to access moderation tools"
+            defaultRole="owner"
+            onAuthenticated={(user) => {
+              setAuthUser(user);
+              if (user?.role !== "admin") {
+                triggerToast("Signed in account does not have admin privileges", "error");
+              }
+            }}
+          />
+          <div className="rounded-xl border border-[#C8DEC9] bg-[#E7F0E8]/70 px-4 py-3 text-xs text-[#113829] text-center">
+            Sandbox Admin mobile: <span className="font-semibold">+91 99999 00000</span> (use OTP login)
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (authUser.role !== "admin") {
+    return (
+      <div className="bg-[#F7F6F1] min-h-screen py-16 px-4">
+        <Card className="max-w-md mx-auto p-6 rounded-2xl border border-[#E5E7EB] bg-white space-y-4 text-center">
+          <div className="mx-auto h-11 w-11 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+            <Lock className="h-5 w-5" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-lg font-bold text-[#202520]">Administrator Access Required</h1>
+            <p className="text-xs text-[#6B7280]">
+              Signed in as <span className="font-semibold text-[#202520]">{authUser.phone}</span> ({authUser.role}). Only <span className="font-semibold">admin</span> accounts can access platform moderation.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 pt-2">
+            <Button
+              type="button"
+              onClick={handleSignOut}
+              className="flex-1 bg-[#164E3B] hover:bg-[#103C2E] text-white text-xs font-semibold rounded-xl"
+            >
+              Sign Out &amp; Switch Account
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              className="flex-1 border-[#E5E7EB] text-xs font-semibold rounded-xl"
+            >
+              <Link href="/properties">Back to Stays</Link>
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const filteredProperties = properties.filter((p) => {
+    if (propertyFilter === "verified" && !p.isVerified) return false;
+    if (propertyFilter === "unverified" && p.isVerified) return false;
+    if (propertyFilter === "paused" && !p.isPaused) return false;
+    if (propertyFilter === "archived" && p.isActive) return false;
+    if (propertyQuery.trim()) {
+      const q = propertyQuery.trim().toLowerCase();
+      const hay = `${p.name} ${p.locality} ${p.city} ${p.state} ${p.owner?.phone || ""} ${p.owner?.profile?.displayName || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const filteredUsers = users.filter((u) => {
+    if (userRoleFilter !== "all" && u.role !== userRoleFilter) return false;
+    if (userQuery.trim()) {
+      const q = userQuery.trim().toLowerCase();
+      const hay = `${u.phone} ${u.email || ""} ${u.role} ${u.profile?.displayName || ""} ${u.profile?.city || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const filteredVerifications = verifications.filter((v) =>
+    kycFilter === "pending" ? v.status === "pending" : true
+  );
+
+  const filteredReports = reports.filter((r) =>
+    reportFilter === "pending" ? r.status === "pending" : true
+  );
+
+  const pendingKycCount = verifications.filter((v) => v.status === "pending").length;
+  const pendingReportsCount = reports.filter((r) => r.status === "pending").length;
 
   return (
-    <div className="bg-background-alt min-h-screen py-8">
+    <div className="bg-[#F7F6F1] min-h-screen py-8">
       <div className="container-app space-y-6">
-        {/* Admin Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-border shadow-sm">
+        {/* Top Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E5E7EB]">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                Internal Trust &amp; Safety Control
-              </span>
-              <Badge variant="default" className="text-[10px] py-0 bg-primary">
-                Platform Administrator
+              <Badge className="bg-[#E7F0E8] text-[#164E3B] border border-[#C8DEC9] text-[11px] font-semibold">
+                <ShieldCheck className="h-3 w-3 mr-1" />
+                Admin Portal
               </Badge>
+              <span className="text-xs text-[#6B7280]">
+                {authUser.profile?.displayName || authUser.phone}
+              </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-primary">
-              StayConnect Administration Center
+            <h1 className="text-2xl font-bold tracking-tight text-[#202520]">
+              Platform Operations &amp; Moderation
             </h1>
-            <p className="text-xs text-foreground-secondary">
-              Reviewing multi-tier property verifications, KYC identity documents, resident reviews, and fraud alerts.
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-secondary animate-pulse" />
-            <span className="text-xs font-semibold text-secondary-dark">Live Moderation Active</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={loadAdminWorkspace}
+              disabled={loadingData}
+              className="border-[#E5E7EB] text-xs font-semibold rounded-xl h-9"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loadingData ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleSignOut}
+              className="border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold rounded-xl h-9"
+            >
+              <LogOut className="h-3.5 w-3.5 mr-1.5" />
+              Sign Out
+            </Button>
           </div>
         </div>
 
-        {/* Platform Health Metric Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="p-4 rounded-xl border border-border bg-white shadow-card">
-            <span className="text-xs text-foreground-secondary block">Total Accommodations</span>
-            <div className="text-2xl font-extrabold text-primary mt-1">128</div>
-            <span className="text-[11px] text-secondary-dark font-medium">114 Verified (89%)</span>
+        {/* Live Metrics */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="p-4 rounded-2xl border border-[#E5E7EB] bg-white">
+            <span className="text-xs text-[#6B7280] block">Active Properties</span>
+            <div className="text-2xl font-bold text-[#202520] mt-1">
+              {metrics?.totalProperties ?? properties.length}
+            </div>
+            <span className="text-[11px] text-[#164E3B] font-medium">
+              {metrics?.verifiedProperties ?? properties.filter((p) => p.isVerified).length} verified stays
+            </span>
           </Card>
 
-          <Card className="p-4 rounded-xl border border-border bg-white shadow-card">
-            <span className="text-xs text-foreground-secondary block">Pending KYC Audits</span>
-            <div className="text-2xl font-extrabold text-amber-600 mt-1">
-              {verificationQueue.filter((v) => v.status === "pending").length}
+          <Card className="p-4 rounded-2xl border border-[#E5E7EB] bg-white">
+            <span className="text-xs text-[#6B7280] block">Registered Users</span>
+            <div className="text-2xl font-bold text-[#202520] mt-1">
+              {metrics?.totalUsers ?? users.length}
             </div>
-            <span className="text-[11px] text-foreground-muted">Level 2, 3 &amp; 4 Submissions</span>
+            <span className="text-[11px] text-[#6B7280]">
+              {metrics?.totalBookings ?? 0} total bookings
+            </span>
           </Card>
 
-          <Card className="p-4 rounded-xl border border-border bg-white shadow-card">
-            <span className="text-xs text-foreground-secondary block">Tenant Savings Generated</span>
-            <div className="text-2xl font-extrabold text-secondary mt-1">
-              ₹42.8 L
+          <Card className="p-4 rounded-2xl border border-[#E5E7EB] bg-white">
+            <span className="text-xs text-[#6B7280] block">Pending KYC</span>
+            <div className="text-2xl font-bold text-amber-700 mt-1">
+              {metrics?.pendingKyc ?? pendingKycCount}
             </div>
-            <span className="text-[11px] text-foreground-secondary">In Saved Brokerage</span>
+            <span className="text-[11px] text-[#6B7280]">Awaiting audit review</span>
           </Card>
 
-          <Card className="p-4 rounded-xl border border-border bg-white shadow-card">
-            <span className="text-xs text-foreground-secondary block">Fraud Alerts Queue</span>
-            <div className="text-2xl font-extrabold text-error mt-1">
-              {reportsQueue.length}
+          <Card className="p-4 rounded-2xl border border-[#E5E7EB] bg-white">
+            <span className="text-xs text-[#6B7280] block">Open Reports</span>
+            <div className="text-2xl font-bold text-red-700 mt-1">
+              {metrics?.pendingReports ?? pendingReportsCount}
             </div>
-            <span className="text-[11px] text-foreground-muted">Immediate Action Needed</span>
+            <span className="text-[11px] text-[#6B7280]">Safety &amp; fraud queue</span>
           </Card>
         </div>
 
-        {/* 4-Tier Verification Hierarchy Info Banner */}
-        <div className="rounded-xl border border-secondary/20 bg-secondary-50/60 p-4 text-xs text-secondary-dark">
-          <div className="flex items-center gap-2 font-bold mb-1">
-            <ShieldCheck className="h-4 w-4 text-secondary" />
-            <span>StayConnect 4-Tier Verification Standard:</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-[11px] mt-2">
-            <div className="bg-white/80 p-2 rounded border border-secondary/20">
-              <strong>Level 1 (Phone):</strong> Automatic OTP confirmation on registered SIM.
-            </div>
-            <div className="bg-white/80 p-2 rounded border border-secondary/20">
-              <strong>Level 2 (Identity):</strong> Government Aadhaar/PAN authenticated via DigiLocker.
-            </div>
-            <div className="bg-white/80 p-2 rounded border border-secondary/20">
-              <strong>Level 3 (Property Docs):</strong> Electricity bills &amp; property tax matches owner name.
-            </div>
-            <div className="bg-white/80 p-2 rounded border border-secondary/20">
-              <strong>Level 4 (Physical Audit):</strong> Field executive in-person hygiene &amp; bed inspection.
-            </div>
-          </div>
+        {/* Tabs */}
+        <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-2 text-xs font-semibold overflow-x-auto">
+          {[
+            { id: "properties" as const, label: `Properties (${properties.length})`, icon: Building2 },
+            { id: "verifications" as const, label: `KYC Queue (${pendingKycCount})`, icon: FileCheck },
+            { id: "reports" as const, label: `Reports (${pendingReportsCount})`, icon: AlertTriangle },
+            { id: "users" as const, label: `Users & Roles (${users.length})`, icon: Users },
+            { id: "audit" as const, label: `Reviews & Audit (${reviews.length})`, icon: Clock },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  active
+                    ? "bg-[#164E3B] text-white"
+                    : "text-[#6B7280] hover:text-[#202520] hover:bg-white"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Admin Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-border pb-2 text-xs font-semibold overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab("verifications")}
-            className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === "verifications"
-                ? "bg-primary text-white"
-                : "text-foreground-secondary hover:text-foreground hover:bg-surface"
-            }`}
-          >
-            <FileCheck className="h-4 w-4 text-secondary" />
-            <span>Document Verification Queue ({verificationQueue.filter((v) => v.status === "pending").length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("reports")}
-            className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === "reports"
-                ? "bg-primary text-white"
-                : "text-foreground-secondary hover:text-foreground hover:bg-surface"
-            }`}
-          >
-            <AlertTriangle className="h-4 w-4 text-error" />
-            <span>Fraud &amp; User Complaints ({reportsQueue.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("reviews")}
-            className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === "reviews"
-                ? "bg-primary text-white"
-                : "text-foreground-secondary hover:text-foreground hover:bg-surface"
-            }`}
-          >
-            <Star className="h-4 w-4 text-amber-500" />
-            <span>Resident Review Moderation</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("audit")}
-            className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === "audit"
-                ? "bg-primary text-white"
-                : "text-foreground-secondary hover:text-foreground hover:bg-surface"
-            }`}
-          >
-            <Clock className="h-4 w-4 text-foreground-secondary" />
-            <span>System Audit Logs</span>
-          </button>
-        </div>
-
-        {/* Tab 1: Verification Queue */}
-        {activeTab === "verifications" && (
+        {/* Tab 1: Properties Moderation */}
+        {activeTab === "properties" && (
           <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground-secondary">
-              Pending Document Audits
-            </h3>
+            <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between bg-white p-3.5 rounded-2xl border border-[#E5E7EB]">
+              <div className="relative flex-1 max-w-md">
+                <Search className="h-4 w-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={propertyQuery}
+                  onChange={(e) => setPropertyQuery(e.target.value)}
+                  placeholder="Search stay name, city, locality, or owner phone..."
+                  className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F5] text-xs text-[#202520] focus:outline-none focus:border-[#164E3B]"
+                />
+              </div>
 
-            {verificationQueue.map((item) => {
-              const isPending = item.status === "pending";
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(["all", "verified", "unverified", "paused", "archived"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setPropertyFilter(f)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize cursor-pointer ${
+                      propertyFilter === f
+                        ? "bg-[#164E3B] text-white"
+                        : "bg-[#FAF9F5] text-[#6B7280] hover:text-[#202520]"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              return (
-                <Card key={item.id} className="p-5 rounded-xl border border-border bg-white shadow-card space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
+            <div className="space-y-3">
+              {filteredProperties.map((prop) => {
+                const isBusy = busyId === prop.id;
+                return (
+                  <Card
+                    key={prop.id}
+                    className="p-4 rounded-2xl border border-[#E5E7EB] bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-bold text-[#202520]">{prop.name}</h3>
                         <Badge
-                          variant={
-                            item.levelRequested === 4
-                              ? "success"
-                              : item.levelRequested === 3
-                              ? "info"
-                              : "subtle"
+                          className={
+                            prop.isVerified
+                              ? "bg-[#E7F0E8] text-[#164E3B] text-[10px]"
+                              : "bg-amber-50 text-amber-800 text-[10px]"
                           }
-                          className="text-[11px]"
                         >
-                          {item.levelLabel}
+                          {prop.isVerified ? `Verified L${prop.verificationLevel}` : "Unverified"}
                         </Badge>
-                        <span className="text-[11px] text-foreground-muted">{item.submittedTime}</span>
-                        {item.status === "approved" && (
-                          <Badge variant="success" className="text-[10px]">
-                            Approved
-                          </Badge>
+                        {prop.isPaused && (
+                          <Badge className="bg-amber-100 text-amber-900 text-[10px]">Paused</Badge>
                         )}
-                        {item.status === "rejected" && (
-                          <Badge variant="error" className="text-[10px]">
-                            Rejected
-                          </Badge>
+                        {!prop.isActive && (
+                          <Badge className="bg-red-100 text-red-800 text-[10px]">Archived</Badge>
                         )}
                       </div>
-                      <h4 className="font-extrabold text-base text-foreground">{item.propertyName}</h4>
-                      <p className="text-xs text-foreground-secondary">Owner: {item.ownerName}</p>
+                      <p className="text-xs text-[#6B7280]">
+                        {prop.locality}, {prop.city}, {prop.state} · {prop.type.toUpperCase()} ·{" "}
+                        {formatINR(prop.monthlyRentMin)}/mo · {prop.availableBeds}/{prop.totalBeds} beds
+                      </p>
+                      <p className="text-[11px] text-[#6B7280]">
+                        Owner: {prop.owner?.profile?.displayName || "Host"} ({prop.owner?.phone || "—"}) ·{" "}
+                        {prop._count?.bookings ?? 0} bookings · {prop._count?.visits ?? 0} visits
+                      </p>
                     </div>
 
-                    {isPending && (
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => handleVerificationDecision(item.id, "approved")}
-                          className="bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold"
-                        >
-                          <Check className="mr-1.5 h-3.5 w-3.5" />
-                          Approve Level {item.levelRequested}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleVerificationDecision(item.id, "rejected")}
-                          className="text-xs font-semibold text-error hover:bg-error-light"
-                        >
-                          <X className="mr-1.5 h-3.5 w-3.5" />
-                          Reject Document
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <select
+                        value={prop.verificationLevel}
+                        disabled={isBusy}
+                        onChange={(e) =>
+                          handlePropertyUpdate(
+                            prop.id,
+                            { verificationLevel: Number(e.target.value), isVerified: true },
+                            `Verification set to Level ${e.target.value}`
+                          )
+                        }
+                        aria-label={`Verification level for ${prop.name}`}
+                        className="h-8 rounded-lg border border-[#E5E7EB] bg-[#FAF9F5] px-2 text-xs text-[#202520]"
+                      >
+                        <option value={1}>Level 1</option>
+                        <option value={2}>Level 2</option>
+                        <option value={3}>Level 3</option>
+                        <option value={4}>Level 4</option>
+                      </select>
 
-                  {/* Document Content Box */}
-                  <div className="p-3.5 bg-surface rounded-xl border border-border text-xs space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-primary flex items-center gap-1.5">
-                        <FileText className="h-4 w-4" />
-                        {item.documentType}
-                      </span>
-                      <span className="text-[11px] text-secondary-dark font-medium underline cursor-pointer">
-                        View Encrypted Document Preview (S3 Presigned URL)
-                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isBusy}
+                        onClick={() =>
+                          handlePropertyUpdate(
+                            prop.id,
+                            { isVerified: !prop.isVerified },
+                            prop.isVerified ? "Marked unverified" : "Property verified"
+                          )
+                        }
+                        className="h-8 text-xs rounded-lg border-[#E5E7EB]"
+                      >
+                        <Check className="h-3.5 w-3.5 mr-1 text-[#164E3B]" />
+                        {prop.isVerified ? "Unverify" : "Verify"}
+                      </Button>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isBusy}
+                        onClick={() =>
+                          handlePropertyUpdate(
+                            prop.id,
+                            { isPaused: !prop.isPaused },
+                            prop.isPaused ? "Listing resumed" : "Listing paused"
+                          )
+                        }
+                        className="h-8 text-xs rounded-lg border-[#E5E7EB]"
+                      >
+                        {prop.isPaused ? (
+                          <>
+                            <PlayCircle className="h-3.5 w-3.5 mr-1 text-[#164E3B]" />
+                            Resume
+                          </>
+                        ) : (
+                          <>
+                            <PauseCircle className="h-3.5 w-3.5 mr-1 text-amber-700" />
+                            Pause
+                          </>
+                        )}
+                      </Button>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isBusy}
+                        onClick={() =>
+                          handlePropertyUpdate(
+                            prop.id,
+                            { isActive: !prop.isActive },
+                            prop.isActive ? "Property archived" : "Property restored"
+                          )
+                        }
+                        className="h-8 text-xs rounded-lg border-[#E5E7EB]"
+                      >
+                        <Archive className="h-3.5 w-3.5 mr-1 text-[#6B7280]" />
+                        {prop.isActive ? "Archive" : "Restore"}
+                      </Button>
+
+                      <Button variant="outline" size="sm" asChild className="h-8 text-xs rounded-lg border-[#E5E7EB]">
+                        <Link href={`/properties/${prop.slug}`}>
+                          <ExternalLink className="h-3.5 w-3.5 mr-1" />
+                          View
+                        </Link>
+                      </Button>
                     </div>
-                    <p className="text-foreground-secondary text-[11px] italic">
-                      Audit Notes: {item.docSnippet}
-                    </p>
-                  </div>
-                </Card>
-              );
-            })}
+                  </Card>
+                );
+              })}
+
+              {filteredProperties.length === 0 && (
+                <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  No properties match the current filter.
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        {/* Tab 2: Fraud & Complaints Queue */}
-        {activeTab === "reports" && (
-          <div className="space-y-4 max-w-3xl">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground-secondary">
-              Community Fraud &amp; Safety Tickets
-            </h3>
-
-            {reportsQueue.map((rep) => (
-              <Card key={rep.id} className="p-5 rounded-xl border border-error/30 bg-white shadow-card space-y-3">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Badge variant="error" className="text-[10px]">
-                        {rep.category}
-                      </Badge>
-                      <span className="text-[11px] text-foreground-muted">{rep.time}</span>
-                    </div>
-                    <h4 className="font-extrabold text-sm text-foreground">{rep.targetTitle}</h4>
-                    <p className="text-xs text-foreground-secondary">
-                      Reported by: <strong>{rep.reporterName}</strong>
-                    </p>
-                  </div>
-
-                  <Button
-                    size="sm"
-                    onClick={() => handleResolveReport(rep.id)}
-                    className="bg-primary hover:bg-primary-light text-white text-xs"
+        {/* Tab 2: KYC Queue */}
+        {activeTab === "verifications" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#202520]">KYC &amp; Property Document Audits</h2>
+              <div className="flex gap-1.5">
+                {(["pending", "all"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setKycFilter(f)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize cursor-pointer ${
+                      kycFilter === f ? "bg-[#164E3B] text-white" : "bg-white border border-[#E5E7EB] text-[#6B7280]"
+                    }`}
                   >
-                    Take Down &amp; Resolve
-                  </Button>
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredVerifications.map((item) => (
+              <Card
+                key={item.id}
+                className="p-4 rounded-2xl border border-[#E5E7EB] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge className="bg-[#FAF9F5] border border-[#E5E7EB] text-[#202520] text-[10px] uppercase">
+                      {item.type}
+                    </Badge>
+                    <Badge
+                      className={
+                        item.status === "verified"
+                          ? "bg-[#E7F0E8] text-[#164E3B] text-[10px]"
+                          : item.status === "rejected"
+                          ? "bg-red-100 text-red-800 text-[10px]"
+                          : "bg-amber-50 text-amber-800 text-[10px]"
+                      }
+                    >
+                      {item.status}
+                    </Badge>
+                    <span className="text-[11px] text-[#6B7280]">{formatShortDate(item.createdAt)}</span>
+                  </div>
+                  <h3 className="text-sm font-bold text-[#202520]">
+                    {item.property ? `${item.property.name} (${item.property.city})` : item.user?.profile?.displayName || item.user?.phone || "User KYC"}
+                  </h3>
+                  <p className="text-xs text-[#6B7280]">
+                    Submitted by {item.user?.profile?.displayName || item.user?.phone || "Unknown"} · Ref:{" "}
+                    {item.maskedDocRef || item.documentRef || "Protected"}
+                  </p>
+                  {item.reviewerNotes && (
+                    <p className="text-[11px] text-[#6B7280]">Note: {item.reviewerNotes}</p>
+                  )}
                 </div>
 
-                <div className="p-3 bg-red-50/60 rounded-lg text-xs text-error leading-relaxed border border-red-100">
-                  &ldquo;{rep.description}&rdquo;
-                </div>
+                {item.status === "pending" && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      disabled={busyId === item.id}
+                      onClick={() => handleKycDecision(item.id, "verified")}
+                      className="bg-[#164E3B] hover:bg-[#103C2E] text-white text-xs rounded-xl h-8"
+                    >
+                      <Check className="h-3.5 w-3.5 mr-1" />
+                      Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busyId === item.id}
+                      onClick={() => handleKycDecision(item.id, "rejected")}
+                      className="border-red-200 text-red-700 hover:bg-red-50 text-xs rounded-xl h-8"
+                    >
+                      <X className="h-3.5 w-3.5 mr-1" />
+                      Reject
+                    </Button>
+                  </div>
+                )}
               </Card>
             ))}
 
-            {reportsQueue.length === 0 && (
-              <div className="p-8 text-center bg-white rounded-xl border border-dashed border-border text-xs text-foreground-secondary">
-                All fraud tickets resolved. Zero active complaints.
+            {filteredVerifications.length === 0 && (
+              <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                No KYC records in this queue.
               </div>
             )}
           </div>
         )}
 
-        {/* Tab 3: Review Moderation */}
-        {activeTab === "reviews" && (
-          <div className="space-y-4 max-w-3xl">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground-secondary">
-              Resident Reviews with Multi-Category Sub-ratings
-            </h3>
+        {/* Tab 3: Safety & Fraud Reports */}
+        {activeTab === "reports" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#202520]">User &amp; Property Reports</h2>
+              <div className="flex gap-1.5">
+                {(["pending", "all"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setReportFilter(f)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize cursor-pointer ${
+                      reportFilter === f ? "bg-[#164E3B] text-white" : "bg-white border border-[#E5E7EB] text-[#6B7280]"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <Card className="p-5 rounded-xl border border-border bg-white shadow-card space-y-3">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge variant="success" className="text-[10px]">
-                      Verified Resident (8 months)
-                    </Badge>
-                    <span className="text-xs font-bold text-foreground">Karthik Rao</span>
+            {filteredReports.map((rep) => (
+              <Card key={rep.id} className="p-4 rounded-2xl border border-[#E5E7EB] bg-white space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Badge className="bg-red-50 text-red-700 border border-red-200 text-[10px]">
+                        {rep.category}
+                      </Badge>
+                      <Badge className="bg-[#FAF9F5] border border-[#E5E7EB] text-[#6B7280] text-[10px] capitalize">
+                        {rep.status}
+                      </Badge>
+                      <span className="text-[11px] text-[#6B7280]">{formatShortDate(rep.createdAt)}</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-[#202520]">
+                      {rep.property?.name || rep.reportedUser?.profile?.displayName || rep.reportedUser?.phone || rep.targetType}
+                    </h3>
+                    <p className="text-xs text-[#6B7280]">
+                      Reported by {rep.reporter?.profile?.displayName || rep.reporter?.phone || "Anonymous"}
+                    </p>
                   </div>
-                  <h4 className="font-bold text-sm text-primary">Sri Balaji Mens PG (Koramangala)</h4>
+
+                  {rep.status === "pending" && (
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {rep.property && !rep.property.isPaused && (
+                        <Button
+                          size="sm"
+                          disabled={busyId === rep.id}
+                          onClick={() => handleReportResolve(rep.id, "resolved", true)}
+                          className="bg-red-600 hover:bg-red-700 text-white text-xs rounded-xl h-8"
+                        >
+                          Resolve &amp; Pause Stay
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        disabled={busyId === rep.id}
+                        onClick={() => handleReportResolve(rep.id, "resolved", false)}
+                        className="bg-[#164E3B] hover:bg-[#103C2E] text-white text-xs rounded-xl h-8"
+                      >
+                        Resolve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busyId === rep.id}
+                        onClick={() => handleReportResolve(rep.id, "dismissed", false)}
+                        className="border-[#E5E7EB] text-xs rounded-xl h-8"
+                      >
+                        Dismiss
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded">
-                  <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
-                  <span className="font-bold text-xs">5.0</span>
-                </div>
-              </div>
+                <p className="text-xs text-[#202520] bg-[#FAF9F5] p-3 rounded-xl border border-[#E5E7EB]">
+                  {rep.description}
+                </p>
+              </Card>
+            ))}
 
-              {/* Sub-ratings grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-surface p-2.5 rounded-lg">
-                <div>Cleanliness: <strong>5/5</strong></div>
-                <div>Food Quality: <strong>4/5</strong></div>
-                <div>Owner Behavior: <strong>5/5</strong></div>
-                <div>Water Supply: <strong>5/5</strong></div>
-                <div>Electricity: <strong>5/5</strong></div>
-                <div>Security: <strong>4/5</strong></div>
-                <div>Maintenance: <strong>5/5</strong></div>
-                <div>Gate Freedom: <strong>5/5</strong></div>
+            {filteredReports.length === 0 && (
+              <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                No reports in this queue.
               </div>
-
-              <p className="text-xs text-foreground-secondary italic">
-                &quot;Lived here for 8 months. High speed Wi-Fi never went down during placement interviews. Food is hygienic.&quot;
-              </p>
-
-              <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
-                <span className="text-secondary-dark font-medium flex items-center gap-1">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-secondary" />
-                  Approved &amp; Live on Property Page
-                </span>
-                <button
-                  type="button"
-                  onClick={() => alert("Review flagged for re-inspection")}
-                  className="text-[11px] text-foreground-muted hover:text-error"
-                >
-                  Flag for Re-audit
-                </button>
-              </div>
-            </Card>
+            )}
           </div>
         )}
 
-        {/* Tab 4: System Audit Logs */}
-        {activeTab === "audit" && (
-          <Card className="p-5 rounded-xl border border-border bg-white shadow-card space-y-3 max-w-3xl">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground-secondary">
-              Immutable Administrator Audit Trail
-            </h3>
-
-            <div className="space-y-2 text-xs">
-              <div className="p-3 bg-surface rounded-lg flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-foreground">PROPERTY_VERIFIED_LEVEL_3</span>
-                  <p className="text-[11px] text-foreground-secondary">
-                    Admin approved BESCOM electricity bill for Sri Balaji Mens PG (p1)
-                  </p>
-                </div>
-                <span className="text-[10px] text-foreground-muted">10 mins ago</span>
+        {/* Tab 4: Users & Roles */}
+        {activeTab === "users" && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between bg-white p-3.5 rounded-2xl border border-[#E5E7EB]">
+              <div className="relative flex-1 max-w-md">
+                <Search className="h-4 w-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={userQuery}
+                  onChange={(e) => setUserQuery(e.target.value)}
+                  placeholder="Search user name, phone, email, or city..."
+                  className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#E5E7EB] bg-[#FAF9F5] text-xs text-[#202520] focus:outline-none focus:border-[#164E3B]"
+                />
               </div>
 
-              <div className="p-3 bg-surface rounded-lg flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-foreground">FRAUD_LISTING_TAKEN_DOWN</span>
-                  <p className="text-[11px] text-foreground-secondary">
-                    Deactivated unverified listing demanding viewing deposits (p_unverified_9)
-                  </p>
-                </div>
-                <span className="text-[10px] text-foreground-muted">2 hours ago</span>
-              </div>
-
-              <div className="p-3 bg-surface rounded-lg flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-foreground">ROOMMATE_REPORT_RESOLVED</span>
-                  <p className="text-[11px] text-foreground-secondary">
-                    Issued warning to user profile for spam promotion links
-                  </p>
-                </div>
-                <span className="text-[10px] text-foreground-muted">3 hours ago</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(["all", "student", "owner", "staff", "admin"] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setUserRoleFilter(r)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize cursor-pointer ${
+                      userRoleFilter === r
+                        ? "bg-[#164E3B] text-white"
+                        : "bg-[#FAF9F5] text-[#6B7280] hover:text-[#202520]"
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
               </div>
             </div>
-          </Card>
+
+            <div className="space-y-3">
+              {filteredUsers.map((u) => {
+                const isSelf = u.id === authUser.id;
+                const isBusy = busyId === u.id;
+                return (
+                  <Card
+                    key={u.id}
+                    className="p-4 rounded-2xl border border-[#E5E7EB] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-[#202520]">
+                          {u.profile?.displayName || u.phone}
+                        </span>
+                        <Badge className="bg-[#E7F0E8] text-[#164E3B] text-[10px] uppercase">
+                          {u.role}
+                        </Badge>
+                        {!u.isActive && (
+                          <Badge className="bg-red-100 text-red-800 text-[10px]">Suspended</Badge>
+                        )}
+                        {isSelf && (
+                          <Badge className="bg-[#FAF9F5] border border-[#E5E7EB] text-[#6B7280] text-[10px]">
+                            You
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#6B7280]">
+                        {u.phone} {u.email ? `· ${u.email}` : ""} {u.profile?.city ? `· ${u.profile.city}` : ""}
+                      </p>
+                      <p className="text-[11px] text-[#6B7280]">
+                        {u._count?.properties ?? 0} properties · {u._count?.bookings ?? 0} bookings · Joined{" "}
+                        {formatShortDate(u.createdAt)}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <select
+                        value={u.role}
+                        disabled={isSelf || isBusy}
+                        onChange={(e) =>
+                          handleUserUpdate(
+                            u.id,
+                            { role: e.target.value as "student" | "owner" | "staff" | "admin" },
+                            `Role updated to ${e.target.value}`
+                          )
+                        }
+                        aria-label={`Role for ${u.phone}`}
+                        className="h-8 rounded-lg border border-[#E5E7EB] bg-[#FAF9F5] px-2 text-xs text-[#202520] disabled:opacity-50"
+                      >
+                        <option value="student">student</option>
+                        <option value="owner">owner</option>
+                        <option value="staff">staff</option>
+                        <option value="admin">admin</option>
+                      </select>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isSelf || isBusy}
+                        onClick={() =>
+                          handleUserUpdate(
+                            u.id,
+                            { isActive: !u.isActive },
+                            u.isActive ? "User suspended" : "User activated"
+                          )
+                        }
+                        className={`h-8 text-xs rounded-lg ${
+                          u.isActive
+                            ? "border-red-200 text-red-700 hover:bg-red-50"
+                            : "border-[#C8DEC9] text-[#164E3B] hover:bg-[#E7F0E8]"
+                        }`}
+                      >
+                        {u.isActive ? "Suspend" : "Activate"}
+                      </Button>
+                    </div>
+                  </Card>
+                );
+              })}
+
+              {filteredUsers.length === 0 && (
+                <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  No users found.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 5: Reviews & Audit Logs */}
+        {activeTab === "audit" && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <h2 className="text-sm font-bold text-[#202520]">Resident Reviews ({reviews.length})</h2>
+              {reviews.map((rev) => (
+                <Card key={rev.id} className="p-4 rounded-2xl border border-[#E5E7EB] bg-white space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#202520]">{rev.reviewerName}</span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
+                          <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                          {rev.overallRating.toFixed(1)}
+                        </span>
+                        {rev.isVerifiedResident && (
+                          <Badge className="bg-[#E7F0E8] text-[#164E3B] text-[10px]">
+                            Verified Stay
+                          </Badge>
+                        )}
+                      </div>
+                      {rev.property && (
+                        <p className="text-[11px] text-[#6B7280]">
+                          {rev.property.name} · {rev.property.city}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={busyId === rev.id}
+                        onClick={() => handleToggleReviewVerified(rev.id, !rev.isVerifiedResident)}
+                        className="h-7 text-[11px] rounded-lg border-[#E5E7EB]"
+                      >
+                        {rev.isVerifiedResident ? "Unverify" : "Verify"}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={busyId === rev.id}
+                        onClick={() => handleDeleteReview(rev.id)}
+                        className="h-7 px-2 text-red-700 border-red-200 hover:bg-red-50 rounded-lg"
+                        aria-label="Delete review"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="text-xs text-[#6B7280]">{rev.comment}</p>
+                </Card>
+              ))}
+              {reviews.length === 0 && (
+                <div className="p-6 text-center bg-white rounded-2xl border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
+                  No resident reviews yet.
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-sm font-bold text-[#202520]">Recent Audit Trail ({auditLogs.length})</h2>
+              <Card className="p-4 rounded-2xl border border-[#E5E7EB] bg-white space-y-2.5">
+                {auditLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="p-3 rounded-xl bg-[#FAF9F5] border border-[#E5E7EB] flex items-start justify-between gap-2 text-xs"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="font-semibold text-[#202520] truncate">{log.action}</div>
+                      <div className="text-[11px] text-[#6B7280]">
+                        {log.entityType} · {log.entityId.slice(0, 12)} · Actor:{" "}
+                        {log.actor ? `${log.actor.phone} (${log.actor.role})` : "System"}
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-[#6B7280] whitespace-nowrap">
+                      {formatShortDate(log.createdAt)}
+                    </span>
+                  </div>
+                ))}
+                {auditLogs.length === 0 && (
+                  <div className="py-6 text-center text-xs text-[#6B7280]">
+                    No audit events logged yet.
+                  </div>
+                )}
+              </Card>
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -482,7 +1238,13 @@ function AdminDashboardContent() {
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<div className="container-app py-12 text-center text-xs">Loading Admin Panel...</div>}>
+    <Suspense
+      fallback={
+        <div className="bg-[#F7F6F1] min-h-screen py-16 text-center text-xs text-[#6B7280]">
+          Loading Admin Portal...
+        </div>
+      }
+    >
       <AdminDashboardContent />
     </Suspense>
   );

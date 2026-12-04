@@ -117,7 +117,7 @@ export function IndiaStateDistrictPicker({
                 <span className="text-lg">🇮🇳</span>
               </div>
               <div>
-                <h2 id="india-navigator-title" className="text-base sm:text-lg font-black text-[#202520] tracking-tight">
+                <h2 id="india-navigator-title" className="text-base sm:text-lg font-bold text-[#202520] tracking-tight">
                   All India State &amp; District Navigator
                 </h2>
                 <p className="text-xs text-[#6B7280]">

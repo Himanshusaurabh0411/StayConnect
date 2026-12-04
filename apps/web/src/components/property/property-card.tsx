@@ -202,7 +202,7 @@ export function PropertyCard({
                 e.stopPropagation();
                 onCompareToggle(property);
               }}
-              className={`flex h-7 px-2.5 items-center gap-1 rounded-full text-[10px] font-extrabold shadow-xs backdrop-blur-md transition-all active:scale-90 cursor-pointer ${
+              className={`flex h-7 px-2.5 items-center gap-1 rounded-full text-[10px] font-semibold shadow-xs backdrop-blur-md transition-all active:scale-90 cursor-pointer ${
                 isComparing
                   ? "bg-[#164E3B] text-white ring-2 ring-white shadow-md"
                   : "bg-white/90 text-[#202520] hover:bg-white hover:text-[#164E3B]"
@@ -243,7 +243,7 @@ export function PropertyCard({
                 e.stopPropagation();
                 onQuickView(property);
               }}
-              className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#164E3B] text-xs font-extrabold shadow-lg hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer border border-[#C8DEC9]"
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#164E3B] text-xs font-semibold shadow-lg hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer border border-[#C8DEC9]"
               aria-label={`Quick view ${property.name}`}
             >
               <Eye className="h-3.5 w-3.5 text-[#164E3B]" />
@@ -287,47 +287,35 @@ export function PropertyCard({
         )}
       </div>
 
-      {/* ── Content Details ── */}
-      <div className="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between space-y-2.5">
-        <div>
+      {/* ── Content Details (Clean, scannable) ── */}
+      <div className="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+        <div className="space-y-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-bold text-sm sm:text-base text-[#202520] leading-snug line-clamp-1 group-hover:text-[#164E3B] transition-colors">
+            <h3 className="font-semibold text-sm sm:text-base text-[#202520] leading-snug line-clamp-1 group-hover:text-[#164E3B] transition-colors">
               {property.name}
             </h3>
-            <div className="flex items-center gap-1 text-xs font-bold text-[#202520] shrink-0 tabular-nums">
+            <div className="flex items-center gap-1 text-xs font-semibold text-[#202520] shrink-0 tabular-nums">
               <Star className="h-3.5 w-3.5 fill-[#F4A261] text-[#F4A261]" />
               <span>{property.averageRating ? property.averageRating.toFixed(1) : "4.5"}</span>
             </div>
           </div>
 
-          <p className="text-xs text-[#6B7280] mt-1 truncate">
-            <span className="font-medium text-[#202520]">{property.locality}, {property.city}</span>
-            {property.landmarkDistance && (
-              <span> • {property.landmarkDistance.replace("from ", "")}</span>
-            )}
-          </p>
-
-          <p className="text-[11px] text-[#6B7280] mt-1 capitalize">
-            {PROPERTY_TYPE_LABELS[property.type] || property.type} • {sharingText} • {GENDER_LABELS[property.genderPreference] || property.genderPreference}
+          <p className="text-xs text-[#6B7280] truncate">
+            {property.locality.split(" (")[0]}, {property.city} · {PROPERTY_TYPE_LABELS[property.type] || property.type}
           </p>
         </div>
 
         <div className="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
-          <div>
-            <div className="flex items-baseline gap-1">
-              <span className="text-base font-extrabold text-[#164E3B] tabular-nums">
-                {formatINR(showTrueCost ? trueAllInCost : property.monthlyRentMin)}
+          <div className="flex items-baseline gap-1">
+            <span className="text-base font-bold text-[#164E3B] tabular-nums">
+              {formatINR(showTrueCost ? trueAllInCost : property.monthlyRentMin)}
+            </span>
+            <span className="text-xs text-[#6B7280]">/mo</span>
+            {showTrueCost && (
+              <span className="text-[10px] font-semibold text-[#164E3B] bg-[#E7F0E8] px-1.5 py-0.5 rounded ml-1">
+                All-in
               </span>
-              <span className="text-xs text-[#6B7280]">/mo</span>
-              {showTrueCost && (
-                <span className="text-[10px] font-bold text-[#164E3B] bg-[#E7F0E8] px-1.5 py-0.5 rounded ml-1">
-                  All-in
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-[#6B7280] tabular-nums">
-              {formatINR(property.securityDeposit)} deposit
-            </p>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 relative z-10 shrink-0">
@@ -339,11 +327,11 @@ export function PropertyCard({
                   e.stopPropagation();
                   onOpenContact(property);
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] transition-colors cursor-pointer"
                 title="Message owner directly"
+                aria-label="Message owner"
               >
                 <MessageCircle className="h-3.5 w-3.5 text-[#164E3B]" />
-                <span className="hidden md:inline">Message</span>
               </button>
             )}
 
@@ -354,21 +342,12 @@ export function PropertyCard({
                 e.stopPropagation();
                 window.location.assign(`/properties/${property.slug}`);
               }}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#164E3B] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#103C2E] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#164E3B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#103C2E] transition-colors cursor-pointer"
             >
               <span>View</span>
               <ArrowRight className="h-3 w-3" />
             </button>
           </div>
-        </div>
-
-        <div className="flex items-center gap-3 pt-1 text-[11px] text-[#6B7280] truncate">
-          {displayAmenities.slice(0, 4).map((amenity) => (
-            <span key={amenity} className="inline-flex items-center gap-1 shrink-0">
-              {AMENITY_ICONS[amenity] || null}
-              <span>{amenity}</span>
-            </span>
-          ))}
         </div>
       </div>
     </div>

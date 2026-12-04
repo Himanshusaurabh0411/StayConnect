@@ -285,7 +285,7 @@ export function FoldText({
       render();
       scrollTrigger = ScrollTrigger.create({
         trigger: root,
-        start: 'top 82%',
+        start: 'top 98%',
         once: true,
         onEnter: handleEnter,
       });

@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { prisma, useLocalSandboxFallback } from "@/lib/prisma";
+import {
+  generateSandboxId,
+  getLocalSandboxState,
+  saveLocalSandboxState,
+} from "@/lib/local-sandbox-store";
 import { hashOtp, normalizeIndianPhone, signUserToken } from "@/lib/auth";
 import { otpVerifySchema } from "@/lib/validations";
 import {
@@ -46,6 +51,152 @@ export async function POST(req: NextRequest) {
 
     const ipLimit = await checkRateLimit(`otp:verify:ip:${ip}`, 20, 900);
     if (!ipLimit.allowed) return rateLimitExceededResponse(ipLimit.resetAt);
+
+    const isHttps =
+      req.headers.get("x-forwarded-proto") === "https" ||
+      req.nextUrl.protocol === "https:";
+
+    if (useLocalSandboxFallback()) {
+      const store = getLocalSandboxState();
+      const nowMs = Date.now();
+      const challenge = store.otpCodes.find(
+        (c) =>
+          c.phone === normalizedPhone &&
+          !c.consumedAt &&
+          new Date(c.expiresAt).getTime() > nowMs
+      );
+
+      if (!challenge) {
+        return NextResponse.json(
+          { error: "OTP expired or not requested. Please request a new code." },
+          { status: 400 }
+        );
+      }
+
+      if (challenge.attempts >= MAX_OTP_ATTEMPTS) {
+        return NextResponse.json(
+          { error: "Maximum OTP verification attempts exceeded. Please request a new OTP." },
+          { status: 429 }
+        );
+      }
+
+      if (hashOtp(normalizedPhone, otp) !== challenge.codeHash) {
+        challenge.attempts += 1;
+        saveLocalSandboxState(store);
+        const remaining = MAX_OTP_ATTEMPTS - challenge.attempts;
+        return NextResponse.json(
+          {
+            error:
+              remaining > 0
+                ? `Invalid verification code. ${remaining} attempt(s) remaining.`
+                : "Too many failed attempts. Please request a new OTP.",
+          },
+          { status: 401 }
+        );
+      }
+
+      challenge.consumedAt = new Date().toISOString();
+      let sUser = store.users.find((u) => u.phone === normalizedPhone);
+
+      if (!sUser) {
+        const assignedRole = role === "owner" ? "owner" : "student";
+        const newId = generateSandboxId("user");
+        sUser = {
+          id: newId,
+          phone: normalizedPhone,
+          email: cleanEmail,
+          role: assignedRole,
+          passwordHash: hashedPassword,
+          organizationId: null,
+          tokenVersion: 1,
+          isPhoneVerified: true,
+          isEmailVerified: false,
+          isActive: true,
+          lastLoginAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+          organization:
+            assignedRole === "owner" && organizationName?.trim()
+              ? { id: generateSandboxId("org"), name: organizationName.trim(), slug: "host-org" }
+              : null,
+          profile: {
+            displayName:
+              displayName?.trim() ||
+              (assignedRole === "owner" ? "Property Host" : "StayConnect Student"),
+            city: city?.trim() || null,
+            occupation: assignedRole === "owner" ? "host" : "student",
+            collegeName: collegeName?.trim() || null,
+            workplaceName: organizationName?.trim() || null,
+          },
+          _count: { properties: 0, bookings: 0 },
+        };
+        store.users.unshift(sUser);
+      } else {
+        sUser.isPhoneVerified = true;
+        sUser.lastLoginAt = new Date().toISOString();
+        if (
+          sUser.role !== "admin" &&
+          sUser.role !== "staff" &&
+          role === "owner" &&
+          (mode === "register" || challenge.purpose === "register")
+        ) {
+          sUser.role = "owner";
+        }
+        if (hashedPassword) sUser.passwordHash = hashedPassword;
+        if (cleanEmail && !sUser.email) sUser.email = cleanEmail;
+        if (displayName?.trim()) sUser.profile.displayName = displayName.trim();
+      }
+
+      saveLocalSandboxState(store);
+
+      if (!sUser.isActive) {
+        return NextResponse.json(
+          { error: "Account has been suspended. Contact support." },
+          { status: 403 }
+        );
+      }
+
+      const token = await signUserToken({
+        userId: sUser.id,
+        role: sUser.role,
+        organizationId: sUser.organizationId,
+        phone: sUser.phone,
+        email: sUser.email,
+        tokenVersion: sUser.tokenVersion,
+      });
+
+      await recordAuditLog({
+        actorUserId: sUser.id,
+        action: mode === "register" ? `AUTH_${sUser.role.toUpperCase()}_REGISTERED` : "AUTH_OTP_VERIFIED",
+        entityType: "User",
+        entityId: sUser.id,
+        ipAddress: ip,
+        metadata: { role: sUser.role, mode },
+      });
+
+      const res = NextResponse.json({
+        success: true,
+        user: {
+          id: sUser.id,
+          phone: sUser.phone,
+          email: sUser.email,
+          role: sUser.role,
+          displayName: sUser.profile.displayName,
+          city: sUser.profile.city,
+          organizationName: sUser.organization?.name || sUser.profile.workplaceName || null,
+          isPhoneVerified: sUser.isPhoneVerified,
+        },
+      });
+
+      res.cookies.set("stayconnect_session", token, {
+        httpOnly: true,
+        secure: isHttps,
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 7,
+        path: "/",
+      });
+
+      return res;
+    }
 
     const challenge = await prisma.otpCode.findFirst({
       where: {
@@ -247,7 +398,7 @@ export async function POST(req: NextRequest) {
 
     res.cookies.set("stayconnect_session", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 7,
       path: "/",

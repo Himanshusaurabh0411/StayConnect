@@ -3,6 +3,7 @@
 import * as React from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { resolveStateCityCoords } from "@/data/india-states-districts";
 
 export interface MapMarkerItem {
   id: string;
@@ -21,6 +22,7 @@ interface LeafletMapInnerProps {
   onSelectMarker?: (id: string) => void;
   mapType?: "m" | "k";
   zoom?: number;
+  focusLocation?: string | null;
 }
 
 const CITY_COORDS: Record<string, [number, number]> = {
@@ -44,7 +46,7 @@ function resolveCoords(item: MapMarkerItem, idx: number): [number, number] {
     return [item.latitude, item.longitude];
   }
   const cityKey = (item.city || "").toLowerCase().trim();
-  const base = CITY_COORDS[cityKey] || [28.6139, 77.209];
+  const base = CITY_COORDS[cityKey] || resolveStateCityCoords(item.city)?.coords || [28.6139, 77.209];
   // Slight deterministic spread when fallback city coordinates are used
   return [base[0] + (idx % 3) * 0.008, base[1] + ((idx + 1) % 3) * 0.008];
 }
@@ -64,6 +66,7 @@ export function LeafletMapInner({
   onSelectMarker,
   mapType = "m",
   zoom = 14,
+  focusLocation,
 }: LeafletMapInnerProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<L.Map | null>(null);
@@ -75,10 +78,13 @@ export function LeafletMapInner({
     const el = containerRef.current;
     if (!el || mapRef.current) return;
 
-    const firstCoords = markers[0] ? resolveCoords(markers[0], 0) : [28.6139, 77.209];
+    const focusResolved = resolveStateCityCoords(focusLocation);
+    const firstCoords = markers[0]
+      ? resolveCoords(markers[0], 0)
+      : focusResolved?.coords || [22.5, 78.96];
     const map = L.map(el, {
       center: firstCoords as [number, number],
-      zoom,
+      zoom: markers.length > 0 ? zoom : focusResolved ? (focusResolved.isState ? 7 : 12) : 5,
       zoomControl: false,
       attributionControl: true,
     });
@@ -112,7 +118,7 @@ export function LeafletMapInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Switch between OpenStreetMap Humanitarian Street Map (full India zoom coverage) and Satellite (Esri World Imagery capped at native zoom 16)
+  // High-resolution Google Maps Street (lyrs=m) & Hybrid Satellite (lyrs=y) tiles with Retina clarity + OSM fallback
   React.useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -122,21 +128,30 @@ export function LeafletMapInner({
     }
 
     const isSatellite = mapType === "k";
-    const tileUrl = isSatellite
-      ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-      : "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png";
+    const googleTileUrl = isSatellite
+      ? "https://mt{s}.google.com/vt/lyrs=y&hl=en&x={x}&y={y}&z={z}"
+      : "https://mt{s}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}";
 
-    const layer = L.tileLayer(tileUrl, {
-      ...(isSatellite
-        ? { attribution: "Tiles &copy; Esri World Imagery", maxNativeZoom: 16, maxZoom: 18 }
-        : {
-            attribution: "&copy; OpenStreetMap contributors, Tiles by Humanitarian OSM",
-            subdomains: ["a", "b", "c"],
-            maxNativeZoom: 19,
-            maxZoom: 19,
-          }),
-    }).addTo(map);
+    let switchedToFallback = false;
+    const layer = L.tileLayer(googleTileUrl, {
+      subdomains: ["0", "1", "2", "3"],
+      maxNativeZoom: 20,
+      maxZoom: 20,
+      detectRetina: true,
+      attribution: "Map data &copy; Google",
+    });
 
+    layer.on("tileerror", () => {
+      if (switchedToFallback || !mapRef.current) return;
+      switchedToFallback = true;
+      layer.setUrl(
+        isSatellite
+          ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          : "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+      );
+    });
+
+    layer.addTo(map);
     tileLayerRef.current = layer;
   }, [mapType]);
 
@@ -158,7 +173,30 @@ export function LeafletMapInner({
     if (!map || !layer) return;
 
     layer.clearLayers();
-    if (markers.length === 0) return;
+
+    if (markers.length === 0) {
+      const focusResolved = resolveStateCityCoords(focusLocation);
+      const focusKey = `empty:${focusLocation || "india"}`;
+      if (focusResolved) {
+        const pinIcon = L.divIcon({
+          className: "stayconnect-focus-pin",
+          html: `<div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9999px;background:#164E3B;color:#fff;font-weight:700;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,0.25);white-space:nowrap;transform:translate(-50%,-50%);">${escapeHtml(
+            focusLocation || "India"
+          )}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+        L.marker(focusResolved.coords, { icon: pinIcon }).addTo(layer);
+        if (focusKey !== boundsKeyRef.current) {
+          boundsKeyRef.current = focusKey;
+          map.setView(focusResolved.coords, focusResolved.isState ? 7 : 12);
+        }
+      } else if (focusKey !== boundsKeyRef.current) {
+        boundsKeyRef.current = focusKey;
+        map.setView([22.5, 78.96], 5);
+      }
+      return;
+    }
 
     const coordsList: [number, number][] = [];
 
@@ -213,7 +251,7 @@ export function LeafletMapInner({
       }
     });
 
-    const newKey = markers.map((m) => m.id).join(",");
+    const newKey = `${focusLocation || ""}:${markers.map((m) => m.id).join(",")}`;
     if (newKey !== boundsKeyRef.current) {
       boundsKeyRef.current = newKey;
       if (coordsList.length === 1) {
@@ -223,7 +261,7 @@ export function LeafletMapInner({
         map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
       }
     }
-  }, [markers, selectedId, hoveredId, onSelectMarker, zoom]);
+  }, [markers, selectedId, hoveredId, onSelectMarker, zoom, focusLocation]);
 
   return (
     <div

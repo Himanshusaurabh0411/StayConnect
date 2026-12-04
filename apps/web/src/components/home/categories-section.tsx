@@ -10,28 +10,28 @@ const CATEGORIES = [
   {
     title: "Student PGs & Hostels",
     subtitle: "3 daily meals, Wi-Fi & laundry",
-    count: "24 verified",
+    badge: "All-Inclusive",
     href: "/properties?type=pg",
     image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=700&q=80",
   },
   {
     title: "Co-Living Studios",
     subtitle: "Private room, shared lounge & gym",
-    count: "14 verified",
+    badge: "Modern Living",
     href: "/properties?type=coliving",
     image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=700&q=80",
   },
   {
     title: "Private Single Rooms",
     subtitle: "Attached bath & quiet study space",
-    count: "18 verified",
+    badge: "Independent",
     href: "/properties?type=pg&room=single",
     image: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=700&q=80",
   },
   {
     title: "Shared 2 & 3BHK Flats",
     subtitle: "Split rent directly with owners",
-    count: "19 verified",
+    badge: "No Brokerage",
     href: "/properties?type=flat",
     image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=700&q=80",
   },
@@ -40,24 +40,10 @@ const CATEGORIES = [
 export function CategoriesSection() {
   return (
     <section className="relative bg-white border-b border-[#E5E7EB] py-12 md:py-16 overflow-hidden">
-      {/* Subtle architectural floorplan grid continuation */}
-      <div
-        className="absolute inset-0 pointer-events-none select-none opacity-[0.045]"
-        aria-hidden="true"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, #113829 1px, transparent 1px),
-            linear-gradient(to bottom, #113829 1px, transparent 1px),
-            radial-gradient(circle at 24px 24px, #113829 1px, transparent 1px)
-          `,
-          backgroundSize: "72px 72px, 72px 72px, 36px 36px",
-        }}
-      />
-
       <div className="container-app relative z-10">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#113829] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#113829] tracking-tight">
               <FoldText
                 text="Pick your setup"
                 foldStyle="paper"
@@ -75,9 +61,9 @@ export function CategoriesSection() {
                 perspective={700}
                 creaseShading={0.55}
                 fontSize="clamp(1.25rem, 2vw, 1.5rem)"
-                fontWeight={800}
+                fontWeight={700}
                 color="#113829"
-                style={{ lineHeight: 1.2, letterSpacing: "-0.025em" }}
+                style={{ lineHeight: 1.2, letterSpacing: "-0.015em" }}
               />
             </h2>
             <p className="text-sm text-[#6B7280] mt-0.5">
@@ -110,14 +96,9 @@ export function CategoriesSection() {
                 />
               </div>
               <div className="p-3.5 bg-white">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[#202520] group-hover:text-[#113829] transition-colors truncate">
-                    {item.title}
-                  </h3>
-                  <span className="text-[11px] font-semibold text-[#6B7280] shrink-0">
-                    {item.count}
-                  </span>
-                </div>
+                <h3 className="text-sm font-semibold text-[#202520] group-hover:text-[#113829] transition-colors truncate">
+                  {item.title}
+                </h3>
                 <p className="text-xs text-[#6B7280] mt-0.5 truncate">
                   {item.subtitle}
                 </p>

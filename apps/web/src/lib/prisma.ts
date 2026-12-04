@@ -12,6 +12,15 @@ function resolveDatabaseUrl(): string | undefined {
   );
 }
 
+export function isPostgresConfigured(): boolean {
+  const url = resolveDatabaseUrl() || "";
+  return url.startsWith("postgresql://") || url.startsWith("postgres://");
+}
+
+export function useLocalSandboxFallback(): boolean {
+  return process.env.VERCEL !== "1" && !isPostgresConfigured();
+}
+
 function createPrismaClient() {
   const url = resolveDatabaseUrl();
   return new PrismaClient({

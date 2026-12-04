@@ -387,15 +387,6 @@ export default function OwnerDashboardPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              asChild
-              className="bg-[#164E3B] hover:bg-[#103C2E] text-white text-xs font-bold rounded-xl shadow-xs"
-            >
-              <Link href="/dashboard">
-                <Building2 className="mr-1.5 h-4 w-4 text-emerald-300" />
-                <span>Open Full Host Dashboard</span>
-              </Link>
-            </Button>
-            <Button
               onClick={() => setActiveTab("add")}
               variant="outline"
               className="border-border text-xs font-bold rounded-xl"

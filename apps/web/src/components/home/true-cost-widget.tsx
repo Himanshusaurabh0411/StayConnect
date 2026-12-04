@@ -27,7 +27,7 @@ export function TrueCostWidget() {
       <div className="container-app max-w-4xl">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#202520] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#202520] tracking-tight">
               What a {formatINR(rent)} PG actually costs
             </h2>
             <p className="text-sm text-[#6B7280] mt-0.5">
@@ -75,7 +75,7 @@ export function TrueCostWidget() {
           <div className="rounded-2xl border border-rose-200 bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-rose-700">With an offline broker</span>
-              <span className="text-lg font-black text-rose-700 tabular-nums">
+              <span className="text-lg font-bold text-rose-700 tabular-nums">
                 {formatINR(brokerTotal)}<span className="text-xs font-normal">/mo</span>
               </span>
             </div>
@@ -90,7 +90,7 @@ export function TrueCostWidget() {
           <div className="rounded-2xl border-2 border-[#164E3B] bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#164E3B]">Direct on StayConnect</span>
-              <span className="text-lg font-black text-[#164E3B] tabular-nums">
+              <span className="text-lg font-bold text-[#164E3B] tabular-nums">
                 {formatINR(stayConnectTotal)}<span className="text-xs font-normal">/mo</span>
               </span>
             </div>

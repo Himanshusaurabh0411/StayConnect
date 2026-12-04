@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
-import { prisma } from "@/lib/prisma";
+import { prisma, useLocalSandboxFallback } from "@/lib/prisma";
+import {
+  generateSandboxId,
+  getLocalSandboxState,
+  saveLocalSandboxState,
+} from "@/lib/local-sandbox-store";
 import { hashOtp, normalizeIndianPhone } from "@/lib/auth";
 import { otpRequestSchema } from "@/lib/validations";
 import {
@@ -37,6 +42,51 @@ export async function POST(req: NextRequest) {
     const otp = String(randomInt(100000, 1000000));
     const codeHash = hashOtp(normalizedPhone, otp);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    if (useLocalSandboxFallback()) {
+      const store = getLocalSandboxState();
+      const nowIso = new Date().toISOString();
+      store.otpCodes.forEach((c) => {
+        if (c.phone === normalizedPhone && !c.consumedAt) {
+          c.consumedAt = nowIso;
+        }
+      });
+      const existingUser = store.users.find((u) => u.phone === normalizedPhone);
+      const recordId = generateSandboxId("otp");
+      store.otpCodes.unshift({
+        id: recordId,
+        userId: existingUser?.id ?? null,
+        phone: normalizedPhone,
+        codeHash,
+        role: parsed.data.role,
+        purpose: parsed.data.purpose,
+        attempts: 0,
+        expiresAt: expiresAt.toISOString(),
+        consumedAt: null,
+        createdAt: nowIso,
+      });
+      store.otpCodes = store.otpCodes.slice(0, 100);
+      saveLocalSandboxState(store);
+
+      await recordAuditLog({
+        actorUserId: existingUser?.id ?? null,
+        action: "AUTH_OTP_REQUESTED",
+        entityType: "OtpCode",
+        entityId: recordId,
+        ipAddress: ip,
+        metadata: { mode: "local_sandbox", role: parsed.data.role },
+      });
+
+      return NextResponse.json({
+        success: true,
+        phone: normalizedPhone,
+        isExistingUser: Boolean(existingUser),
+        expiresInSeconds: 600,
+        deliveryMode: "sandbox",
+        sandboxOtp: otp,
+        message: `Sandbox OTP generated for ${normalizedPhone}.`,
+      });
+    }
 
     // Invalidate previous unconsumed OTPs for this phone
     await prisma.otpCode.updateMany({

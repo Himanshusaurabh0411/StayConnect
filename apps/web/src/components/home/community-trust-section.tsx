@@ -49,7 +49,7 @@ const PROMISES = [
   {
     icon: MessageSquare,
     title: "Talk straight to owners",
-    description: "Call, WhatsApp, or schedule a visit with the owner — zero brokerage.",
+    description: "Call, WhatsApp, or schedule a visit directly with the owner.",
   },
 ];
 
@@ -81,11 +81,11 @@ export function CommunityTrustSection() {
         <div className="space-y-5">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#202520] tracking-tight">
-                From students who moved in
+              <h2 className="text-xl sm:text-2xl font-bold text-[#202520] tracking-tight">
+                Student reviews
               </h2>
               <p className="text-sm text-[#6B7280] mt-0.5">
-                Notes from verified bookings across Noida, Delhi, and Bengaluru.
+                Feedback from tenants across Noida, Delhi, and Bengaluru.
               </p>
             </div>
             <Link href="/safety" className="text-xs font-bold text-[#164E3B] hover:underline shrink-0">

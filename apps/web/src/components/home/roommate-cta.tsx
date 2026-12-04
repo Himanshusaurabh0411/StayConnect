@@ -48,7 +48,7 @@ export function RoommateCta() {
           {/* Left Column */}
           <div className="lg:col-span-6 space-y-5">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#202520] tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#202520] tracking-tight">
                 Looking for a compatible roommate?
               </h2>
               <p className="text-sm text-[#6B7280] mt-1 max-w-lg">

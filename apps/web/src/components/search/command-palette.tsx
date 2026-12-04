@@ -91,24 +91,24 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         id: "owner-portal",
         category: "Quick Actions",
         icon: Building,
-        title: "Host Dashboard",
-        subtitle: "Manage listings, view tour requests, and occupancy analytics",
-        badge: "Host",
+        title: "Owner Portal",
+        subtitle: "List properties, manage visits, and handle direct tenant inquiries",
+        badge: "Owner",
         onSelect: () => {
           onClose();
-          router.push("/dashboard");
+          router.push("/owner");
         },
       },
       {
-        id: "submeter-calculator",
+        id: "admin-portal",
         category: "Quick Actions",
-        icon: IndianRupee,
-        title: "Sub-Meter Power Billing & ERP",
-        subtitle: "Compute electricity tariffs, split tenant bills, and generate invoices",
-        badge: "Host ERP",
+        icon: ShieldCheck,
+        title: "Admin Portal",
+        subtitle: "Moderate stays, KYC verifications, safety reports, and user roles",
+        badge: "Admin",
         onSelect: () => {
           onClose();
-          router.push("/dashboard");
+          router.push("/admin");
         },
       },
       {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { prisma, useLocalSandboxFallback } from "@/lib/prisma";
+import { getLocalSandboxState } from "@/lib/local-sandbox-store";
 import { requireAdmin } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
@@ -8,6 +9,23 @@ export async function GET(req: NextRequest) {
     const auth = await requireAdmin(req);
     if (auth.error || !auth.user) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
+    if (useLocalSandboxFallback()) {
+      const store = getLocalSandboxState();
+      const activeProps = store.properties.filter((p) => p.isActive);
+      return NextResponse.json({
+        metrics: {
+          totalProperties: activeProps.length,
+          verifiedProperties: activeProps.filter((p) => p.isVerified).length,
+          totalUsers: store.users.filter((u) => u.isActive).length,
+          totalBookings: activeProps.reduce((sum, p) => sum + (p._count?.bookings || 0), 0),
+          pendingKyc: store.verifications.filter((v) => v.status === "pending").length,
+          pendingReports: store.reports.filter((r) => r.status === "pending").length,
+          estimatedBrokerageSavedINR: activeProps.reduce((sum, p) => sum + p.monthlyRentMin, 0),
+        },
+        recentAuditLogs: store.auditLogs.slice(0, 25),
+      });
     }
 
     const [

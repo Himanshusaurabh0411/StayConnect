@@ -33,6 +33,7 @@ interface PropertyMapViewProps {
   hoveredPropertyId: string | null;
   onSelectProperty: (id: string) => void;
   showTrueCost?: boolean;
+  focusLocation?: string | null;
 }
 
 export function PropertyMapView({
@@ -40,6 +41,7 @@ export function PropertyMapView({
   selectedPropertyId,
   hoveredPropertyId,
   onSelectProperty,
+  focusLocation,
 }: PropertyMapViewProps) {
   const [mapType, setMapType] = React.useState<"m" | "k">("m");
   const [zoom, setZoom] = React.useState<number>(13);
@@ -129,13 +131,14 @@ export function PropertyMapView({
           }}
           mapType={mapType}
           zoom={zoom}
+          focusLocation={focusLocation}
         />
 
         {/* Zoom Controls */}
         <div className="absolute bottom-24 right-4 z-[400] flex flex-col items-center bg-white/95 backdrop-blur-md rounded-xl border border-[#E5E7EB] shadow-md overflow-hidden">
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(z + 1, 18))}
+            onClick={() => setZoom((z) => Math.min(z + 1, 20))}
             className="p-2 text-[#202520] hover:bg-[#F7F6F1] border-b border-[#E5E7EB] cursor-pointer"
             aria-label="Zoom in"
           >

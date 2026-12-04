@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Heart, Home, Plus, ShieldCheck, Fingerprint, Search, MapPin, LogOut, UserCheck } from "lucide-react";
+import { Menu, X, Heart, Home, Plus, ShieldCheck, Search, MapPin, LogOut, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AadhaarVerificationModal } from "@/components/verification/aadhaar-verification-modal";
 import { IndiaStateDistrictPicker } from "@/components/location/india-state-district-picker";
@@ -100,7 +100,7 @@ export function Header() {
     { label: "Find Stays", href: "/properties" },
     { label: "Roommates", href: "/roommates" },
     { label: "Owner Portal", href: "/owner" },
-    { label: "Host Dashboard", href: "/dashboard" },
+    { label: "Admin Portal", href: "/admin" },
   ];
 
   return (
@@ -119,7 +119,7 @@ export function Header() {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#164E3B] text-white group-hover:bg-[#103C2E] transition-colors">
             <Home className="h-4 w-4 text-white" />
           </div>
-          <span className="text-lg font-extrabold tracking-[-0.025em] text-[#202520]">
+          <span className="text-lg font-bold tracking-[-0.02em] text-[#202520]">
             Stay<span className="text-[#164E3B]">Connect</span>
           </span>
         </Link>
@@ -136,8 +136,8 @@ export function Header() {
                 className={cn(
                   "px-3 py-1.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all relative flex items-center gap-1.5",
                   isActive
-                    ? "text-[#164E3B] bg-[#E7F0E8] font-bold"
-                    : "text-[#6B7280] hover:text-[#202520] hover:bg-[#F7F6F1]"
+                    ? "text-[#113829] bg-[#E7F0E8] font-bold"
+                    : "text-[#6B7280] hover:text-[#113829] hover:bg-[#FAF9F5]"
                 )}
               >
                 <span>{link.label}</span>
@@ -147,69 +147,51 @@ export function Header() {
         </nav>
 
         {/* Right Action Controls */}
-        <div className="hidden sm:flex items-center gap-2">
+        <div className="hidden sm:flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6B7280] bg-white border border-[#E5E7EB] hover:border-[#164E3B]/40 hover:text-[#202520] transition-colors cursor-pointer"
-            title="Search stays and hubs"
+            className="inline-flex items-center gap-2 h-9 px-3 rounded-xl text-xs font-semibold text-[#6B7280] bg-white border border-[#E5E7EB] hover:border-[#113829]/40 hover:text-[#113829] transition-colors cursor-pointer whitespace-nowrap"
+            title="Quick search (⌘K)"
           >
-            <Search className="h-3.5 w-3.5 text-[#164E3B]" />
-            <span className="hidden xl:inline">Search Stays &amp; Hubs</span>
-            <span className="xl:hidden">Search</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIndiaPickerOpen(true)}
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#202520] hover:bg-[#F7F6F1] transition-colors cursor-pointer"
-            title="Browse states and districts across India"
-          >
-            <MapPin className="h-3.5 w-3.5 text-[#164E3B]" />
-            <span>All India</span>
+            <Search className="h-3.5 w-3.5 text-[#113829] shrink-0" />
+            <span>Search</span>
+            <kbd className="hidden lg:inline-flex items-center rounded border border-[#E5E7EB] bg-[#FAF9F5] px-1.5 py-0.5 text-[10px] font-mono text-[#6B7280]">
+              ⌘K
+            </kbd>
           </button>
 
           <button
             type="button"
             onClick={openDrawer}
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] hover:bg-[#F7F6F1] hover:text-[#164E3B] transition-colors cursor-pointer"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#113829] hover:bg-[#FAF9F5] hover:text-[#113829] transition-colors cursor-pointer shrink-0"
             aria-label="Open saved shortlist drawer"
           >
             <Heart className={cn("h-4 w-4", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
             {savedCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white">
+              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#113829] text-[9px] font-bold text-white">
                 {savedCount}
               </span>
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setAadhaarModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#202520] hover:bg-[#F7F6F1] transition-colors cursor-pointer"
-            title={isAadhaarVerified ? "Aadhaar Verified" : "Verify Aadhaar"}
-          >
-            {isAadhaarVerified ? (
-              <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
-            ) : (
-              <Fingerprint className="h-3.5 w-3.5 text-[#164E3B]" />
-            )}
-            <span className="hidden md:inline">
-              {isAadhaarVerified ? "Verified" : "Verify ID"}
-            </span>
-          </button>
-
           {authUser ? (
             <div className="flex items-center gap-1.5">
               <Link
-                href={authUser.role === "owner" || authUser.role === "staff" || authUser.role === "admin" ? "/owner" : "/my-stays"}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1.5 text-xs font-bold text-[#164E3B] hover:bg-[#D8E9DA] transition-colors"
+                href={
+                  authUser.role === "admin"
+                    ? "/admin"
+                    : authUser.role === "owner" || authUser.role === "staff"
+                    ? "/owner"
+                    : "/my-stays"
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1.5 text-xs font-bold text-[#113829] hover:bg-[#D8EADB] transition-colors"
               >
                 <UserCheck className="h-3.5 w-3.5" />
                 <span className="max-w-[110px] truncate">
                   {authUser.profile?.displayName || authUser.phone}
                 </span>
-                <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#164E3B] text-white">
+                <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#113829] text-white">
                   {authUser.role}
                 </span>
               </Link>
@@ -228,14 +210,14 @@ export function Header() {
                 size="sm"
                 variant="outline"
                 asChild
-                className="border-[#E5E7EB] bg-white hover:bg-[#F7F6F1] text-[#202520] font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
+                className="border-[#E5E7EB] bg-white hover:bg-[#FAF9F5] text-[#113829] font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
               >
                 <Link href="/auth/login">Login</Link>
               </Button>
               <Button
                 size="sm"
                 asChild
-                className="bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
+                className="bg-[#113829] hover:bg-[#0D2C20] text-white font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
               >
                 <Link href="/auth/register">Create Account</Link>
               </Button>
@@ -248,12 +230,12 @@ export function Header() {
           <button
             type="button"
             onClick={openDrawer}
-            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#202520] active:scale-95 transition-transform cursor-pointer"
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#113829] active:scale-95 transition-transform cursor-pointer"
             aria-label="Open saved shortlist drawer"
           >
             <Heart className={cn("h-4 w-4", savedCount > 0 ? "fill-[#F4A261] text-[#F4A261]" : "text-[#202520]")} />
             {savedCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#164E3B] text-[9px] font-bold text-white shadow-2xs">
+              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#113829] text-[9px] font-bold text-white shadow-2xs">
                 {savedCount}
               </span>
             )}
@@ -261,7 +243,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="h-11 w-11 flex items-center justify-center rounded-xl text-[#202520] hover:bg-[#F7F6F1] active:scale-95 transition-transform cursor-pointer"
+            className="h-11 w-11 flex items-center justify-center rounded-xl text-[#113829] hover:bg-[#FAF9F5] active:scale-95 transition-transform cursor-pointer"
             aria-label="Toggle mobile menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -280,9 +262,9 @@ export function Header() {
               setMobileMenuOpen(false);
               setIsCommandPaletteOpen(true);
             }}
-            className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#E5E7EB] text-xs font-semibold text-[#6B7280]"
+            className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] border border-[#E5E7EB] text-xs font-semibold text-[#6B7280]"
           >
-            <Search className="h-4 w-4 text-[#164E3B]" />
+            <Search className="h-4 w-4 text-[#113829]" />
             <span>Search localities, stays, budget...</span>
           </button>
 
@@ -297,7 +279,7 @@ export function Header() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "px-3 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center justify-between",
-                    isActive ? "text-[#164E3B] bg-[#E7F0E8] font-bold" : "text-[#6B7280] hover:text-[#202520]"
+                    isActive ? "text-[#113829] bg-[#E7F0E8] font-bold" : "text-[#6B7280] hover:text-[#113829]"
                   )}
                 >
                   <span>{link.label}</span>
@@ -310,11 +292,11 @@ export function Header() {
                 setMobileMenuOpen(false);
                 openDrawer();
               }}
-              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#202520] flex items-center justify-between cursor-pointer"
+              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#113829] flex items-center justify-between cursor-pointer"
             >
               <span>Saved Shortlist</span>
               {savedCount > 0 && (
-                <span className="text-xs font-bold text-white bg-[#164E3B] px-2 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-white bg-[#113829] px-2 py-0.5 rounded-full">
                   {savedCount}
                 </span>
               )}
@@ -322,7 +304,7 @@ export function Header() {
             <Link
               href="/safety"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#202520]"
+              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#6B7280] hover:text-[#113829]"
             >
               Trust &amp; Safety
             </Link>
@@ -332,7 +314,7 @@ export function Header() {
                 setMobileMenuOpen(false);
                 setIndiaPickerOpen(true);
               }}
-              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#164E3B] bg-[#E7F0E8] flex items-center justify-between"
+              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#113829] bg-[#E7F0E8] flex items-center justify-between"
             >
               <span>Browse all 36 states &amp; districts</span>
               <MapPin className="h-4 w-4" />
@@ -344,7 +326,7 @@ export function Header() {
                 setMobileMenuOpen(false);
                 setAadhaarModalOpen(true);
               }}
-              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#164E3B] bg-[#E7F0E8] flex items-center justify-between"
+              className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#113829] bg-[#E7F0E8] flex items-center justify-between"
             >
               <span>{isAadhaarVerified ? "✓ Aadhaar Verified" : "Verify Aadhaar with UIDAI"}</span>
               <ShieldCheck className="h-4 w-4" />
@@ -354,9 +336,9 @@ export function Header() {
           <div className="pt-2 border-t border-[#E5E7EB] flex flex-col gap-2">
             {authUser ? (
               <>
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] text-xs font-bold text-[#164E3B]">
+                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#E7F0E8] border border-[#C8DEC9] text-xs font-bold text-[#113829]">
                   <span>{authUser.profile?.displayName || authUser.phone}</span>
-                  <span className="uppercase text-[10px] px-2 py-0.5 rounded bg-[#164E3B] text-white">
+                  <span className="uppercase text-[10px] px-2 py-0.5 rounded bg-[#113829] text-white">
                     {authUser.role}
                   </span>
                 </div>
@@ -378,7 +360,7 @@ export function Header() {
                 <Button
                   variant="outline"
                   asChild
-                  className="w-full border-[#E5E7EB] text-[#202520] font-bold text-xs h-9 rounded-xl justify-center"
+                  className="w-full border-[#E5E7EB] text-[#113829] font-bold text-xs h-9 rounded-xl justify-center"
                 >
                   <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
                     Login
@@ -386,7 +368,7 @@ export function Header() {
                 </Button>
                 <Button
                   asChild
-                  className="w-full bg-[#164E3B] hover:bg-[#103C2E] text-white font-bold text-xs h-9 rounded-xl justify-center"
+                  className="w-full bg-[#113829] hover:bg-[#0D2C20] text-white font-bold text-xs h-9 rounded-xl justify-center"
                 >
                   <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)}>
                     Create Account
@@ -397,10 +379,10 @@ export function Header() {
             <Button
               variant="outline"
               asChild
-              className="w-full border-[#E5E7EB] text-[#202520] font-bold text-xs h-9 rounded-xl justify-center"
+              className="w-full border-[#E5E7EB] text-[#113829] font-bold text-xs h-9 rounded-xl justify-center"
             >
               <Link href="/owner" onClick={() => setMobileMenuOpen(false)}>
-                <Plus className="mr-1 h-3.5 w-3.5 text-[#164E3B]" />
+                <Plus className="mr-1 h-3.5 w-3.5 text-[#113829]" />
                 Owner Portal (Register &amp; List Free)
               </Link>
             </Button>
