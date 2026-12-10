@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, useLocalSandboxFallback } from "@/lib/prisma";
+import { getLocalSandboxState } from "@/lib/local-sandbox-store";
+import { DEMO_PROPERTIES } from "@/data/demo-data";
 import { getCurrentUser, requireHostOrStaff } from "@/lib/auth";
 import { propertyUpdateSchema } from "@/lib/validations";
 import { recordAuditLog } from "@/lib/audit";
@@ -12,6 +14,43 @@ export async function GET(
   try {
     const { id } = await params;
     const viewer = await getCurrentUser(req);
+
+    if (useLocalSandboxFallback()) {
+      const store = getLocalSandboxState();
+      const sProp = store.properties.find((p) => p.id === id || p.slug === id);
+      if (!sProp || !sProp.isActive) {
+        return NextResponse.json({ error: "Property not found" }, { status: 404 });
+      }
+      const demo = DEMO_PROPERTIES.find((d) => d.id === sProp.id || d.slug === sProp.slug);
+      return NextResponse.json({
+        ...(demo || {}),
+        id: sProp.id,
+        name: sProp.name,
+        slug: sProp.slug,
+        type: sProp.type,
+        locality: sProp.locality,
+        city: sProp.city,
+        state: sProp.state,
+        monthlyRentMin: sProp.monthlyRentMin,
+        monthlyRentMax: demo?.monthlyRentMax ?? Math.round(sProp.monthlyRentMin * 1.25),
+        securityDeposit: demo?.securityDeposit ?? sProp.monthlyRentMin,
+        availableBeds: sProp.availableBeds,
+        totalBeds: sProp.totalBeds,
+        isVerified: sProp.isVerified,
+        verificationLevel: sProp.verificationLevel,
+        owner: {
+          id: sProp.owner.id,
+          profile: { displayName: sProp.owner.profile.displayName },
+          phone: viewer
+            ? sProp.owner.phone
+            : `${sProp.owner.phone.slice(0, 6)}*****${sProp.owner.phone.slice(-2)}`,
+        },
+        images: demo?.images || [
+          "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80",
+        ],
+        amenities: demo?.amenities || ["Wi-Fi", "Power Backup"],
+      });
+    }
 
     const property = await prisma.property.findFirst({
       where: {

@@ -23,49 +23,87 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const q = (searchParams.get("q") || "").trim().toLowerCase();
+    const q = (searchParams.get("q") || "").trim();
     const filter = searchParams.get("filter") || "all";
+    const page = Math.max(1, Number(searchParams.get("page") || "1"));
+    const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || "25")));
 
-    const rows = useLocalSandboxFallback()
-      ? getLocalSandboxState().properties
-      : await prisma.property.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 200,
-      include: {
-        owner: {
-          select: {
-            id: true,
-            phone: true,
-            email: true,
-            profile: { select: { displayName: true } },
+    if (useLocalSandboxFallback()) {
+      const ql = q.toLowerCase();
+      const filtered = getLocalSandboxState().properties.filter((p) => {
+        if (filter === "verified" && !p.isVerified) return false;
+        if (filter === "unverified" && p.isVerified) return false;
+        if (filter === "paused" && !p.isPaused) return false;
+        if (filter === "archived" && p.isActive) return false;
+        if (ql) {
+          const hay = `${p.name} ${p.locality} ${p.city} ${p.state} ${p.owner?.phone || ""} ${p.owner?.profile?.displayName || ""}`.toLowerCase();
+          if (!hay.includes(ql)) return false;
+        }
+        return true;
+      });
+      const total = filtered.length;
+      const paged = filtered.slice((page - 1) * limit, page * limit);
+      return NextResponse.json({
+        properties: paged,
+        count: paged.length,
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      });
+    }
+
+    const where: Record<string, any> = {};
+    if (filter === "verified") where.isVerified = true;
+    else if (filter === "unverified") where.isVerified = false;
+    else if (filter === "paused") where.isPaused = true;
+    else if (filter === "archived") where.isActive = false;
+
+    if (q) {
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { locality: { contains: q, mode: "insensitive" } },
+        { city: { contains: q, mode: "insensitive" } },
+        { state: { contains: q, mode: "insensitive" } },
+        { owner: { phone: { contains: q } } },
+      ];
+    }
+
+    const [total, rows] = await Promise.all([
+      prisma.property.count({ where }),
+      prisma.property.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          owner: {
+            select: {
+              id: true,
+              phone: true,
+              email: true,
+              profile: { select: { displayName: true } },
+            },
+          },
+          _count: {
+            select: {
+              bookings: true,
+              visits: true,
+              reviews: true,
+              reports: true,
+            },
           },
         },
-        _count: {
-          select: {
-            bookings: true,
-            visits: true,
-            reviews: true,
-            reports: true,
-          },
-        },
-      },
-    });
-
-    const filtered = rows.filter((p) => {
-      if (filter === "verified" && !p.isVerified) return false;
-      if (filter === "unverified" && p.isVerified) return false;
-      if (filter === "paused" && !p.isPaused) return false;
-      if (filter === "archived" && p.isActive) return false;
-      if (q) {
-        const hay = `${p.name} ${p.locality} ${p.city} ${p.state} ${p.owner?.phone || ""} ${p.owner?.profile?.displayName || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+      }),
+    ]);
 
     return NextResponse.json({
-      properties: filtered,
-      count: filtered.length,
+      properties: rows,
+      count: rows.length,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
     });
   } catch (err) {
     unstable_rethrow(err);

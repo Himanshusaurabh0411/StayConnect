@@ -115,9 +115,30 @@ function PropertiesSearchContent() {
     });
   };
 
+  // Live DB / Sandbox Catalog Properties synced with Owner & Admin changes
+  const [catalogProperties, setCatalogProperties] = React.useState<PropertyCardData[]>(DEMO_PROPERTIES);
+
+  React.useEffect(() => {
+    let active = true;
+    const loadCatalog = async () => {
+      try {
+        const res = await fetch("/api/properties?limit=100", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && Array.isArray(data.properties) && data.properties.length > 0) {
+          setCatalogProperties(data.properties);
+        }
+      } catch {}
+    };
+    loadCatalog();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Filter Computation
   const filteredProperties = React.useMemo(() => {
-    return DEMO_PROPERTIES.filter((property) => {
+    return catalogProperties.filter((property) => {
       // 1. City or State Filter
       if (selectedCity !== "all") {
         const target = selectedCity.toLowerCase().trim();

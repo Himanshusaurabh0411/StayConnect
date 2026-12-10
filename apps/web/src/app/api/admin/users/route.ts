@@ -21,53 +21,86 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const q = (searchParams.get("q") || "").trim().toLowerCase();
+    const q = (searchParams.get("q") || "").trim();
     const roleFilter = (searchParams.get("role") || "all").toLowerCase();
+    const page = Math.max(1, Number(searchParams.get("page") || "1"));
+    const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || "25")));
 
-    const users = useLocalSandboxFallback()
-      ? getLocalSandboxState().users
-      : await prisma.user.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 200,
-      select: {
-        id: true,
-        phone: true,
-        email: true,
-        role: true,
-        isPhoneVerified: true,
-        isEmailVerified: true,
-        isActive: true,
-        lastLoginAt: true,
-        createdAt: true,
-        profile: {
-          select: {
-            displayName: true,
-            city: true,
-            occupation: true,
-            collegeName: true,
+    if (useLocalSandboxFallback()) {
+      const ql = q.toLowerCase();
+      const filtered = getLocalSandboxState().users.filter((u) => {
+        if (roleFilter !== "all" && u.role !== roleFilter) return false;
+        if (ql) {
+          const hay = `${u.phone} ${u.email || ""} ${u.role} ${u.profile?.displayName || ""} ${u.profile?.city || ""}`.toLowerCase();
+          if (!hay.includes(ql)) return false;
+        }
+        return true;
+      });
+      const total = filtered.length;
+      const paged = filtered.slice((page - 1) * limit, page * limit);
+      return NextResponse.json({
+        users: paged,
+        count: paged.length,
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      });
+    }
+
+    const where: Record<string, any> = {};
+    if (roleFilter !== "all") where.role = roleFilter;
+    if (q) {
+      where.OR = [
+        { phone: { contains: q } },
+        { email: { contains: q, mode: "insensitive" } },
+        { profile: { displayName: { contains: q, mode: "insensitive" } } },
+        { profile: { city: { contains: q, mode: "insensitive" } } },
+      ];
+    }
+
+    const [total, users] = await Promise.all([
+      prisma.user.count({ where }),
+      prisma.user.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true,
+          phone: true,
+          email: true,
+          role: true,
+          isPhoneVerified: true,
+          isEmailVerified: true,
+          isActive: true,
+          lastLoginAt: true,
+          createdAt: true,
+          profile: {
+            select: {
+              displayName: true,
+              city: true,
+              occupation: true,
+              collegeName: true,
+            },
+          },
+          _count: {
+            select: {
+              properties: true,
+              bookings: true,
+            },
           },
         },
-        _count: {
-          select: {
-            properties: true,
-            bookings: true,
-          },
-        },
-      },
-    });
-
-    const filtered = users.filter((u) => {
-      if (roleFilter !== "all" && u.role !== roleFilter) return false;
-      if (q) {
-        const hay = `${u.phone} ${u.email || ""} ${u.role} ${u.profile?.displayName || ""} ${u.profile?.city || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+      }),
+    ]);
 
     return NextResponse.json({
-      users: filtered,
-      count: filtered.length,
+      users,
+      count: users.length,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
     });
   } catch (err) {
     unstable_rethrow(err);

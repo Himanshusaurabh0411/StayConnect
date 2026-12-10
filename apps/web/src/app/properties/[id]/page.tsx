@@ -62,6 +62,7 @@ import { Button } from "@/components/ui/button";
 import { ClayHouse3D } from "@/components/ui/clay-icons-3d";
 import { triggerToast } from "@/components/ui/toast-provider";
 import { formatINR, PROPERTY_TYPE_LABELS, GENDER_LABELS } from "@/lib/utils";
+import type { PropertyCardData } from "@/data/types";
 
 // 12 Curated high-resolution Unsplash interior photos categorized for lightbox
 interface GalleryPhoto {
@@ -161,10 +162,72 @@ function PropertyDetailContent() {
   const params = useParams();
   const slug = params?.id as string;
 
-  // Find demo property or fallback to first
-  const property =
+  // Live property state synced with /api/properties/[id], falling back cleanly to DEMO_PROPERTIES
+  const fallbackProperty =
     DEMO_PROPERTIES.find((p) => p.slug === slug || p.id === slug) ||
     DEMO_PROPERTIES[0];
+
+  const [liveProperty, setLiveProperty] = React.useState<
+    (Partial<PropertyCardData> & { owner?: { profile?: { displayName?: string | null } } }) | null
+  >(null);
+
+  React.useEffect(() => {
+    let active = true;
+    if (!slug) return;
+    const loadLiveProperty = async () => {
+      try {
+        const res = await fetch(`/api/properties/${encodeURIComponent(slug)}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && data?.id) {
+          setLiveProperty(data);
+        }
+      } catch {}
+    };
+    loadLiveProperty();
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const property: PropertyCardData = React.useMemo(() => {
+    if (!liveProperty) return fallbackProperty;
+    return {
+      ...fallbackProperty,
+      ...liveProperty,
+      images:
+        Array.isArray(liveProperty.images) && liveProperty.images.length > 0
+          ? liveProperty.images
+          : fallbackProperty.images,
+      amenities:
+        Array.isArray(liveProperty.amenities) && liveProperty.amenities.length > 0
+          ? liveProperty.amenities
+          : fallbackProperty.amenities,
+    };
+  }, [liveProperty, fallbackProperty]);
+
+  const ownerDisplayName =
+    liveProperty?.owner?.profile?.displayName || "Verified Residence Owner";
+
+  const handleShareProperty = async () => {
+    const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${property.name} · StayConnect`,
+          text: `${property.name} in ${property.locality}, ${property.city}`,
+          url: shareUrl,
+        });
+        return;
+      }
+      if (navigator.clipboard && shareUrl) {
+        await navigator.clipboard.writeText(shareUrl);
+        triggerToast("Stay link copied to clipboard", "success");
+      }
+    } catch {}
+  };
 
   // Room occupancy tiers
   const occupancyTiers: OccupancyTier[] = React.useMemo(() => {
@@ -314,6 +377,15 @@ function PropertyDetailContent() {
             {property.name}
           </span>
           </nav>
+
+          <button
+            type="button"
+            onClick={handleShareProperty}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] text-xs font-semibold text-[#202520] hover:bg-[#FAF9F5] transition-colors cursor-pointer"
+          >
+            <Share2 className="h-3.5 w-3.5 text-[#164E3B]" />
+            <span>Share</span>
+          </button>
         </div>
 
         {/* Title Row with Badges, Locality & Action CTAs */}
@@ -807,14 +879,14 @@ function PropertyDetailContent() {
                 <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-[#164E3B] shadow-2xs shrink-0">
                   <Image
                     src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
-                    alt="Rajesh Sharma"
+                    alt={ownerDisplayName}
                     fill
                     sizes="48px"
                     className="object-cover"
                   />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-sm text-[#202520]">Property Owner</h3>
+                  <h3 className="font-semibold text-sm text-[#202520]">{ownerDisplayName}</h3>
                   <div className="flex items-center gap-1 text-[11px] text-[#164E3B] font-semibold">
                     <ShieldCheck className="h-3.5 w-3.5 text-[#164E3B]" />
                     <span>Checked Owner · Direct Contact</span>
@@ -1084,7 +1156,7 @@ function PropertyDetailContent() {
         onClose={() => setInAppChatOpen(false)}
         propertyName={property.name}
         propertyCity={property.city}
-        ownerName="Rajesh Sharma (Verified Owner)"
+        ownerName={ownerDisplayName}
       />
     </div>
   );

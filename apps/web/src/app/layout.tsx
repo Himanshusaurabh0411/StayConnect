@@ -19,7 +19,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "StayConnect — India's Nationwide Accommodation & Roommate Discovery Platform",
+  title: "StayConnect | Student Housing & Verified Roommates in India",
   description:
     "Search verified PGs, hostels, shared flats, and roommates across India directly from owners with zero brokerage.",
   keywords: [

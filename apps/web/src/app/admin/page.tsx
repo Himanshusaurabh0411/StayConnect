@@ -211,8 +211,14 @@ function AdminDashboardContent() {
 
   const [propertyQuery, setPropertyQuery] = React.useState("");
   const [propertyFilter, setPropertyFilter] = React.useState<"all" | "verified" | "unverified" | "paused" | "archived">("all");
+  const [propPage, setPropPage] = React.useState(1);
+  const [propTotal, setPropTotal] = React.useState(0);
+  const [propTotalPages, setPropTotalPages] = React.useState(1);
   const [userQuery, setUserQuery] = React.useState("");
   const [userRoleFilter, setUserRoleFilter] = React.useState<"all" | "student" | "owner" | "staff" | "admin">("all");
+  const [userPage, setUserPage] = React.useState(1);
+  const [userTotal, setUserTotal] = React.useState(0);
+  const [userTotalPages, setUserTotalPages] = React.useState(1);
   const [kycFilter, setKycFilter] = React.useState<"pending" | "all">("pending");
   const [reportFilter, setReportFilter] = React.useState<"pending" | "all">("pending");
   const [busyId, setBusyId] = React.useState<string | null>(null);
@@ -237,12 +243,25 @@ function AdminDashboardContent() {
   const loadAdminWorkspace = React.useCallback(async () => {
     setLoadingData(true);
     try {
+      const propParams = new URLSearchParams({
+        page: String(propPage),
+        limit: "25",
+        filter: propertyFilter,
+        ...(propertyQuery.trim() ? { q: propertyQuery.trim() } : {}),
+      });
+      const userParams = new URLSearchParams({
+        page: String(userPage),
+        limit: "25",
+        role: userRoleFilter,
+        ...(userQuery.trim() ? { q: userQuery.trim() } : {}),
+      });
+
       const [analyticsRes, propsRes, verRes, repRes, usersRes, revRes] = await Promise.all([
         fetch("/api/admin/analytics", { cache: "no-store" }),
-        fetch("/api/admin/properties", { cache: "no-store" }),
+        fetch(`/api/admin/properties?${propParams.toString()}`, { cache: "no-store" }),
         fetch("/api/admin/verifications?status=all", { cache: "no-store" }),
         fetch("/api/admin/reports?status=all", { cache: "no-store" }),
-        fetch("/api/admin/users", { cache: "no-store" }),
+        fetch(`/api/admin/users?${userParams.toString()}`, { cache: "no-store" }),
         fetch("/api/admin/reviews", { cache: "no-store" }),
       ]);
 
@@ -254,6 +273,8 @@ function AdminDashboardContent() {
       if (propsRes.ok) {
         const pData = await propsRes.json();
         setProperties(Array.isArray(pData.properties) ? pData.properties : []);
+        setPropTotal(typeof pData.total === "number" ? pData.total : 0);
+        setPropTotalPages(typeof pData.totalPages === "number" ? pData.totalPages : 1);
       }
       if (verRes.ok) {
         const vData = await verRes.json();
@@ -266,6 +287,8 @@ function AdminDashboardContent() {
       if (usersRes.ok) {
         const uData = await usersRes.json();
         setUsers(Array.isArray(uData.users) ? uData.users : []);
+        setUserTotal(typeof uData.total === "number" ? uData.total : 0);
+        setUserTotalPages(typeof uData.totalPages === "number" ? uData.totalPages : 1);
       }
       if (revRes.ok) {
         const rvData = await revRes.json();
@@ -276,7 +299,7 @@ function AdminDashboardContent() {
     } finally {
       setLoadingData(false);
     }
-  }, []);
+  }, [propPage, propertyFilter, propertyQuery, userPage, userRoleFilter, userQuery]);
 
   React.useEffect(() => {
     loadSession();
@@ -835,6 +858,36 @@ function AdminDashboardContent() {
                   No properties match the current filter.
                 </div>
               )}
+
+              {propTotalPages > 1 && (
+                <div className="flex items-center justify-between pt-2 text-xs text-[#6B7280]">
+                  <span>
+                    Page {propPage} of {propTotalPages} ({propTotal} total stays)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={propPage <= 1 || loadingData}
+                      onClick={() => setPropPage((p) => Math.max(1, p - 1))}
+                      className="h-8 text-xs rounded-lg border-[#E5E7EB]"
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={propPage >= propTotalPages || loadingData}
+                      onClick={() => setPropPage((p) => Math.min(propTotalPages, p + 1))}
+                      className="h-8 text-xs rounded-lg border-[#E5E7EB]"
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1134,6 +1187,36 @@ function AdminDashboardContent() {
               {filteredUsers.length === 0 && (
                 <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#E5E7EB] text-xs text-[#6B7280]">
                   No users found.
+                </div>
+              )}
+
+              {userTotalPages > 1 && (
+                <div className="flex items-center justify-between pt-2 text-xs text-[#6B7280]">
+                  <span>
+                    Page {userPage} of {userTotalPages} ({userTotal} total users)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={userPage <= 1 || loadingData}
+                      onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                      className="h-8 text-xs rounded-lg border-[#E5E7EB]"
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={userPage >= userTotalPages || loadingData}
+                      onClick={() => setUserPage((p) => Math.min(userTotalPages, p + 1))}
+                      className="h-8 text-xs rounded-lg border-[#E5E7EB]"
+                    >
+                      Next
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
