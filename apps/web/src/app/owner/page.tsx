@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card";
 import { AuthPortal } from "@/components/auth/auth-portal";
 import { triggerToast } from "@/components/ui/toast-provider";
 import { formatINR } from "@/lib/utils";
+import { setStoredViewRole } from "@/lib/view-role";
 
 interface OwnerSessionUser {
   id: string;
@@ -152,6 +153,7 @@ export default function OwnerDashboardPage() {
   }, [loadHostData]);
 
   React.useEffect(() => {
+    setStoredViewRole("owner");
     checkSession();
     const onAuthChanged = () => {
       checkSession();

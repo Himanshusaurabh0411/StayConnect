@@ -46,7 +46,9 @@ export default function RootLayout({
               <Header />
             </Suspense>
             <main className="flex-1 pb-16 md:pb-0">{children}</main>
-            <Footer />
+            <Suspense fallback={<div className="h-64 w-full bg-[#103C2E]" />}>
+              <Footer />
+            </Suspense>
             <Suspense fallback={null}>
               <MobileNav />
             </Suspense>

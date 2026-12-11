@@ -2,9 +2,28 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Home } from "lucide-react";
+import {
+  resolveActiveViewRole,
+  type StayConnectViewRole,
+  VIEW_ROLE_EVENT,
+} from "@/lib/view-role";
 
 export function Footer() {
+  const pathname = usePathname();
+  const [viewRole, setViewRole] = React.useState<StayConnectViewRole>(() =>
+    resolveActiveViewRole(pathname)
+  );
+
+  React.useEffect(() => {
+    const syncRole = () => setViewRole(resolveActiveViewRole(pathname));
+    syncRole();
+    window.addEventListener(VIEW_ROLE_EVENT, syncRole);
+    return () => window.removeEventListener(VIEW_ROLE_EVENT, syncRole);
+  }, [pathname]);
+
+  const isStudentMode = viewRole === "student";
   return (
     <footer className="border-t border-[#164E3B] bg-[#103C2E] text-white">
       <div className="container-app py-10">
@@ -47,7 +66,9 @@ export function Footer() {
               <li><Link href="/properties?type=flat" className="hover:text-white transition-colors">Shared Flats</Link></li>
               <li><Link href="/properties?type=coliving" className="hover:text-white transition-colors">Co-living</Link></li>
               <li><Link href="/roommates" className="hover:text-white transition-colors">Roommates</Link></li>
-              <li><Link href="/owner" className="hover:text-white transition-colors">List your property</Link></li>
+              {!isStudentMode && (
+                <li><Link href="/owner" className="hover:text-white transition-colors">List your property</Link></li>
+              )}
               <li><Link href="/admin" className="hover:text-white transition-colors">Admin portal</Link></li>
             </ul>
           </div>

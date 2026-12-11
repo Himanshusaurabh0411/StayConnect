@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   Search,
   MapPin,
@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useShortlist } from "@/context/shortlist-context";
+import { resolveActiveViewRole } from "@/lib/view-role";
 
 interface CommandItem {
   id: string;
@@ -36,11 +37,13 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { savedCount, openDrawer } = useShortlist();
   const [query, setQuery] = React.useState("");
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [mounted, setMounted] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const isStudentMode = mounted ? resolveActiveViewRole(pathname) === "student" : false;
 
   React.useEffect(() => {
     setMounted(true);
@@ -87,18 +90,22 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
           router.push("/roommates");
         },
       },
-      {
-        id: "owner-portal",
-        category: "Quick Actions",
-        icon: Building,
-        title: "Owner Portal",
-        subtitle: "List properties, manage visits, and handle direct tenant inquiries",
-        badge: "Owner",
-        onSelect: () => {
-          onClose();
-          router.push("/owner");
-        },
-      },
+      ...(!isStudentMode
+        ? [
+            {
+              id: "owner-portal",
+              category: "Quick Actions" as const,
+              icon: Building,
+              title: "Owner Portal",
+              subtitle: "List properties, manage visits, and handle direct tenant inquiries",
+              badge: "Owner",
+              onSelect: () => {
+                onClose();
+                router.push("/owner");
+              },
+            },
+          ]
+        : []),
       {
         id: "admin-portal",
         category: "Quick Actions",
@@ -123,18 +130,22 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
           router.push("/roommates");
         },
       },
-      {
-        id: "post-stay",
-        category: "Quick Actions",
-        icon: Home,
-        title: "List a Property (Direct Owner)",
-        subtitle: "Publish student PG or apartment with zero brokerage",
-        badge: "Host",
-        onSelect: () => {
-          onClose();
-          router.push("/owner");
-        },
-      },
+      ...(!isStudentMode
+        ? [
+            {
+              id: "post-stay",
+              category: "Quick Actions" as const,
+              icon: Home,
+              title: "List a Property (Direct Owner)",
+              subtitle: "Publish student PG or apartment with zero brokerage",
+              badge: "Host",
+              onSelect: () => {
+                onClose();
+                router.push("/owner");
+              },
+            },
+          ]
+        : []),
 
       // Popular Localities & Education Hubs
       {
@@ -320,7 +331,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         },
       },
     ],
-    [onClose, openDrawer, router, savedCount]
+    [isStudentMode, onClose, openDrawer, router, savedCount]
   );
 
   // Filter items based on user query

@@ -10,6 +10,11 @@ import { IndiaStateDistrictPicker } from "@/components/location/india-state-dist
 import { CommandPalette } from "@/components/search/command-palette";
 import { useShortlist } from "@/context/shortlist-context";
 import { cn } from "@/lib/utils";
+import {
+  resolveActiveViewRole,
+  type StayConnectViewRole,
+  VIEW_ROLE_EVENT,
+} from "@/lib/view-role";
 
 interface HeaderAuthUser {
   id: string;
@@ -30,6 +35,16 @@ export function Header() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [authUser, setAuthUser] = React.useState<HeaderAuthUser | null>(null);
+  const [viewRole, setViewRole] = React.useState<StayConnectViewRole>(() =>
+    resolveActiveViewRole(pathname)
+  );
+
+  React.useEffect(() => {
+    const syncRole = () => setViewRole(resolveActiveViewRole(pathname));
+    syncRole();
+    window.addEventListener(VIEW_ROLE_EVENT, syncRole);
+    return () => window.removeEventListener(VIEW_ROLE_EVENT, syncRole);
+  }, [pathname]);
 
   // Smooth scroll listener for frosted-glass header transition past 40px
   React.useEffect(() => {
@@ -96,13 +111,26 @@ export function Header() {
     } catch {}
   };
 
-  const navLinks = [
-    { label: "Find Stays", href: "/properties" },
-    { label: "Roommates", href: "/roommates" },
-    ...(authUser ? [{ label: "My Stays", href: "/my-stays" }] : []),
-    { label: "Owner Portal", href: "/owner" },
-    { label: "Admin Portal", href: "/admin" },
-  ];
+  const isStudentMode = viewRole === "student";
+  const isEntryGateway = pathname === "/";
+
+  const navLinks = isEntryGateway
+    ? [
+        { label: "Find Stays", href: "/properties" },
+        { label: "Admin Portal", href: "/admin" },
+      ]
+    : isStudentMode
+    ? [
+        { label: "Home", href: "/student" },
+        { label: "Find Stays", href: "/properties" },
+        { label: "Roommates", href: "/roommates" },
+        ...(authUser ? [{ label: "My Stays", href: "/my-stays" }] : []),
+      ]
+    : [
+        { label: "Owner Portal", href: "/owner" },
+        { label: "Find Stays", href: "/properties" },
+        { label: "Admin Portal", href: "/admin" },
+      ];
 
   return (
     <>
@@ -226,14 +254,14 @@ export function Header() {
                 asChild
                 className="border-[#E5E7EB] bg-white hover:bg-[#FAF9F5] text-[#113829] font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
               >
-                <Link href="/auth/login">Login</Link>
+                <Link href={isStudentMode ? "/auth/login?role=student" : "/auth/login"}>Login</Link>
               </Button>
               <Button
                 size="sm"
                 asChild
                 className="bg-[#113829] hover:bg-[#0D2C20] text-white font-bold text-xs h-9 px-3.5 rounded-xl whitespace-nowrap transition-colors"
               >
-                <Link href="/auth/register">Create Account</Link>
+                <Link href={isStudentMode ? "/auth/register?role=student" : "/auth/register"}>Create Account</Link>
               </Button>
             </div>
           )}
@@ -394,7 +422,7 @@ export function Header() {
                   asChild
                   className="w-full border-[#E5E7EB] text-[#113829] font-bold text-xs h-9 rounded-xl justify-center"
                 >
-                  <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
+                  <Link href={isStudentMode ? "/auth/login?role=student" : "/auth/login"} onClick={() => setMobileMenuOpen(false)}>
                     Login
                   </Link>
                 </Button>
@@ -402,22 +430,24 @@ export function Header() {
                   asChild
                   className="w-full bg-[#113829] hover:bg-[#0D2C20] text-white font-bold text-xs h-9 rounded-xl justify-center"
                 >
-                  <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)}>
+                  <Link href={isStudentMode ? "/auth/register?role=student" : "/auth/register"} onClick={() => setMobileMenuOpen(false)}>
                     Create Account
                   </Link>
                 </Button>
               </div>
             )}
-            <Button
-              variant="outline"
-              asChild
-              className="w-full border-[#E5E7EB] text-[#113829] font-bold text-xs h-9 rounded-xl justify-center"
-            >
-              <Link href="/owner" onClick={() => setMobileMenuOpen(false)}>
-                <Plus className="mr-1 h-3.5 w-3.5 text-[#113829]" />
-                Owner Portal (Register &amp; List Free)
-              </Link>
-            </Button>
+            {!isStudentMode && (
+              <Button
+                variant="outline"
+                asChild
+                className="w-full border-[#E5E7EB] text-[#113829] font-bold text-xs h-9 rounded-xl justify-center"
+              >
+                <Link href="/owner" onClick={() => setMobileMenuOpen(false)}>
+                  <Plus className="mr-1 h-3.5 w-3.5 text-[#113829]" />
+                  Owner Portal (Register &amp; List Free)
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       )}

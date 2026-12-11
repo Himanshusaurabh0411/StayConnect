@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { triggerToast } from "@/components/ui/toast-provider";
+import { getStoredViewRole } from "@/lib/view-role";
 
 interface AuthPortalProps {
   defaultMode?: "login" | "register";
@@ -74,6 +75,14 @@ export function AuthPortal({
   const [mode, setMode] = React.useState<"login" | "register" | "reset">(initialMode);
   const [loginMethod, setLoginMethod] = React.useState<"password" | "otp">("password");
   const [role, setRole] = React.useState<"student" | "owner">(initialRole);
+  const [effectiveLockRole, setEffectiveLockRole] = React.useState(lockRole);
+
+  React.useEffect(() => {
+    if (!lockRole && !paramRole && getStoredViewRole() === "student") {
+      setRole("student");
+      setEffectiveLockRole(true);
+    }
+  }, [lockRole, paramRole]);
   const [step, setStep] = React.useState<"details" | "otp">("details");
 
   // Credentials & Registration fields
@@ -382,7 +391,7 @@ export function AuthPortal({
         </div>
 
         {/* Role Selector */}
-        {!lockRole && mode !== "reset" && (
+        {!effectiveLockRole && mode !== "reset" && (
           <div className="space-y-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] block">
               {mode === "register" ? "Create Account As:" : "Sign In As:"}
