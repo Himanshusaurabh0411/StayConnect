@@ -1,0 +1,22 @@
+import * as React from "react";
+import { HeroSection } from "@/components/home/hero-section";
+import { CategoriesSection } from "@/components/home/categories-section";
+import { FeaturedListings } from "@/components/home/featured-listings";
+import { CommunityTrustSection } from "@/components/home/community-trust-section";
+import { TrueCostWidget } from "@/components/home/true-cost-widget";
+import { RoommateCta } from "@/components/home/roommate-cta";
+import { PopularCities } from "@/components/home/popular-cities";
+
+export default function StudentHomePage() {
+  return (
+    <div className="flex flex-col min-h-screen bg-transparent">
+      <HeroSection />
+      <CategoriesSection />
+      <FeaturedListings />
+      <CommunityTrustSection />
+      <TrueCostWidget />
+      <RoommateCta />
+      <PopularCities />
+    </div>
+  );
+}

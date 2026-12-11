@@ -355,7 +355,7 @@ function PropertyDetailContent() {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to stays</span>
             </Link>
-          <Link href="/" className="hover:text-[#202520] transition-colors">
+          <Link href="/student" className="hover:text-[#202520] transition-colors">
             Home
           </Link>
           <span>/</span>

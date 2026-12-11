@@ -299,15 +299,15 @@ export default function OwnerDashboardPage() {
       <div className="min-h-[85vh] bg-[#FAF9F6] py-10 px-4">
         <div className="container-app max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-5 pt-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-extrabold text-[#164E3B]">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#E7F0E8] border border-[#C8DEC9] px-3 py-1 text-xs font-semibold text-[#164E3B]">
               <Lock className="h-3.5 w-3.5" />
               <span>Verified Property Owner Portal</span>
             </div>
 
-            <h1 className="text-3xl font-extrabold text-[#202520] tracking-tight leading-tight">
+            <h1 className="text-3xl font-bold text-[#202520] tracking-tight leading-tight">
               {authUser
                 ? "Activate Property Owner Access"
-                : "Sign In or Register as a Verified Host"}
+                : "Sign In or Register as a Property Owner"}
             </h1>
 
             <p className="text-sm text-[#475569] leading-relaxed">
@@ -318,9 +318,9 @@ export default function OwnerDashboardPage() {
 
             <div className="space-y-3 pt-2">
               {[
-                "100% Number OTP verified hosts — eliminates fake broker listings",
+                "Mobile OTP verified hosts to eliminate fake broker listings",
                 "Real-time bed inventory, visit confirmations & token bookings",
-                "Zero brokerage fees — connect directly with Delhi, Noida & pan-India students",
+                "Zero brokerage fees: connect directly with Delhi, Noida & pan-India students",
               ].map((item) => (
                 <div key={item} className="flex items-start gap-2.5 text-xs text-[#202520] bg-white p-3 rounded-xl border border-[#E5E7EB]">
                   <CheckCircle2 className="h-4 w-4 text-[#164E3B] shrink-0 mt-0.5" />
